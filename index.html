@@ -531,11 +531,42 @@ html.crm{--bg:#edf1ee;--bd:#dbe2dd;--shc:0 1px 2px rgba(16,24,40,.05),0 2px 8px 
 html.crm[data-theme="dark"]{--bg:#080c0a;--cd:#1c2721;--bd:#33453a;--ac:#25362d;--sb:#0e1511;--shc:0 1px 2px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.25)}
 .crm .card,.crm .stat{box-shadow:var(--shc)}
 .thb .i{width:20px;height:20px}
+
+/* ===== Part 4: customer issues ===== */
+nav button[data-t="issues"]{position:relative}
+.isnb{font-style:normal;background:#c0392b;color:#fff;border-radius:99px;font-size:11px;font-weight:700;line-height:18px;min-width:20px;text-align:center;padding:0 6px;letter-spacing:0}
+nav .isnb{position:absolute;top:2px;left:calc(50% + 6px)}
+@media (min-width:860px){.crm nav .isnb{position:static;margin-left:auto}}
+@media (max-width:559px){nav button[data-t="issues"]{display:none}}
+#mb{position:relative}
+#mb.hasis::after{content:'';position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#c0392b}
+.msheet .isnb{margin-left:8px}
+.isl{display:grid;gap:10px}
+.crm .isc{padding:14px 16px;margin:0 0 10px;border-left:4px solid var(--k)}
+.isl .isc{margin:0}
+.ist{display:flex;gap:12px;align-items:flex-start}
+.isi{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent)}
+.isb{flex:1;min-width:0}
+.ish{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ish b{font-size:16px}
+.isp{font-size:12px;font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent);border-radius:99px;padding:1px 9px}
+.crm .isc button.isn{display:inline;background:none;border:0;padding:0;min-height:0;width:auto;color:var(--tx);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;box-shadow:none}
+.isq{margin-top:4px}
+.ism{font-size:13px;margin-top:4px}
+.isa{display:flex;gap:6px;flex:none;align-items:center}
+.isr{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:14px;color:var(--mu)}
+.isr b{color:var(--tx);font-weight:600}.isr .i{color:var(--k);flex:none}.isr span{flex:1;min-width:0}
+.crm .isc button.isk{background:none;border:0;color:var(--mu);text-decoration:underline;text-underline-offset:3px;min-height:32px;width:auto;padding:0 4px;font-size:13px;font-weight:500;flex:none;box-shadow:none}
+.isempty{text-align:center;padding:26px 16px}.isempty .i{width:30px;height:30px;color:var(--pr)}.isempty b{display:block;font-size:16px;margin:6px 0 2px}
+.isx{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--wn)}
+.isw .chs{margin-top:4px}
+.tab .cn.isocn{background:#c0392b;color:#fff}
+.mdc .isfd{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+@media (max-width:559px){.ist{flex-wrap:wrap}.isa{width:100%;justify-content:flex-end}}
 </style></head><body>
 <header class="tb"><div class="bc" id="bc"></div><div class="tbr"><div class="sw tbs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="gs" aria-label="Search customers" placeholder="Search customers by name, phone or ID" onkeydown="if(event.key==='Enter')gsearch(this.value)"></div><span class="mu" id="syt"></span><span class="av t4">N</span></div></header>
 <main id="app"></main>
-<nav><div class="brand"><span class="logo">N</span><div><b>Nutryzo</b><small>Admin portal</small></div></div><button data-t="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Dashboard</button><button data-t="customers"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>Customers</button><button data-t="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders</button><button data-t="delivery"><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Delivery</button><button data-t="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>Finance</button><button data-t="reports"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</button><button data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Settings</button><button data-t="logout"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Log out</button><button class="more" id="mb" data-t="more" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button></nav>
-<div class="msheet" id="ms" hidden><button onclick="go('money')">Finance</button><button onclick="go('reports')">Reports</button><button onclick="go('settings')">Settings</button><button onclick="logout()">Log out</button></div>
+<nav><div class="brand"><span class="logo">N</span><div><b>Nutryzo</b><small>Admin portal</small></div></div><button data-t="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Dashboard</button><button data-t="customers"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>Customers</button><button data-t="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders</button><button data-t="delivery"><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Delivery</button><button data-t="issues"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Issues<i class="isnb" id="isnb" hidden></i></button><button data-t="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>Finance</button><button data-t="reports"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</button><button data-t="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Settings</button><button data-t="logout"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Log out</button><button class="more" id="mb" data-t="more" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button></nav>
+<div class="msheet" id="ms" hidden><button onclick="go('issues')">Issues<i class="isnb" id="isnb2" hidden></i></button><button onclick="go('money')">Finance</button><button onclick="go('reports')">Reports</button><button onclick="go('settings')">Settings</button><button onclick="logout()">Log out</button></div>
 <div class="toast" id="ts" role="status" aria-live="polite" hidden></div>
 <div class="lg" id="lg" hidden></div>
 <div class="mdb" id="md" hidden role="dialog" aria-modal="true" aria-labelledby="mdt" onclick="if(event.target===this)closeMd()"></div>
@@ -1585,12 +1616,12 @@ function ovV(c,os){
 }
 function profV(c){
  const os=S.o.filter(o=>o.cid===c.id),ps=S.t.filter(t=>t.cid===c.id),s=cst(c),ar=c.st==='Archived';
- const TB2=[['overview','Overview'],['orders','Orders'],['payments','Payments'],['pricing','Pricing'],['addresses','Addresses'],['activity','Activity']];
+ const TB2=[['overview','Overview'],['orders','Orders'],['payments','Payments'],['pricing','Pricing'],['addresses','Addresses'],['activity','Activity'],['issues','Issues']];
  return `<div class="card" style="padding:16px"><div class="fl" style="gap:12px;align-items:center"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="av big ${['t1','t2','t3','t4'][String(c.name).length%4]}">${esc(iniOf(c.name))}</div><div style="min-width:0"><div style="font-size:20px;font-weight:600">${esc(c.name)}${c.vip?'<span class="tag v">VIP</span>':''}${c.kind==='Trial'?'<span class="tag t">Trial</span>':''}${ar?'<span class="tag">Archived</span>':''}</div><div class="mu">${c.num||''} · ${esc(c.phone||'No phone')} · ${c.pay||''}</div></div></div>
  <div class="ca"><button class="${s.due>0?'':'s'}" onclick="openPay('')">${ic('plus',18)}Record payment</button>${c.phone?`<a class="ib" aria-label="Call" title="Call" href="tel:${String(c.phone).replace(/[^\d+]/g,'')}">${ic('phone',18)}</a><a class="ib" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">${ic('chat',18)}</a>`:''}<button class="ib" aria-label="Edit customer" title="Edit" onclick="cv.v='edit';render()">${ic('edit',18)}</button>
  <div class="pw"><button class="ib" aria-label="More actions" onclick="tgp('cm-prof')">${ic('more',18)}</button><div class="pop pr" id="cm-prof" hidden><button class="pi" onclick="cv.tab='addresses';render()">Manage addresses</button><button class="pi" onclick="cv.tab='activity';render()">Add a note</button><button class="pi" onclick="togArch('${c.id}')">${ar?'Restore customer':'Archive customer'}</button><div class="pd">Danger zone</div><button class="pi" style="color:var(--wn)" onclick="openDel('${c.id}')">Delete customer</button></div></div></div></div>
  <div class="kvs"><div><span>Orders</span><b>${os.length}</b></div><div><span>Paid</span><b>${inr(s.paid)}</b></div><div><span>Outstanding</span><b style="color:${s.due>0?'var(--wn)':'var(--gt)'}">${s.due>0?inr(s.due):'Settled'}</b></div></div></div>
- <div class="tabs" role="tablist">${TB2.map(t=>`<button class="tab ${cv.tab===t[0]?'on':''}" onclick="cv.tab='${t[0]}';cv.ea=-1;render()">${t[1]}${t[0]==='orders'?`<span class="cn">${os.length}</span>`:''}</button>`).join('')}</div>
+ <div class="tabs" role="tablist">${TB2.map(t=>`<button class="tab ${cv.tab===t[0]?'on':''}" onclick="cv.tab='${t[0]}';cv.ea=-1;render()">${t[1]}${t[0]==='orders'?`<span class="cn">${os.length}</span>`:t[0]==='issues'&&isOpenC(c)?`<span class="cn isocn">${isOpenC(c)}</span>`:''}</button>`).join('')}</div>
  ${cv.tab==='overview'?ovV(c,os):tabV(c,os,ps)}`;
 }
 function togS(id){if(pn.salad===id){pn.salad='';render()}else selS(id)}
@@ -1926,10 +1957,10 @@ function lgReset1(){$('#lgh').innerHTML=`<b>Reset the login?</b><p style="margin
 function lgReset2(){try{localStorage.removeItem(AK);localStorage.removeItem('hfr');sessionStorage.removeItem('hfs');localStorage.removeItem(LK)}catch(e){}showLg()}
 function go(t){if(t==='logout'){logout();return}if(t==='more'){const m=$('#ms');m.hidden=!m.hidden;return}tab=t;render();window.scrollTo(0,0)}
 function render(){
- $('#app').innerHTML=bcHtml()+{home,customers,orders,delivery,money,plan:planV,reports,settings:settingsV}[tab]();
+ $('#app').innerHTML=bcHtml()+{home,customers,orders,delivery,money,plan:planV,reports,settings:settingsV,issues:issuesV}[tab]();
  $('#app').classList.toggle('wide',tab==='home');
- $('#mb').classList.toggle('on',['money','reports','settings'].includes(tab));$('#ms').hidden=true;
- $('#bc').innerHTML='<span>Nutryzo</span> / <b>'+({home:'Dashboard',customers:'Customers',orders:'Orders',delivery:'Delivery Management',money:'Money / Finance',reports:'Reports',settings:'Settings',plan:'Daily meal plan'}[tab]||'')+'</b>';
+ $('#mb').classList.toggle('on',['money','reports','settings','issues'].includes(tab));$('#ms').hidden=true;
+ $('#bc').innerHTML='<span>Nutryzo</span> / <b>'+({home:'Dashboard',customers:'Customers',orders:'Orders',delivery:'Delivery Management',money:'Money / Finance',reports:'Reports',settings:'Settings',plan:'Daily meal plan',issues:'Customer issues'}[tab]||'')+'</b>';
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  document.querySelectorAll('#app .card .top').forEach((t,i)=>{t.parentElement.dataset.c=i%4});
 }
@@ -2939,6 +2970,118 @@ function payLine(){const T=today(),tx=S.t.filter(x=>x.by&&x.date===T),col=sumA(t
  if(!col&&!cash&&!u)return '';
  return `<div class="dvmoney"><span>Collected by riders today <b>${inr(col)}</b></span><span>Cash with riders <b>${inr(cash)}</b></span>${u?`<span class="k-pb" style="color:var(--k);font-weight:600">${u} UPI to check</span>`:''}</div>`}
 const _renderPT=render;render=function(){_renderPT.apply(this,arguments);if(CM.mode==='cloud')lbTitle()};
+
+/* ===== Part 4: customer issues ===== */
+let IS=[];const ISL={at:0,busy:false,err:'',ev:0};const ISV={f:'open',fd:0,k:''};
+const IK=['Late delivery','Wrong or missing item','Taste or quality','Spilled or damaged','Rider behaviour','Billing or payment','Other'];
+const isD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+function isWhen(ts){if(!ts)return '';const d=new Date(ts),day=d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+ const t=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});
+ return (day===today()?'Today':day===addDay(today(),-1)?'Yesterday':isD(day))+', '+t}
+const isOpenN=()=>IS.filter(i=>i.st==='Open').length;
+const isCanFree=c=>c&&c.pay==='Prepaid'&&c.plen&&c.plen!=='c';
+function isMap(r){return{id:r.id,at:r.created_at,cid:r.customer_id,oid:r.order_id||'',sid:r.staff_id||'',src:r.source,kind:r.kind,note:r.note||'',st:r.status,fd:Number(r.free_days||0),res:r.resolution||'',sat:r.solved_at||''}}
+async function isLoad(){
+ if(!sb||CM.mode!=='cloud'||!sbUser||ISL.busy)return;ISL.busy=true;
+ try{const{data,error}=await sb.from('customer_issues').select('id,created_at,customer_id,order_id,staff_id,source,kind,note,status,free_days,resolution,solved_at').order('created_at',{ascending:false}).limit(1000);
+  if(error)throw error;const N=(data||[]).map(isMap),ch=JSON.stringify(N)!==JSON.stringify(IS);IS=N;ISL.at=Date.now();ISL.err='';
+  isBadge();if(ch&&isShown()&&lbSafe())render()}
+ catch(e){ISL.err=/customer_issues/.test(eMsg(e))?'The issues table is not set up yet. Run the Part 4 SQL in Supabase.':'Could not load issues. Check your internet.';if(isShown()&&lbSafe())render()}
+ finally{ISL.busy=false}}
+const isShown=()=>tab==='issues'||(tab==='customers'&&cv.v==='profile'&&cv.tab==='issues');
+function isBadge(){const n=isOpenN();
+ ['isnb','isnb2'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=n;b.hidden=!n}});
+ const m=$('#mb');if(m)m.classList.toggle('hasis',n>0);
+ const nb=document.querySelector('nav button[data-t="issues"]');if(nb)nb.setAttribute('aria-label','Issues'+(n?', '+n+' open':''))}
+
+function isCard(i,inCust){
+ const c=cust(i.cid),o=i.oid?S.o.find(x=>x.id===i.oid):null,op=i.st==='Open';
+ const who=i.src==='rider'?'Reported by '+(i.sid?rName(i.sid):'the rider'):'Added by the office'+(i.sid?' · Rider: '+rName(i.sid):'');
+ const meta=[who,isWhen(i.at),o?'Delivery of '+isD(o.date):''].filter(Boolean).join(' · ');
+ const fix=op?'':`<div class="isr">${ic('check',16)}<span><b>Solved</b>${i.sat?' '+esc(isWhen(i.sat)):''}${i.fd?` · <b>+${i.fd} free ${i.fd===1?'day':'days'}</b>`:''}${i.res?' · '+esc(i.res):''}</span>${i.fd||(i.src==='rider'&&i.kind==='Not at home')?'':`<button class="isk" onclick="reopenIssue('${i.id}')">Reopen</button>`}</div>`;
+ return `<div class="card isc ${op?'k-pb':'k-ok'}"><div class="ist"><span class="isi">${ic(op?'alert':'check',18)}</span><div class="isb"><div class="ish"><b>${esc(i.kind)}</b>${op?'<span class="isp">Open</span>':''}</div>${inCust?'':`<button class="isn" onclick="isCust('${i.cid}')">${esc(c.name)}</button>`}${i.note&&i.note!==i.kind?`<div class="isq">${esc(i.note)}</div>`:''}<div class="mu ism">${esc(meta)}</div></div>${op?`<div class="isa">${c.phone?`<a class="dvb" href="tel:${dvTel(c.phone)}" aria-label="Call ${esc(c.name)}">${ic('phone',16)}Call</a>`:''}<button class="dvb pri" onclick="solveIssue('${i.id}')">${ic('check',16)}Solve</button></div>`:''}</div>${fix}</div>`}
+
+function issuesV(){
+ const f=ISV.f,pick=k=>IS.filter(i=>k==='all'||(k==='open'?i.st==='Open':i.st==='Solved')),L=pick(f);
+ const chip=(k,l)=>`<button class="ch2 ${f===k?'on':''}" onclick="ISV.f='${k}';render()">${l}<span class="cn">${pick(k).length}</span></button>`;
+ let body;
+ if(CM.mode!=='cloud')body=empty('Issues are kept in the cloud database. Sign in to see them.');
+ else if(ISL.err)body=`<div class="card isx"><span>${esc(ISL.err)}</span><button class="dvb" onclick="isLoad()">Try again</button></div>`;
+ else if(!ISL.at)body=empty('Loading issues…');
+ else if(!L.length)body=f==='open'?`<div class="card isempty">${ic('check')}<b>No open issues</b><div class="mu">When a rider reports a problem or you add a customer complaint, it shows here.</div></div>`:empty(f==='solved'?'No solved issues yet.':'No issues yet.');
+ else body=`<div class="isl" role="list">${L.map(i=>isCard(i)).join('')}</div>`;
+ return `<div class="dvw isw"><div class="dvh"><div><h1>Customer issues</h1><div class="mu">Complaints from customers and problems riders report</div></div><div class="dvhr"><button class="dvb pri" onclick="openIssue()">${ic('plus',16)}Add issue</button></div></div><div class="chs">${chip('open','Open')}${chip('solved','Solved')}${chip('all','All')}</div>${body}</div>`}
+
+function isCust(cid){cv.id=cid;cv.v='profile';cv.tab='issues';cv.menu=false;go('customers')}
+const isOpenC=c=>IS.filter(i=>i.cid===c.id&&i.st==='Open').length;
+function custIssues(c){const L=IS.filter(i=>i.cid===c.id);
+ return `<div class="dvw isw" style="max-width:none"><div class="row" style="margin:0 0 10px"><button onclick="openIssue('${c.id}')">${ic('plus',16)}Add issue</button></div>${CM.mode!=='cloud'?empty('Issues are kept in the cloud database.'):ISL.err?`<div class="card isx"><span>${esc(ISL.err)}</span></div>`:L.length?L.map(i=>isCard(i,true)).join(''):empty('No issues for this customer.')}</div>`}
+const _tabVI=tabV;tabV=function(c,os,ps){return cv.tab==='issues'?custIssues(c):_tabVI(c,os,ps)};
+
+/* ---- solve / reopen ---- */
+function solveIssue(id){
+ const i=IS.find(x=>x.id===id);if(!i)return;const c=cust(i.cid),can=isCanFree(c);ISV.fd=0;
+ const m=$('#md');
+ m.innerHTML=`<div class="mdc"><h2 id="mdt">Solve issue</h2><div class="mu">${esc(c.name)} · ${esc(i.kind)}</div>
+ ${can?`<label>Give free extra days on the plan?</label><div class="isfd">${[0,1,2,3].map(n=>`<button type="button" class="ch2 ${n===0?'on':''}" onclick="isFd(${n},this,'${i.cid}')">${n===0?'No':'+'+n+(n===1?' day':' days')}</button>`).join('')}</div><div class="mu" id="isfdn">${planEnd(c)?'Plan ends on '+isD(planEnd(c))+'.':''}</div>`:`<p class="mu">${c.pay==='Prepaid'?'This plan has no fixed number of days, so free days can’t be added here.':'Free days are only for prepaid plans. This customer pays daily.'}</p>`}
+ <label for="isres">What did you do? (optional)</label><input id="isres" maxlength="300" placeholder="e.g. Called and said sorry">
+ <div class="chs" style="flex-wrap:wrap;margin:8px 0 0">${['Called and said sorry','Sent a new meal','Spoke to the rider','Customer is happy now'].map(t=>`<button type="button" class="ch2" onclick="$('#isres').value='${t}'">${t}</button>`).join('')}</div>
+ <p class="err" id="iserr"></p><div class="row"><button class="s" onclick="closeMd()">Cancel</button><button id="isgo" onclick="doSolve('${id}')">Mark solved</button></div></div>`;
+ m.hidden=false}
+function isFd(n,b,cid){ISV.fd=n;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ const c=cust(cid),e=planEnd(c),t=$('#isfdn');if(t)t.textContent=e?(n?'Plan will end on '+isD(addDay(e,n))+' instead of '+isD(e)+'.':'Plan ends on '+isD(e)+'.'):'';
+ const g=$('#isgo');if(g)g.textContent=n?'Mark solved · +'+n+(n===1?' day':' days'):'Mark solved'}
+async function doSolve(id){
+ const g=$('#isgo');if(!g||g.disabled)return;g.disabled=true;$('#iserr').textContent='';
+ const fd=ISV.fd||0,res=val('isres');
+ const{error}=await sb.rpc('issue_solve',{p_id:id,p_free_days:fd,p_note:res||null});
+ if(error){g.disabled=false;$('#iserr').textContent=eMsg(error);return}
+ const i=IS.find(x=>x.id===id);if(i){i.st='Solved';i.fd=fd;i.res=res;i.sat=new Date().toISOString()}
+ closeMd();isBadge();render();toast(fd?'Solved. '+fd+' free '+(fd===1?'day':'days')+' added to the plan':'Issue solved');
+ if(fd)pullSoon(400);isLoad()}
+async function reopenIssue(id){
+ const{error}=await sb.rpc('issue_reopen',{p_id:id});
+ if(error){toast(eMsg(error));return}
+ const i=IS.find(x=>x.id===id);if(i){i.st='Open';i.res='';i.sat=''}
+ isBadge();render();toast('Issue reopened');isLoad()}
+
+/* ---- add an issue ---- */
+function isOrdOpts(cid,oid){if(!cid)return '<option value="">Choose a customer first</option>';
+ const L=S.o.filter(o=>o.cid===cid).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,10);
+ return '<option value="">Not about one delivery</option>'+L.map(o=>`<option value="${o.id}" ${o.id===oid?'selected':''}>${esc(o.date===today()?'Today':isD(o.date))} · ${esc(String(o.items||'Meal').slice(0,40))}${o.sid?' · '+esc(rName(o.sid)):''}</option>`).join('')}
+function openIssue(cid,oid){
+ ISV.k='';const cs=S.c.filter(c=>c.st!=='Archived'||c.id===cid).sort((a,b)=>a.name.localeCompare(b.name));
+ const m=$('#md');
+ m.innerHTML=`<div class="mdc"><h2 id="mdt">Add an issue</h2>
+ ${cid?`<div class="mu">${esc(cust(cid).name)}</div><input type="hidden" id="isc" value="${esc(cid)}">`:`<label for="isc">Customer</label><select id="isc" onchange="$('#iso').innerHTML=isOrdOpts(this.value)"><option value="">Choose a customer</option>${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('')}</select>`}
+ <label for="iso">Which delivery? (optional)</label><select id="iso">${isOrdOpts(cid,oid)}</select>
+ <label>What went wrong?</label><div class="chs" style="flex-wrap:wrap;margin:6px 0">${IK.map(k=>`<button type="button" class="ch2" onclick="isKind(this)">${k}</button>`).join('')}</div>
+ <label for="isnote">Details (optional)</label><textarea id="isnote" rows="2" maxlength="500" placeholder="What did the customer say?"></textarea>
+ <p class="err" id="iserr"></p><div class="row"><button class="s" onclick="closeMd()">Cancel</button><button id="isgo" onclick="saveIssue()">Save issue</button></div></div>`;
+ m.hidden=false}
+function isKind(b){ISV.k=b.textContent;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+async function saveIssue(){
+ const g=$('#isgo');if(!g||g.disabled)return;
+ const cid=val('isc'),oid=val('iso'),k=ISV.k,note=val('isnote'),E=$('#iserr');
+ if(!cid){E.textContent='Choose the customer.';return}
+ if(!k){E.textContent='Choose what went wrong.';return}
+ if(CM.mode!=='cloud'||!sb){E.textContent='Sign in to the cloud first.';return}
+ g.disabled=true;E.textContent='';
+ const o=oid?S.o.find(x=>x.id===oid):null;
+ const{data,error}=await sb.from('customer_issues').insert({customer_id:cid,order_id:oid||null,staff_id:(o&&o.sid)||null,source:'office',kind:k,note:note||null}).select('id,created_at,customer_id,order_id,staff_id,source,kind,note,status,free_days,resolution,solved_at');
+ if(error){g.disabled=false;E.textContent=error.code==='23503'?'This customer or delivery is still saving. Wait a few seconds and try again.':eMsg(error);return}
+ if(data&&data[0])IS.unshift(isMap(data[0]));
+ closeMd();isBadge();render();toast('Issue added');isLoad()}
+
+/* ---- Delivery page: report an issue from a stop's menu ---- */
+const _dvMenuI=dvMenu;dvMenu=function(o){const h=_dvMenuI(o),j=h.lastIndexOf('</div></div>');if(j<0)return h;
+ return h.slice(0,j)+`<div class="pd">Issue</div><button class="pi" onclick="tgp('');openIssue('${o.cid}','${o.id}')">${ic('alert',16)}Report an issue…</button>`+h.slice(j)};
+
+/* ---- keep issues fresh ---- */
+const _pullI=pull;pull=async function(){const r=await _pullI.apply(this,arguments);setTimeout(isLoad,0);return r};
+const _lbTickI=lbTick;lbTick=async function(){await _lbTickI.apply(this,arguments);
+ const ev=EV.filter(e=>e.kind==='problem'||e.kind==='returned').reduce((m,e)=>Math.max(m,e.id),0);
+ if(ev>ISL.ev||Date.now()-ISL.at>120e3){ISL.ev=Math.max(ISL.ev,ev);isLoad()}};
 
 boot();
 </script></body></html>
