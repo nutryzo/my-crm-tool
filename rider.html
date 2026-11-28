@@ -115,6 +115,7 @@ details.done>summary .chev{margin-left:auto;transition:transform .2s}details.don
 .nav button.on{color:var(--leaf-ink);font-weight:700}.nav button.on .ni{background:var(--leaf-soft)}
 .nav .nb{position:absolute;top:-7px;left:calc(50% + 7px);background:var(--chili);color:#fff;font-size:11px;font-weight:700;line-height:17px;min-width:17px;padding:0 5px;border-radius:99px;white-space:nowrap}
 .nav .nb.m{background:var(--tur);color:var(--tur-ink)}
+.nav button>span:last-child{max-width:100%;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* sheets, toast, map (kept) */
 .ovl{position:fixed;inset:0;background:rgba(8,16,12,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
@@ -355,9 +356,9 @@ function renderSync(){const el=document.querySelector('.sync'),o=document.getEle
 function greet(){const h=new Date(Date.now()+330*60000).getUTCHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
 function setTab(t){tab=t;try{sessionStorage.setItem('nzTab',t)}catch(e){}if(map&&t!=='map'){map.remove();map=null}window.scrollTo(0,0);render()}
 function navHtml(){
-  const n=openStops().length+stops().filter(waiting).length,cash=Number(D.cash_with_you||0);
+  const n=openStops().length+stops().filter(waiting).length,cash=Number(D.cash_with_you||0),fn=String((D.rider&&D.rider.name)||'').trim().split(' ')[0];
   const b=(k,i,l,badge,m)=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')" ${tab===k?'aria-current="page"':''}><span class="ni">${ic(i)}${badge?`<span class="nb ${m?'m':''}">${esc(badge)}</span>`:''}</span><span>${l}</span></button>`;
-  return `<nav class="nav" aria-label="Rider menu"><div class="in">${b('today','list','Today',n?String(n):'')}${b('map','map','Map','')}${b('cash','wallet','Cash',cash?inr(cash):'',1)}${b('me','user','Me','')}</div></nav>`;
+  return `<nav class="nav" aria-label="Rider menu"><div class="in">${b('today','list','Today',n?String(n):'')}${b('map','map','Map','')}${b('cash','wallet','Cash',cash?inr(cash):'',1)}${b('me','user',esc(fn)||'Profile','')}</div></nav>`;
 }
 function slotShort(s){const m=/\(([^)]+)\)/.exec(s||'');return m?m[1]:(s||'')}
 function bottomBar(s){
@@ -375,7 +376,7 @@ function render(){
   let band='',body='';
   if(tab==='map'){band=bar('Map',dateLabel(D.date));body=mapTab()}
   else if(tab==='cash'){const cash=Number(D.cash_with_you||0);band=bar('Cash',dateLabel(D.date))+`<div class="bandfig"><span>Cash with you</span><b class="d ${cash?'y':''}">${inr(cash)}</b><small>${cash?'Give this to the office when you finish.':'Nothing to give the office right now.'}</small></div>`;body=cashTab()}
-  else if(tab==='me'){band=bar('Me',dateLabel(D.date))+meBand();body=meTab()}
+  else if(tab==='me'){const X=SUM,since=X&&X.rider&&X.rider.since?'Rider since '+new Date(X.rider.since+'T00:00:00').toLocaleDateString('en-IN',X.rider.since.slice(0,4)===D.date.slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'}):'Nutryzo rider';band=bar(r.name||'Profile',since,true)+meBand();body=`<div class="after-tiles"></div>`+meTab()}
   else{band=bar(r.name||first,greet()+' · '+new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),true)+todayTiles();body=`<div class="after-tiles"></div>`+todayTab()}
   app.innerHTML=offlHtml()+`<header class="band">${band}</header><main class="content">${body}</main>`+syncLine()+(tab==='today'&&c?bottomBar(c):'')+navHtml();
   document.body.classList.toggle('hasbar',tab==='today'&&!!c);
@@ -446,20 +447,24 @@ function cashTab(){
   return h;
 }
 function meBand(){
-  const r=D.rider||{},X=SUM,mon=new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{month:'long'}),pay=X&&X.rider?Number(X.rider.day_pay||0):0;
-  let h=`<div class="mehd2" style="margin-top:16px"><div class="avc">${esc((r.name||'R').trim().charAt(0).toUpperCase())}</div><div><b class="d">${esc(r.name||'')}</b><span>${X&&X.rider&&X.rider.since?'With Nutryzo since '+esc(new Date(X.rider.since+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})):'Nutryzo rider'}</span></div></div>`;
-  if(X)h+=`<div class="bandfig"><span>${pay?'Earned in '+esc(mon):'Meals delivered in '+esc(mon)}</span><b class="d y">${pay?inr(X.month.days*pay):X.month.delivered}</b><small>${X.month.days} ${X.month.days===1?'day':'days'} worked · ${X.month.delivered} ${X.month.delivered===1?'meal':'meals'} delivered</small></div>`;
-  return h;
+  const X=SUM,mon=new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{month:'long'});
+  const tile=(val,lab)=>`<div class="tl"><span class="ti y">${ic('wallet')}</span><b class="d">${val}</b><span>${esc(lab)}</span></div>`;
+  if(!X)return `<div class="tiles3">${tile('…','Today')}${tile('…','This week')}${tile('…',mon)}</div>`;
+  const pay=Number(X.rider&&X.rider.day_pay||0),td=(X.days||[]).find(d=>d.day===X.today),tdd=td&&td.delivered>0?1:0;
+  if(!pay)return `<div class="tiles3">${tile(td?td.delivered:0,'Meals today')}${tile(X.week.delivered,'Meals this week')}${tile(X.month.delivered,'Meals in '+mon)}</div>`;
+  return `<div class="tiles3">${tile(inr(tdd*pay),'Today')}${tile(inr(X.week.days*pay),'This week')}${tile(inr(X.month.days*pay),mon)}</div>`;
 }
 function meTab(){
   const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
   const X=SUM;let h='';
-  if(!X)h+=`<p class="tip">${sumErr?'Could not load your summary. Check your internet and open this tab again.':'Loading your summary…'}</p>`;
+  if(!X)h+=`<p class="tip">${sumErr?'Could not load your earnings. Check your internet and open this tab again.':'Loading your earnings…'}</p>`;
   else{
-    const pay=Number(X.rider&&X.rider.day_pay||0),dd=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),ot=X.month.timed?Math.round(X.month.on_time/X.month.timed*100):null;
-    h+=`<h3 class="sh d" style="margin-top:4px">This week</h3><div class="stats4"><div class="st4"><span class="ti g">${ic('check')}</span><span>Meals delivered</span><b class="d">${X.week.delivered}</b></div><div class="st4"><span class="ti y">${ic('wallet')}</span><span>${pay?'Earned':'Days worked'}</span><b class="d">${pay?inr(X.week.days*pay):X.week.days}</b></div><div class="st4"><span class="ti o">${ic('clock')}</span><span>On time this month</span><b class="d">${ot==null?'–':ot+'%'}</b></div><div class="st4"><span class="ti r">${ic('alert')}</span><span>Problems this month</span><b class="d">${X.problems_month||0}</b></div></div>`;
-    if(X.days&&X.days.length)h+=`<h3 class="sh d">Past days</h3><ol class="grp">${X.days.map(d=>`<li class="rw"><span class="ri ${d.delivered>0?'g':'n'}">${ic(d.delivered>0?'check':'x')}</span><span class="t"><b>${esc(dd(d.day))}${d.day===X.today?', today':''}</b><span>${d.delivered} of ${d.stops} delivered${d.first?', '+esc(tm(d.first))+(d.last?' to '+esc(tm(d.last)):''):''}</span></span>${pay?`<span class="r"><b class="d">${d.delivered>0?inr(pay):'–'}</b></span>`:''}</li>`).join('')}</ol>`;
-    if(pay)h+=`<p class="tip">You get ${inr(pay)} for each day you deliver. If something looks wrong, ask the office.</p>`;
+    const pay=Number(X.rider&&X.rider.day_pay||0),dd=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),ot=X.month.timed?Math.round(X.month.on_time/X.month.timed*100):null,mon=new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{month:'long'});
+    h+=`<h3 class="sh d" style="margin-top:4px">${pay?'Earnings by day':'Your days'}</h3>`;
+    if(X.days&&X.days.length)h+=`<ol class="grp">${X.days.map(d=>`<li class="rw"><span class="ri ${d.delivered>0?'g':'n'}">${ic(d.delivered>0?'check':'x')}</span><span class="t"><b>${esc(dd(d.day))}${d.day===X.today?', today':''}</b><span>${d.delivered} of ${d.stops} delivered${d.first?', '+esc(tm(d.first))+(d.last?' to '+esc(tm(d.last)):''):''}</span></span><span class="r"><b class="d">${pay?inr(d.delivered>0?pay:0):d.delivered}</b>${d.delivered>0?'':'<span class="pl n">No delivery</span>'}</span></li>`).join('')}</ol>`;
+    else h+=`<div class="grp"><div class="rw"><span class="ri n">${ic('wallet')}</span><span class="t"><b>No work days yet</b><span>Your earnings show here after your first delivery.</span></span></div></div>`;
+    if(pay)h+=`<p class="tip">You get ${inr(pay)} for each day you deliver at least one meal. If something looks wrong, ask the office.</p>`;
+    h+=`<h3 class="sh d">My work in ${esc(mon)}</h3><div class="stats4"><div class="st4"><span class="ti g">${ic('check')}</span><span>Meals delivered</span><b class="d">${X.month.delivered}</b></div><div class="st4"><span class="ti g">${ic('sun')}</span><span>Days worked</span><b class="d">${X.month.days}</b></div><div class="st4"><span class="ti o">${ic('clock')}</span><span>On time</span><b class="d">${ot==null?'–':ot+'%'}</b></div><div class="st4"><span class="ti r">${ic('alert')}</span><span>Problems</span><b class="d">${X.problems_month||0}</b></div></div>`;
   }
   const off=X&&X.office||{},ph=String(off.phone||'').replace(/[^\d+]/g,'');
   h+=`<h3 class="sh d">Help and settings</h3><div class="grp">
