@@ -239,6 +239,12 @@ details.dn>summary .chev{margin-left:auto;transition:transform .2s;color:var(--m
 :root[data-theme="dark"] .tl{box-shadow:0 6px 18px -8px rgba(0,0,0,.6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ti.y,:root:not([data-theme="light"]) .ri.y{background:#3A2E12;color:#F6D58A}:root:not([data-theme="light"]) .cp.money,:root:not([data-theme="light"]) .pl.y{background:#F2B33D;color:#3A2700}:root:not([data-theme="light"]) .task{box-shadow:none}}
 @media (max-width:380px){.band{margin:0 -12px;padding-left:12px;padding-right:12px}.band .hi{font-size:18px}.sw{font-size:14px;padding-left:10px}.tl b{font-size:19px}.tl{padding:10px 8px}.task h2{font-size:26px}.task .acts2{grid-template-columns:minmax(0,1fr) 52px 66px}.bandfig b{font-size:40px}}
+/* alerts + office messages */
+.nzask,.nzmsg{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 12px}
+.nzmsg{background:var(--sky-soft);border-color:transparent}
+.nzask .t,.nzmsg .t{flex:1;min-width:0}.nzask b,.nzmsg b{display:block;font-size:16px;font-weight:700}.nzask .t>span,.nzmsg .t>span{display:block;color:var(--ink2);font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.nza{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.nza button{min-height:44px}
+.nzmsg>button{min-height:40px;flex:none}
 </style>
 </head>
 <body>
@@ -323,6 +329,7 @@ async function load(force){
     const d=await rpc('rider_today',{p_token:T});
     const had=D&&D.date===d.date?new Set(D.stops.map(x=>x.id)):null;const nw=had?(d.stops||[]).filter(x=>!had.has(x.id)):[];
     if(nw.length)setTimeout(()=>toast(nw.length===1?'New stop added: '+nw[0].customer:nw.length+' new stops added'),300);
+    const om=D&&D.messages&&D.messages[0],nm=d.messages&&d.messages[0];if(nm&&(!om||nm.id!==om.id)&&D)setTimeout(()=>toast('New message from the office'),600);
     D=d;bad=false;netErr=false;lastLoad=Date.now();
     Q.forEach(applyLocal);cacheD();
     if(D.rider&&D.rider.on_duty)startGeo();
@@ -377,7 +384,7 @@ function render(){
   if(tab==='map'){band=bar('Map',dateLabel(D.date));body=mapTab()}
   else if(tab==='cash'){const cash=Number(D.cash_with_you||0);band=bar('Cash',dateLabel(D.date))+`<div class="bandfig"><span>Cash with you</span><b class="d ${cash?'y':''}">${inr(cash)}</b><small>${cash?'Give this to the office when you finish.':'Nothing to give the office right now.'}</small></div>`;body=cashTab()}
   else if(tab==='me'){const X=SUM,since=X&&X.rider&&X.rider.since?'Rider since '+new Date(X.rider.since+'T00:00:00').toLocaleDateString('en-IN',X.rider.since.slice(0,4)===D.date.slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'}):'Nutryzo rider';band=bar(r.name||'Profile',since,true)+meBand();body=`<div class="after-tiles"></div>`+meTab()}
-  else{band=bar(r.name||first,greet()+' · '+new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),true)+todayTiles();body=`<div class="after-tiles"></div>`+todayTab()}
+  else{band=bar(r.name||first,greet()+' · '+new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),true)+todayTiles();body=`<div class="after-tiles"></div>`+msgBox()+nzAsk()+todayTab()}
   app.innerHTML=offlHtml()+`<header class="band">${band}</header><main class="content">${body}</main>`+syncLine()+(tab==='today'&&c?bottomBar(c):'')+navHtml();
   document.body.classList.toggle('hasbar',tab==='today'&&!!c);
   if(tab==='map'&&all.length)drawMap();
@@ -471,6 +478,7 @@ function meTab(){
   const off=X&&X.office||{},ph=String(off.phone||'').replace(/[^\d+]/g,'');
   h+=`<h3 class="sh d">Help and settings</h3><div class="grp">
   ${ph?`<a class="rw" href="tel:${esc(ph)}"><span class="ri g">${ic('call')}</span><span class="t"><b>Call the office</b><span>${esc(off.phone)}</span></span></a><a class="rw" href="https://wa.me/${esc(phone91(ph))}" target="_blank" rel="noopener"><span class="ri g">${ic('chat')}</span><span class="t"><b>WhatsApp the office</b></span></a>`:''}
+  ${NZS?`<button class="rw" onclick="${nzSt==='on'?'nzTest()':nzSt==='blocked'?'':'nzOn()'}"><span class="ri ${nzSt==='on'?'g':'n'}">${ic('bell')}</span><span class="t"><b>Alerts on this phone</b><span>${nzSt==='on'?'On · tap to send a test':nzSt==='blocked'?'Blocked. Allow notifications for this site in Chrome settings.':'Off · tap to turn on'}</span></span></button>${nzSt==='on'?`<button class="rw" onclick="nzOff()"><span class="ri n">${ic('x')}</span><span class="t"><b>Turn off alerts</b></span></button>`:''}`:''}
   <button class="rw" onclick="toggleTheme()"><span class="ri n">${ic(dark?'sun':'moon')}</span><span class="t"><b>${dark?'Day mode':'Night mode'}</b><span>${dark?'Brighter screen for daylight':'Darker screen for early mornings'}</span></span></button>
   <div class="rw"><span class="ri n">${ic('pin')}</span><span class="t"><b>Open this app with one tap</b><span>In Chrome, tap ⋮ and then "Add to Home screen".</span></span></div></div>`;
   return h;
@@ -536,6 +544,37 @@ function doProblem(){const s=sheet;const reason=s.r+(s.n&&s.n.trim()?' — '+s.n
   else{act('problem',s.id,{r:reason});toast('The office has been told')}
   sel=null;render();}
 function toggleTheme(){const r=document.documentElement,dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);const t=dark?'light':'dark';r.setAttribute('data-theme',t);try{localStorage.setItem('nzTheme',t)}catch(e){}render()}
+
+// ---------- phone alerts ----------
+const NZS='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;let nzSt='',nzBusy=false;
+const nzE=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const nzD=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function nzSub(){const reg=await navigator.serviceWorker.getRegistration();return reg?reg.pushManager.getSubscription():null}
+async function nzState(){if(!NZS)return 'unsupported';if(Notification.permission==='denied')return 'blocked';try{return (await nzSub())&&Notification.permission==='granted'?'on':'off'}catch(e){return 'off'}}
+async function nzOn(){if(nzBusy)return;nzBusy=true;render();
+  try{
+    const key=await rpc('push_public_key',{});if(!key)throw new Error('Alerts are not set up yet. Ask the office.');
+    const p=await Notification.requestPermission();
+    if(p!=='granted')throw new Error(p==='denied'?'Alerts are blocked. In Chrome tap ⋮, then Settings, Site settings, Notifications, and allow this site.':'Tap Allow when your phone asks.');
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    let s=await reg.pushManager.getSubscription();
+    if(s&&s.options&&s.options.applicationServerKey&&nzE(s.options.applicationServerKey)!==key){await s.unsubscribe();s=null}
+    if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nzD(key)});
+    try{await rpc('rider_push_subscribe',{p_token:T,p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)})}catch(e){await s.unsubscribe().catch(()=>{});throw new Error(e.server?e.message:'No internet. Try again.')}
+    try{localStorage.setItem('nzPushSync',todayIST())}catch(e){}
+    toast('Alerts are on for this phone');
+  }catch(e){toast(e.message||'Could not turn on alerts',null,true,null,6000)}
+  finally{nzBusy=false;nzSt=await nzState();render()}}
+async function nzOff(){try{const s=await nzSub();if(s){await rpc('rider_push_unsubscribe',{p_token:T,p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}toast('Alerts are off for this phone')}catch(e){toast(e.message,null,true)}nzSt=await nzState();render()}
+async function nzTest(){try{const n=await rpc('rider_push_test',{p_token:T});toast(n?'Test sent. It should arrive in a few seconds.':'Turn on alerts first')}catch(e){toast(e.message,null,true)}}
+function nzLater(){try{localStorage.setItem('nzAskNo',String(Date.now()))}catch(e){}render()}
+function nzAsk(){if(!NZS||nzSt!=='off')return '';let no=0;try{no=Number(localStorage.getItem('nzAskNo')||0)}catch(e){}if(no&&Date.now()-no<3*864e5)return '';
+  return `<section class="nzask"><span class="ri g">${ic('bell')}</span><div class="t"><b>Turn on alerts</b><span>Know when stops are added, when meals are ready and when the office messages you.</span><div class="nza"><button class="pri" onclick="nzOn()" ${nzBusy?'disabled':''}>${nzBusy?'Turning on…':'Turn on'}</button><button class="ghost" onclick="nzLater()">Not now</button></div></div></section>`}
+function msgBox(){const M=(D&&D.messages)||[];if(!M.length)return '';let seen=0;try{seen=Number(localStorage.getItem('nzMsgSeen')||0)}catch(e){}const m=M[0];if(m.id<=seen)return '';
+  return `<section class="nzmsg" role="status"><span class="ri b">${ic('chat')}</span><div class="t"><b>Message from the office · ${esc(tm(m.at))}</b><span>${esc(m.text)}</span></div><button onclick="msgOk(${Number(m.id)})">OK</button></section>`}
+function msgOk(id){try{localStorage.setItem('nzMsgSeen',String(id))}catch(e){}render()}
+if(NZS){nzState().then(st=>{nzSt=st;if(D&&!sheet)render();let last='';try{last=localStorage.getItem('nzPushSync')||''}catch(e){}
+  if(st==='on'&&T&&last!==todayIST())nzSub().then(s=>s&&rpc('rider_push_subscribe',{p_token:T,p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)}).then(()=>{try{localStorage.setItem('nzPushSync',todayIST())}catch(e){}})).catch(()=>{})})}
 
 // ---------- toast ----------
 let tT=null;

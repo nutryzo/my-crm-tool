@@ -590,6 +590,16 @@ nav .isnb{position:absolute;top:2px;left:calc(50% + 6px)}
 @media (max-width:759px){.cpg{grid-template-columns:minmax(0,1fr)}}
 
 @media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .tag.sk{background:#1B2B45;color:#9CC0F5}html.crm:not([data-theme="light"]) .tag.w{background:#3A2A12;color:#F4C27A}html.crm:not([data-theme="light"]) .tag.x{background:#3D1A17;color:#F3A097}html.crm:not([data-theme="light"]) .tag.g{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .cpchip{background:#1B2B45;color:#9CC0F5}html.crm:not([data-theme="light"]) .cpnote{background:#2C2410;color:#F3DC97}}
+
+/* ===== Phone notifications ===== */
+.nzc .nzst{margin-top:10px;font-size:15px}.nzon{color:var(--gt)}.nzbad{color:var(--wn)}
+.nzwarn{margin-top:10px;background:#FDEBD3;color:#8A4B00;border-radius:10px;padding:8px 10px;font-size:14px}
+.nzdv{margin-top:10px}.nzrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.nzr{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--ac);color:var(--mu)}.nzr.on{background:#DDF1E3;color:#17603A}
+.nzwhat{margin-top:12px;font-size:14px}.nzwhat b{display:block;margin-bottom:2px}.nzwhat span{color:var(--mu)}
+.nzt{margin-top:12px}.nztip{margin-top:12px;font-size:13px}
+:root[data-theme="dark"] .nzr.on{background:#173323;color:#86D7A5}:root[data-theme="dark"] .nzwarn{background:#3A2A12;color:#F4C27A}
+@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzr.on{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .nzwarn{background:#3A2A12;color:#F4C27A}}
 </style></head><body>
 <header class="tb"><div class="bc" id="bc"></div><div class="tbr"><div class="sw tbs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="gs" aria-label="Search customers" placeholder="Search customers by name, phone or ID" onkeydown="if(event.key==='Enter')gsearch(this.value)"></div><span class="mu" id="syt"></span><span class="av t4">N</span></div></header>
 <main id="app"></main>
@@ -3216,6 +3226,78 @@ const _dvStopC=dvStop;dvStop=function(o){const h=_dvStopC(o),c=cust(o.cid);if(c.
 /* business details: UPI ID for payment reminders */
 const _bizCC=bizC;bizC=function(){const b=S.biz||{};return _bizCC().replace('<label for="ba">Address</label>',`<label for="bupi">UPI ID (used in payment reminders)</label><input id="bupi" placeholder="e.g. nutryzo@okaxis" value="${esc(b.upi||'')}"><label for="ba">Address</label>`)};
 const _bizSaveC=bizSave;bizSave=function(){const u=$('#bupi');if(u&&val('bn')){S.biz=S.biz||{};S.biz.upi=val('bupi')}_bizSaveC()};
+
+/* ===== Phone notifications (CRM side) ===== */
+const NZ={sup:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,st:'',busy:false,info:null,msg:''};
+const nzE=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const nzD=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const nzErr=e=>(e&&(e.message||e.msg))||String(e||'Something went wrong');
+async function nzKey(){const r=await sb.rpc('push_public_key');if(r.error)throw r.error;if(r.data)return r.data;
+ const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ const pub=nzE(await crypto.subtle.exportKey('raw',k.publicKey)),d=(await crypto.subtle.exportKey('jwk',k.privateKey)).d;
+ const s=await sb.rpc('push_set_key',{p_pub:pub,p_d:d});if(s.error)throw s.error;return s.data}
+async function nzSub(){const reg=await navigator.serviceWorker.getRegistration();return reg?reg.pushManager.getSubscription():null}
+async function nzState(){if(!NZ.sup)return 'unsupported';if(Notification.permission==='denied')return 'blocked';try{return (await nzSub())&&Notification.permission==='granted'?'on':'off'}catch(e){return 'off'}}
+async function nzOn(){if(NZ.busy)return;NZ.busy=true;NZ.msg='';render();
+ try{if(CM.mode!=='cloud'||!sb)throw new Error('Sign in to the cloud database first.');
+  const p=await Notification.requestPermission();
+  if(p!=='granted')throw new Error(p==='denied'?'Notifications are blocked for this site. Allow them in your browser’s site settings, then try again.':'Tap Allow when your browser asks.');
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const key=await nzKey();
+  let s=await reg.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey&&nzE(s.options.applicationServerKey)!==key){await s.unsubscribe();s=null}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nzD(key)});
+  const r=await sb.rpc('push_subscribe',{p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)});if(r.error){await s.unsubscribe().catch(()=>{});throw r.error}
+  try{localStorage.setItem('nzPushSync',today())}catch(e){}
+  toast('Notifications are on for this device')}
+ catch(e){NZ.msg=nzErr(e)}
+ finally{NZ.busy=false;nzRefresh()}}
+async function nzOff(){if(NZ.busy)return;NZ.busy=true;
+ try{const s=await nzSub();if(s){await sb.rpc('push_unsubscribe',{p_endpoint:s.endpoint});await s.unsubscribe()}toast('Notifications are off for this device')}
+ catch(e){NZ.msg=nzErr(e)}finally{NZ.busy=false;nzRefresh()}}
+async function nzTest(){const r=await sb.rpc('push_test');if(r.error){toast(nzErr(r.error));return}
+ toast(r.data?'Test sent to '+r.data+' '+(r.data===1?'device':'devices')+'. It should arrive in a few seconds.':'Turn on notifications on a device first');setTimeout(nzRefresh,6000)}
+async function nzRefresh(){NZ.st=await nzState();
+ if(CM.mode==='cloud'&&sb){const r=await sb.rpc('push_status');if(!r.error)NZ.info=r.data;else if(/push_status/.test(nzErr(r.error)))NZ.info={missing:true}}
+ if(tab==='settings'&&lbSafe())render()}
+function nzTimes(){S.biz=S.biz||{};const t={morning:val('ntm')||'06:00',pickup:val('ntp')||'06:30',cash:val('ntc')||'11:00'};S.biz.notify=t;save();toast('Notification times saved')}
+function nzCard(){if(!NZ.st&&!NZ.busy)setTimeout(nzRefresh,0);
+ const st=NZ.st,I=NZ.info||{},t=(S.biz&&S.biz.notify)||{},rid=(I.riders||[]);
+ const stTxt={on:'<b class="nzon">On</b> for this device',off:'Off for this device',blocked:'<b class="nzbad">Blocked</b> in this browser’s site settings',unsupported:'This browser can’t show notifications. Use Chrome on Android or a computer.'}[st]||'Checking…';
+ const btn=st==='on'?`<button onclick="nzTest()">${ic('check',16)}Send a test</button><button class="s" onclick="nzOff()">Turn off</button>`:st==='unsupported'?'':`<button onclick="nzOn()" ${NZ.busy?'disabled':''}>${NZ.busy?'Turning on…':'Turn on for this device'}</button>`;
+ const riders=rid.length?rid.map(r=>`<span class="nzr ${r.devices?'on':''}">${esc(r.name)}: ${r.devices?(r.devices===1?'on':r.devices+' phones'):'not on yet'}</span>`).join(''):'<span class="mu">No riders yet</span>';
+ return `<div class="card nzc"><div class="fsh">${ic('alert',18)}<b>Phone notifications</b></div>
+ <div class="mu">Alerts on your phone or computer, even when the CRM is closed.</div>
+ ${I.missing?'<div class="nzwarn">The notifications part of the database is not set up yet. Run the notifications SQL in Supabase first.</div>':''}
+ <div class="nzst">${stTxt}</div>${NZ.msg?`<p class="err">${esc(NZ.msg)}</p>`:''}
+ <div class="row" style="margin-top:6px">${btn}</div>
+ ${I.admin_devices!=null?`<div class="mu nzdv">Your devices turned on: <b>${I.admin_devices}</b></div><div class="nzrl"><span class="mu">Riders:</span>${riders}</div>`:''}
+ <div class="nzwhat"><b>You get alerts for</b><span>Rider problems and returned meals · UPI payments to check · Riders on or off duty, and no signal for 10 minutes · All meals delivered · A morning summary · Cash with riders</span></div>
+ <div class="nzwhat"><b>Riders get alerts for</b><span>New or removed stops · Your messages · Kitchen pickup time · Cash to hand over</span></div>
+ <div class="fg2 nzt"><div><label for="ntm">Morning summary</label><input type="time" id="ntm" value="${esc(t.morning||'06:00')}"></div><div><label for="ntp">Rider pickup reminder</label><input type="time" id="ntp" value="${esc(t.pickup||'06:30')}"></div><div><label for="ntc">Cash reminder</label><input type="time" id="ntc" value="${esc(t.cash||'11:00')}"></div></div>
+ <div class="row"><button class="s" onclick="nzTimes()">Save times</button></div>
+ <div class="mu nztip">On iPhone: open the CRM in Safari, tap Share, then Add to Home Screen. Open it from the home screen and turn notifications on there.</div></div>`}
+const _settingsVN=settingsV;settingsV=function(){return _settingsVN().replace('<div class="setg"><div class="stack">','<div class="setg"><div class="stack">'+nzCard())};
+
+/* message riders from the Delivery page */
+function openMsg(id){const d=id?S.d.find(x=>x.id===id):null;
+ $('#md').innerHTML=`<div class="mdc"><h2 id="mdt">${d?'Message '+esc(d.name):'Message riders'}</h2><div class="mu">${d?'They get it as a phone alert and see it at the top of their app.':'Goes to every rider who is on duty or has stops today.'}</div>
+ <label for="nzmt">Message</label><textarea id="nzmt" rows="3" maxlength="300" placeholder="e.g. Meals are ready, come to the kitchen"></textarea>
+ <div class="chs" style="flex-wrap:wrap;margin:8px 0 0">${['Meals are ready, come to the kitchen','Please call the office','Start 15 minutes early tomorrow'].map(t=>`<button type="button" class="ch2" onclick="$('#nzmt').value='${t}'">${t}</button>`).join('')}</div>
+ <p class="err" id="nzme"></p><div class="row"><button class="s" onclick="closeMd()">Cancel</button><button id="nzmg" onclick="sendMsg('${id||''}')">${ic('chat',16)}Send</button></div></div>`;$('#md').hidden=false}
+async function sendMsg(id){const g=$('#nzmg'),t=val('nzmt');if(!t){$('#nzme').textContent='Type a message first.';return}if(g.disabled)return;g.disabled=true;
+ const r=await sb.rpc('notify_rider',{p_staff:id||null,p_text:t});
+ if(r.error){g.disabled=false;$('#nzme').textContent=/notify_rider/.test(nzErr(r.error))?'Run the notifications SQL in Supabase first.':nzErr(r.error);return}
+ closeMd();const d=id?S.d.find(x=>x.id===id):null;toast(r.data?(d?'Message sent to '+d.name:'Message sent to '+r.data+' '+(r.data===1?'rider':'riders')):'No rider is working today')}
+const _dvRiderN=dvRider;dvRider=function(d,L,isToday){return _dvRiderN(d,L,isToday).replace('Send rider link on WhatsApp</button>',`Send rider link on WhatsApp</button><button class="pi ii" onclick="tgp('');openMsg('${d.id}')">${ic('chat',16)}Send a message</button>`)};
+const _deliveryN=delivery;delivery=function(){return _deliveryN().replace('<button class="ib" aria-label="Delivery team"',`<button class="ib" aria-label="Message riders" title="Message riders" onclick="openMsg('')">${ic('chat',20)}</button><button class="ib" aria-label="Delivery team"`)};
+
+/* tapping a notification opens the right page */
+function nzGo(h){const m={issues:'issues',delivery:'delivery',home:'home',customers:'customers'}[h];if(m)go(m)}
+if(NZ.sup)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.nzGo&&CM.mode==='cloud')nzGo(e.data.nzGo)});
+(function nzWait(n){if(typeof CM!=='undefined'&&CM.mode==='cloud'){const h=location.hash.slice(1);if(h){nzGo(h);try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  if(NZ.sup&&Notification.permission==='granted'){let last='';try{last=localStorage.getItem('nzPushSync')||''}catch(e){}
+   if(last!==today())nzSub().then(s=>{if(s)return sb.rpc('push_subscribe',{p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)}).then(r=>{if(!r.error)try{localStorage.setItem('nzPushSync',today())}catch(e){}})}).catch(()=>{})}
+ }else if(n<240)setTimeout(()=>nzWait(n+1),500)})(0);
 
 boot();
 </script></body></html>
