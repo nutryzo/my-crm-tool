@@ -660,6 +660,18 @@ nav .isnb{position:absolute;top:2px;left:calc(50% + 6px)}
 .tlb{flex:1;min-width:0}.tlt{font-weight:500;overflow-wrap:anywhere}.tlb .mu{overflow-wrap:anywhere}
 :root.crm[data-theme="dark"] .cpfree,:root.crm[data-theme="dark"] .tlc.g{background:#173323;color:#86D7A5}:root.crm[data-theme="dark"] .tlc.w{background:#3A2A12;color:#F4C27A}:root.crm[data-theme="dark"] .tlc.x{background:#3D1A17;color:#F3A097}:root.crm[data-theme="dark"] .fbp button.on{background:#3A2F12;color:#F2C94C;border-color:#6B5520}
 @media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .cpfree,html.crm:not([data-theme="light"]) .tlc.g{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .tlc.w{background:#3A2A12;color:#F4C27A}html.crm:not([data-theme="light"]) .tlc.x{background:#3D1A17;color:#F3A097}html.crm:not([data-theme="light"]) .fbp button.on{background:#3A2F12;color:#F2C94C;border-color:#6B5520}}
+
+/* ===== Monthly goal tracker ===== */
+.a-goal{grid-area:goal}
+.dg{grid-template-areas:"meal" "attn" "today" "goal" "perf"}.dg.noattn{grid-template-areas:"meal" "today" "goal" "perf"}
+@media (min-width:900px){.dg{grid-template-areas:"meal today" "attn attn" "goal goal" "perf perf"}.dg.noattn{grid-template-areas:"meal today" "goal goal" "perf perf"}}
+.glc{padding:20px!important}
+.glh{align-items:center;margin-bottom:14px;gap:8px}.crm .glb{min-height:36px;padding:6px 12px}
+.glg{display:grid;gap:20px}
+@media (min-width:700px){.glg{grid-template-columns:3fr 2fr;gap:28px}}
+.glv{font-size:30px;font-weight:700;line-height:1.15;margin:2px 0 8px}.glv.neg{color:var(--wn)}.glv small{font-size:16px;font-weight:500;color:var(--mu)}
+.glbar{height:10px;border-radius:99px;background:var(--ac);overflow:hidden;margin-bottom:6px}.glbar i{display:block;height:100%;border-radius:99px;background:var(--pr)}.glbar.c i{background:#3B82C4}
+.gln{font-size:14px;margin-top:8px}
 </style></head><body>
 <header class="tb"><div class="bc" id="bc"></div><div class="tbr"><div class="sw tbs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="gs" aria-label="Search customers" placeholder="Search customers by name, phone or ID" onkeydown="if(event.key==='Enter')gsearch(this.value)"></div><span class="mu" id="syt"></span><span class="av t4">N</span></div></header>
 <main id="app"></main>
@@ -3642,6 +3654,34 @@ ovV=function(c,os){return (c.st==='Archived'?'':`<div class="cpg">${planCard(c)}
 /* ---- customer list: unhappy filter and tag ---- */
 CVV.splice(CVV.findIndex(v=>v[0]==='issue')+1,0,['unhappy','Unhappy']);
 const _cTags3=cTags;cTags=function(c,row){const t=_cTags3(c,row);if(c.st!=='Archived'&&fbBad(c))t.push(['x','Unhappy']);return t};
+
+/* ===== Monthly goal tracker (Dashboard) ===== */
+const glGoal=()=>{const g=Number(S.biz&&S.biz.goal);return g>0?g:100000};
+const glCap=()=>{const n=Number(S.biz&&S.biz.cap);return n>0?Math.round(n):50};
+function glData(){const T=today(),ym=T.slice(0,7),y=+ym.slice(0,4),m=+ym.slice(5,7),dim=new Date(y,m,0).getDate(),day=+T.slice(8,10);
+ const inM=x=>String(x.date||'').slice(0,7)===ym,I=S.t.filter(x=>x.type==='Income'&&inM(x)).reduce((a,x)=>a+x.amt,0),E=S.t.filter(x=>x.type==='Expense'&&inM(x)).reduce((a,x)=>a+x.amt,0);
+ const live=S.c.filter(c=>c.st!=='Archived'),tr=live.filter(c=>c.kind==='Trial').length,dl=S.o.filter(o=>String(o.date).slice(0,7)===ym&&o.status==='Delivered').length;
+ return{ym,dim,day,I,E,P:I-E,goal:glGoal(),cap:glCap(),n:live.length,tr,dl,left:dim-day+1,end:ym+'-'+String(dim).padStart(2,'0')}}
+const glL=n=>n>=1e5?'₹'+(n/1e5).toFixed(n%1e5===0?0:1).replace(/\.0$/,'')+' lakh':inr(n);
+function goalCard(){const d=glData(),pct=Math.max(0,Math.min(100,d.P/d.goal*100)),cpct=Math.min(100,d.n/d.cap*100),done=d.P>=d.goal;
+ const pace=d.day>=3?Math.round(d.P/d.day*d.dim):null,need=done?0:Math.ceil((d.goal-d.P)/d.left);
+ const mn=new Date(+d.ym.slice(0,4),+d.ym.slice(5,7)-1,1).toLocaleDateString('en-IN',{month:'long'});
+ const paceTx=pace==null?'Pace shows from the 3rd of the month.':`At this pace, about <b>${inr(pace)}</b> by ${esc(cpD(d.end))}.`;
+ const needTx=done?'<b>Goal reached.</b> Everything from here is extra.':`To reach it, make <b>${inr(need)}</b> profit a day for the ${d.left===1?'last day':'next '+d.left+' days'}.`;
+ const spots=d.cap-d.n;
+ return `<div class="a-goal"><div class="card glc"><div class="fl glh"><div><b>This month</b> <span class="mu">· ${esc(mn)}</span></div><button class="s glb" onclick="glEdit()">${ic('edit',16)}Change goal</button></div>
+ <div class="glg"><div class="glx"><div class="mu">Profit so far</div><div class="glv${d.P<0?' neg':''}">${inr(d.P)}</div>
+  <div class="glbar" role="progressbar" aria-label="Profit toward the monthly goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>
+  <div class="mu">${Math.max(0,Math.round(d.P/d.goal*100))}% of your ${glL(d.goal)} goal</div><div class="gln">${paceTx}</div><div class="gln">${needTx}</div></div>
+ <div class="glx"><div class="mu">Customers</div><div class="glv">${d.n} <small>of ${d.cap}</small></div>
+  <div class="glbar c" role="progressbar" aria-label="Customers toward your limit" aria-valuemin="0" aria-valuemax="${d.cap}" aria-valuenow="${d.n}"><i style="width:${cpct}%"></i></div>
+  <div class="mu">${spots>0?spots+' '+(spots===1?'spot':'spots')+' left':spots===0?'Full':'Over the limit by '+(-spots)}${d.tr?' · '+d.tr+' on trial':''}</div>
+  <div class="gln">${d.dl} ${d.dl===1?'meal':'meals'} delivered this month · money in ${inr(d.I)} · money out ${inr(d.E)}</div></div></div></div></div>`}
+function glEdit(){go('settings');setTimeout(()=>{const f=$('#bgoal');if(f){f.scrollIntoView({block:'center'});f.focus()}},80)}
+const _homeG=home;home=function(){const h=_homeG();return S.c.length?h.replace('<div class="a-perf">',goalCard()+'<div class="a-perf">'):h};
+/* Settings → Business details: goal and customer limit */
+const _bizCG=bizC;bizC=function(){const b=S.biz||{};return _bizCG().replace('<label for="ba">Address</label>',`<div class="fg2"><div><label for="bgoal">Monthly profit goal (₹)</label><input id="bgoal" type="number" inputmode="numeric" min="1000" step="1000" value="${glGoal()}"></div><div><label for="bcap">Customer limit</label><input id="bcap" type="number" inputmode="numeric" min="1" max="1000" value="${glCap()}"></div></div><label for="ba">Address</label>`)};
+const _bizSaveG=bizSave;bizSave=function(){const g=$('#bgoal'),k=$('#bcap');if(g&&val('bn')){S.biz=S.biz||{};const gv=Math.round(Number(g.value)),kv=Math.round(Number(k&&k.value));if(gv>0)S.biz.goal=gv;if(kv>0)S.biz.cap=kv}_bizSaveG()};
 
 boot();
 </script></body></html>
