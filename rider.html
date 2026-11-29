@@ -550,7 +550,8 @@ const NZS='serviceWorker' in navigator&&'PushManager' in window&&'Notification' 
 const nzE=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const nzD=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 async function nzSub(){const reg=await navigator.serviceWorker.getRegistration();return reg?reg.pushManager.getSubscription():null}
-async function nzState(){if(!NZS)return 'unsupported';if(Notification.permission==='denied')return 'blocked';try{return (await nzSub())&&Notification.permission==='granted'?'on':'off'}catch(e){return 'off'}}
+const nzOffK='nzOffR',nzIsOff=()=>{try{return localStorage.getItem(nzOffK)==='1'}catch(e){return false}};
+async function nzState(){if(!NZS)return 'unsupported';if(Notification.permission==='denied')return 'blocked';try{return (await nzSub())&&Notification.permission==='granted'&&!nzIsOff()?'on':'off'}catch(e){return 'off'}}
 async function nzOn(){if(nzBusy)return;nzBusy=true;render();
   try{
     const key=await rpc('push_public_key',{});if(!key)throw new Error('Alerts are not set up yet. Ask the office.');
@@ -561,11 +562,12 @@ async function nzOn(){if(nzBusy)return;nzBusy=true;render();
     if(s&&s.options&&s.options.applicationServerKey&&nzE(s.options.applicationServerKey)!==key){await s.unsubscribe();s=null}
     if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nzD(key)});
     try{await rpc('rider_push_subscribe',{p_token:T,p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)})}catch(e){await s.unsubscribe().catch(()=>{});throw new Error(e.server?e.message:'No internet. Try again.')}
-    try{localStorage.setItem('nzPushSync',todayIST())}catch(e){}
+    try{localStorage.setItem('nzPushSync',todayIST());localStorage.removeItem(nzOffK)}catch(e){}
     toast('Alerts are on for this phone');
   }catch(e){toast(e.message||'Could not turn on alerts',null,true,null,6000)}
   finally{nzBusy=false;nzSt=await nzState();render()}}
-async function nzOff(){try{const s=await nzSub();if(s){await rpc('rider_push_unsubscribe',{p_token:T,p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}toast('Alerts are off for this phone')}catch(e){toast(e.message,null,true)}nzSt=await nzState();render()}
+// Turning off removes only this app's entry. The phone's push connection is shared with the CRM, so it stays.
+async function nzOff(){try{const s=await nzSub();if(s){try{await rpc('rider_push_unsubscribe',{p_token:T,p_endpoint:s.endpoint})}catch(e){throw new Error(e.server?e.message:'No internet. Try again.')}}try{localStorage.setItem(nzOffK,'1')}catch(e){}toast('Alerts are off for this phone')}catch(e){toast(e.message,null,true)}nzSt=await nzState();render()}
 async function nzTest(){try{const n=await rpc('rider_push_test',{p_token:T});toast(n?'Test sent. It should arrive in a few seconds.':'Turn on alerts first')}catch(e){toast(e.message,null,true)}}
 function nzLater(){try{localStorage.setItem('nzAskNo',String(Date.now()))}catch(e){}render()}
 function nzAsk(){if(!NZS||nzSt!=='off')return '';let no=0;try{no=Number(localStorage.getItem('nzAskNo')||0)}catch(e){}if(no&&Date.now()-no<3*864e5)return '';

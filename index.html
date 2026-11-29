@@ -3237,7 +3237,8 @@ async function nzKey(){const r=await sb.rpc('push_public_key');if(r.error)throw 
  const pub=nzE(await crypto.subtle.exportKey('raw',k.publicKey)),d=(await crypto.subtle.exportKey('jwk',k.privateKey)).d;
  const s=await sb.rpc('push_set_key',{p_pub:pub,p_d:d});if(s.error)throw s.error;return s.data}
 async function nzSub(){const reg=await navigator.serviceWorker.getRegistration();return reg?reg.pushManager.getSubscription():null}
-async function nzState(){if(!NZ.sup)return 'unsupported';if(Notification.permission==='denied')return 'blocked';try{return (await nzSub())&&Notification.permission==='granted'?'on':'off'}catch(e){return 'off'}}
+const nzOffK='nzOffA',nzIsOff=()=>{try{return localStorage.getItem(nzOffK)==='1'}catch(e){return false}};
+async function nzState(){if(!NZ.sup)return 'unsupported';if(Notification.permission==='denied')return 'blocked';try{return (await nzSub())&&Notification.permission==='granted'&&!nzIsOff()?'on':'off'}catch(e){return 'off'}}
 async function nzOn(){if(NZ.busy)return;NZ.busy=true;NZ.msg='';render();
  try{if(CM.mode!=='cloud'||!sb)throw new Error('Sign in to the cloud database first.');
   const p=await Notification.requestPermission();
@@ -3247,12 +3248,13 @@ async function nzOn(){if(NZ.busy)return;NZ.busy=true;NZ.msg='';render();
   if(s&&s.options&&s.options.applicationServerKey&&nzE(s.options.applicationServerKey)!==key){await s.unsubscribe();s=null}
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nzD(key)});
   const r=await sb.rpc('push_subscribe',{p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)});if(r.error){await s.unsubscribe().catch(()=>{});throw r.error}
-  try{localStorage.setItem('nzPushSync',today())}catch(e){}
+  try{localStorage.setItem('nzPushSync',today());localStorage.removeItem(nzOffK)}catch(e){}
   toast('Notifications are on for this device')}
  catch(e){NZ.msg=nzErr(e)}
  finally{NZ.busy=false;nzRefresh()}}
+/* Turning off removes only the CRM's entry. On a phone that also has the rider app, the push connection is shared, so it stays. */
 async function nzOff(){if(NZ.busy)return;NZ.busy=true;
- try{const s=await nzSub();if(s){await sb.rpc('push_unsubscribe',{p_endpoint:s.endpoint});await s.unsubscribe()}toast('Notifications are off for this device')}
+ try{const s=await nzSub();if(s){const r=await sb.rpc('push_unsubscribe',{p_endpoint:s.endpoint});if(r.error)throw r.error}try{localStorage.setItem(nzOffK,'1')}catch(e){}toast('Notifications are off for this device')}
  catch(e){NZ.msg=nzErr(e)}finally{NZ.busy=false;nzRefresh()}}
 async function nzTest(){const r=await sb.rpc('push_test');if(r.error){toast(nzErr(r.error));return}
  toast(r.data?'Test sent to '+r.data+' '+(r.data===1?'device':'devices')+'. It should arrive in a few seconds.':'Turn on notifications on a device first');setTimeout(nzRefresh,6000)}
@@ -3295,7 +3297,7 @@ const _deliveryN=delivery;delivery=function(){return _deliveryN().replace('<butt
 function nzGo(h){const m={issues:'issues',delivery:'delivery',home:'home',customers:'customers'}[h];if(m)go(m)}
 if(NZ.sup)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.nzGo&&CM.mode==='cloud')nzGo(e.data.nzGo)});
 (function nzWait(n){if(typeof CM!=='undefined'&&CM.mode==='cloud'){const h=location.hash.slice(1);if(h){nzGo(h);try{history.replaceState(null,'',location.pathname)}catch(e){}}
-  if(NZ.sup&&Notification.permission==='granted'){let last='';try{last=localStorage.getItem('nzPushSync')||''}catch(e){}
+  if(NZ.sup&&Notification.permission==='granted'&&!nzIsOff()){let last='';try{last=localStorage.getItem('nzPushSync')||''}catch(e){}
    if(last!==today())nzSub().then(s=>{if(s)return sb.rpc('push_subscribe',{p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)}).then(r=>{if(!r.error)try{localStorage.setItem('nzPushSync',today())}catch(e){}})}).catch(()=>{})}
  }else if(n<240)setTimeout(()=>nzWait(n+1),500)})(0);
 
