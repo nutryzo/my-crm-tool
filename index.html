@@ -635,6 +635,31 @@ nav .isnb{position:absolute;top:2px;left:calc(50% + 6px)}
 :root.crm[data-theme="dark"] .mcd.dl,:root.crm[data-theme="dark"] .mcs.dl{background:#173323;color:#86D7A5}:root.crm[data-theme="dark"] .mcd.sk,:root.crm[data-theme="dark"] .mcs.sk{background:#1B2B45;color:#9CC0F5}:root.crm[data-theme="dark"] .mcd.rt,:root.crm[data-theme="dark"] .mcs.rt{background:#3A2A12;color:#F4C27A}:root.crm[data-theme="dark"] .mcd.cx{background:#3D1A17;color:#F3A097}
 @media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .mcd.dl,html.crm:not([data-theme="light"]) .mcs.dl{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .mcd.sk,html.crm:not([data-theme="light"]) .mcs.sk{background:#1B2B45;color:#9CC0F5}html.crm:not([data-theme="light"]) .mcd.rt,html.crm:not([data-theme="light"]) .mcs.rt{background:#3A2A12;color:#F4C27A}html.crm:not([data-theme="light"]) .mcd.cx{background:#3D1A17;color:#F3A097}}
 @media (max-width:420px){.crm .mcd{height:38px;min-height:38px;font-size:13px}.mcm{min-width:104px}}
+
+/* ===== Customer page batch 3 ===== */
+.cpg .lcc{grid-column:auto}
+.lcc .lcw{display:flex;flex-direction:column;align-items:stretch;flex:1;gap:0}.lcc .lcw .cpa{margin-top:auto;padding-top:10px;flex:initial}
+.rfc{grid-column:1/-1}.rfi{min-width:0}
+.rfl{display:flex;gap:6px;align-items:flex-start;margin-bottom:10px}.rfl .i{flex:none;margin-top:2px}
+.rfh{font-size:13px;font-weight:600;color:var(--mu);margin:0 0 6px}
+.rfs{display:flex;flex-wrap:wrap;gap:8px}.rfr{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+@media (min-width:760px){.rfw{display:flex;gap:16px;align-items:flex-end}.rfi{flex:1}.rfw .cpa{margin-top:0;padding-top:0;flex:none}}
+.cpb small{font-size:15px;font-weight:500;color:var(--mu)}
+.fbs{color:#D99A00;letter-spacing:1px}.fbs i{font-style:normal;color:var(--bd)}
+.fbp{display:flex;gap:8px;margin:14px 0 6px}
+.crm .fbp button{width:52px;height:52px;min-height:52px;padding:0;font-size:28px;line-height:1;border-radius:12px;background:var(--ac);color:var(--mu);border:1px solid var(--bd);box-shadow:none}
+.crm .fbp button.on{background:#FFF4D6;color:#D99A00;border-color:#F2CF6B}
+.fbw{font-weight:600;min-height:22px;margin-bottom:4px}
+.cpfree{display:flex;gap:6px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:10px;background:#DDF1E3;color:#17603A;font-size:14px}.cpfree .i{flex:none;margin-top:2px}
+.tlf{flex-wrap:wrap;margin:0 0 12px}.tlf .mu{font-weight:500}
+.tlcard{padding:4px 16px 8px}
+.tld{font-size:13px;font-weight:700;color:var(--mu);margin:14px 0 2px}
+.tli{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}.tli:last-child{border-bottom:0}
+.tlc{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--mu)}
+.tlc.g{background:#DDF1E3;color:#17603A}.tlc.w{background:#FDEBD3;color:#8A4B00}.tlc.x{background:#FBE3E1;color:#A3261B}
+.tlb{flex:1;min-width:0}.tlt{font-weight:500;overflow-wrap:anywhere}.tlb .mu{overflow-wrap:anywhere}
+:root.crm[data-theme="dark"] .cpfree,:root.crm[data-theme="dark"] .tlc.g{background:#173323;color:#86D7A5}:root.crm[data-theme="dark"] .tlc.w{background:#3A2A12;color:#F4C27A}:root.crm[data-theme="dark"] .tlc.x{background:#3D1A17;color:#F3A097}:root.crm[data-theme="dark"] .fbp button.on{background:#3A2F12;color:#F2C94C;border-color:#6B5520}
+@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .cpfree,html.crm:not([data-theme="light"]) .tlc.g{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .tlc.w{background:#3A2A12;color:#F4C27A}html.crm:not([data-theme="light"]) .tlc.x{background:#3D1A17;color:#F3A097}html.crm:not([data-theme="light"]) .fbp button.on{background:#3A2F12;color:#F2C94C;border-color:#6B5520}}
 </style></head><body>
 <header class="tb"><div class="bc" id="bc"></div><div class="tbr"><div class="sw tbs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="gs" aria-label="Search customers" placeholder="Search customers by name, phone or ID" onkeydown="if(event.key==='Enter')gsearch(this.value)"></div><span class="mu" id="syt"></span><span class="av t4">N</span></div></header>
 <main id="app"></main>
@@ -1066,11 +1091,11 @@ function applyPlan(draft){
  S.plan[d]={st:draft?'Draft':'Applied',salad:sl?pn.salad:'',std:pn.std,sc:sl?el.map(c=>c.id):[],mp:{...pn.mp},ov:{...pn.ov},drink:dk?pn.drink:'',dstd:pn.dstd,dc:dcs.map(c=>c.id),dp:{...pn.dp},dov:{...pn.dov},rev:mr+dr};
  if(draft){pn.st='Draft';pn.msg='Draft saved for '+fd(d)+'. No orders were created yet.';save();render();window.scrollTo(0,0);return}
  S.o=S.o.filter(o=>!(o.date===d&&o.pl&&open(o)));
- let n=0;const ids=[...new Set([...(sl?el:[]).map(c=>c.id),...dcs.map(c=>c.id)])];
- ids.forEach(id=>{const c=cby(id);if(S.o.some(o=>o.date===d&&o.pl&&o.cid===id))return;const hs=!!sl,hd=dcs.some(x=>x.id===id),a=hs?pr(c,'m').p:0,b=hd?pr(c,'d').p:0;
-  S.o.unshift({id:uid(),cid:id,items:[hs?'Salad: '+sl.name:'',hd?'Drink: '+dk.name:''].filter(Boolean).join(' + '),date:d,amt:a+b,mpr:a,dpr:b,status:'New',sid:'',pl:d});n++});
+ let n=0,nf=0;const ids=[...new Set([...(sl?el:[]).map(c=>c.id),...dcs.map(c=>c.id)])];
+ ids.forEach(id=>{const c=cby(id);if(S.o.some(o=>o.date===d&&o.pl&&o.cid===id))return;const hs=!!sl,hd=dcs.some(x=>x.id===id),fr=hs&&freeLeft(c)>0,a=hs&&!fr?pr(c,'m').p:0,b=hd?pr(c,'d').p:0;
+  S.o.unshift({id:uid(),cid:id,items:[hs?'Salad: '+sl.name+(fr?FREE_TAG:''):'',hd?'Drink: '+dk.name:''].filter(Boolean).join(' + '),date:d,amt:a+b,mpr:a,dpr:b,status:'New',sid:'',pl:d});if(fr)nf++;n++});
  const hx=S.c.filter(c=>c.st!=='Archived'&&onHol(c.id,d)).length;
- pn.st='Applied';pn.msg='Applied for '+fd(d)+': '+n+' orders created with final prices'+(hx?', '+hx+' on holiday skipped':'')+'.';save();render();window.scrollTo(0,0);
+ pn.st='Applied';pn.msg='Applied for '+fd(d)+': '+n+' orders created with final prices'+(nf?', '+nf+' free '+(nf===1?'meal':'meals'):'')+(hx?', '+hx+' on holiday skipped':'')+'.';save();render();window.scrollTo(0,0);
 }
 function listPV(){
  const ks=Object.keys(S.plan).sort().reverse();
@@ -1689,7 +1714,7 @@ function ovV(c,os){
 }
 function profV(c){
  const os=S.o.filter(o=>o.cid===c.id),ps=S.t.filter(t=>t.cid===c.id),s=cst(c),ar=c.st==='Archived';
- const TB2=[['overview','Overview'],['orders','Orders'],['payments','Payments'],['pricing','Pricing'],['addresses','Addresses'],['activity','Activity'],['issues','Issues']];
+ const TB2=[['overview','Overview'],['orders','Orders'],['payments','Payments'],['pricing','Pricing'],['addresses','Addresses'],['activity','Timeline'],['issues','Issues']];
  return `<div class="card" style="padding:16px"><div class="fl" style="gap:12px;align-items:center"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="av big ${['t1','t2','t3','t4'][String(c.name).length%4]}">${esc(iniOf(c.name))}</div><div style="min-width:0"><div style="font-size:20px;font-weight:600">${esc(c.name)}${cTagH(c)}</div><div class="mu">${c.num||''} · ${esc(c.phone||'No phone')} · ${c.pay||''}</div></div></div>
  <div class="ca"><button class="${s.due>0?'':'s'}" onclick="openPay('')">${ic('plus',18)}Record payment</button>${c.phone?`<a class="ib" aria-label="Call" title="Call" href="tel:${String(c.phone).replace(/[^\d+]/g,'')}">${ic('phone',18)}</a><a class="ib" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">${ic('chat',18)}</a>`:''}<button class="ib" aria-label="Edit customer" title="Edit" onclick="cv.v='edit';render()">${ic('edit',18)}</button>
  <div class="pw"><button class="ib" aria-label="More actions" onclick="tgp('cm-prof')">${ic('more',18)}</button><div class="pop pr" id="cm-prof" hidden><button class="pi" onclick="cv.tab='addresses';render()">Manage addresses</button><button class="pi" onclick="cv.tab='activity';render()">Add a note</button><button class="pi" onclick="togArch('${c.id}')">${ar?'Restore customer':'Archive customer'}</button><div class="pd">Danger zone</div><button class="pi" style="color:var(--wn)" onclick="openDel('${c.id}')">Delete customer</button></div></div></div></div>
@@ -2146,6 +2171,7 @@ function addV(){return pageHead('Add customer','Fill in the details. You can cha
  ${fsec('cd','Plan and delivery',planF(null))}
  ${fsec('pin','Delivery address',`<label for="fa">Address</label><input id="fa" placeholder="House no., street, area">${locF(null)}${insF(null)}`)}
  ${fsec('leaf','Food',foodF(null))}
+ ${fsec('users','Referral',refF(null))}
  ${fsec('edit','Notes',`<textarea id="fm" rows="2" aria-label="Notes" placeholder="Internal notes, not shown to the delivery partner"></textarea>`)}
  <div class="fact"><p class="err" id="err"></p><div class="row"><button onclick="saveC()">${ic('check',18)}Save customer</button><button class="s" onclick="cv.v='list';render()">Cancel</button></div></div></div>`}
 function editV(c){return pageHead('Edit customer',esc(c.name)+' · '+esc(c.num||''))+`<div class="card fcard">
@@ -2154,14 +2180,15 @@ function editV(c){return pageHead('Edit customer',esc(c.name)+' · '+esc(c.num||
  ${fsec('cd','Plan and delivery',planF(c))}
  ${fsec('pin','Location and delivery instructions',`<div class="mu">Change addresses in the customer’s Addresses tab.</div>${locF(c)}${insF(c)}`)}
  ${fsec('leaf','Food',foodF(c))}
+ ${fsec('users','Referral',refF(c))}
  ${fsec('edit','Notes',`<textarea id="fm" rows="2" aria-label="Notes">${esc(c.note)}</textarea>`)}
  <div class="fact"><p class="err" id="err"></p><div class="row"><button onclick="updC()">${ic('check',18)}Save changes</button><button class="s" onclick="cv.v='profile';render()">Cancel</button></div></div></div>`}
 function saveC(){
  const e=chk()||(val('fa')?'':'Enter the delivery address.')||pfChk();if(e)return err(e);
- const c={id:uid(),num:'C'+String(++S.seq).padStart(3,'0'),name:val('fn'),phone:val('fp'),email:val('fe'),addr:val('fa'),addrs:[{a:val('fa'),p:1}],kind:val('fk'),pay:val('fy'),note:val('fm'),st:'Active',log:[],hol:[],hist:[],...locV(),dins:val('fi'),diet:val('fdt'),fnote:val('fnt'),...pfV()};
- lg(c,'Customer registered');S.c.unshift(c);save();openP(c.id);
+ const c={id:uid(),num:'C'+String(++S.seq).padStart(3,'0'),name:val('fn'),phone:val('fp'),email:val('fe'),addr:val('fa'),addrs:[{a:val('fa'),p:1}],kind:val('fk'),pay:val('fy'),note:val('fm'),st:'Active',log:[],hol:[],hist:[],...locV(),dins:val('fi'),diet:val('fdt'),fnote:val('fnt'),ref:c2V('frf'),...pfV()};
+ lg(c,'Customer registered');S.c.unshift(c);const rw=refCheck(c);save();openP(c.id);if(rw)toast('Customer added · '+rw);
 }
-function updC(){const e=chk()||pfChk();if(e)return err(e);const c=cby(cv.id);Object.assign(c,{name:val('fn'),kind:val('fk'),pay:val('fy'),phone:val('fp'),email:val('fe'),note:val('fm'),diet:val('fdt'),fnote:val('fnt')},pfV());if($('#fl')&&!val('fl')){delete c.lat;delete c.lng}else{const L=locV();if(L.lat!=null){c.lat=L.lat;c.lng=L.lng}}c.dins=val('fi');lg(c,'Profile updated');save();cv.v='profile';render()}
+function updC(){const e=chk()||pfChk();if(e)return err(e);const c=cby(cv.id);Object.assign(c,{name:val('fn'),kind:val('fk'),pay:val('fy'),phone:val('fp'),email:val('fe'),note:val('fm'),diet:val('fdt'),fnote:val('fnt'),ref:$('#frf')?c2V('frf'):(c.ref||'')},pfV());if($('#fl')&&!val('fl')){delete c.lat;delete c.lng}else{const L=locV();if(L.lat!=null){c.lat=L.lat;c.lng=L.lng}}c.dins=val('fi');lg(c,'Profile updated');const rw=refCheck(c);save();cv.v='profile';render();if(rw)toast('Saved · '+rw)}
 
 /* ---- Show plan, time and area in profile, list and delivery ---- */
 function ovV(c,os){
@@ -2183,7 +2210,7 @@ function listV(){
 }
 function rows(){
  const q=cv.q.toLowerCase(),info=S.c.map(c=>({c,s:cst(c)})),base=info.filter(x=>!q||(x.c.name+' '+x.c.phone+' '+x.c.num+' '+(x.c.area||'')).toLowerCase().includes(q));
- const f={active:x=>x.c.st!=='Archived',owes:x=>x.c.st!=='Archived'&&x.s.due>0,vip:x=>!!x.c.vip&&x.c.st!=='Archived',trial:x=>x.c.kind==='Trial'&&x.c.st!=='Archived',ending:x=>{const d=daysLeft(x.c);return x.c.st!=='Archived'&&d!=null&&d<=3},archived:x=>x.c.st==='Archived',paused:x=>x.c.st!=='Archived'&&!!cSkip(x.c),issue:x=>isOpenC(x.c)>0,veg:x=>x.c.st!=='Archived'&&x.c.diet==='Veg',nopin:x=>x.c.st!=='Archived'&&(x.c.lat==null||x.c.lng==null),all:()=>true},cnt=k=>base.filter(f[k]).length;
+ const f={active:x=>x.c.st!=='Archived',owes:x=>x.c.st!=='Archived'&&x.s.due>0,vip:x=>!!x.c.vip&&x.c.st!=='Archived',trial:x=>x.c.kind==='Trial'&&x.c.st!=='Archived',ending:x=>{const d=daysLeft(x.c);return x.c.st!=='Archived'&&d!=null&&d<=3},archived:x=>x.c.st==='Archived',paused:x=>x.c.st!=='Archived'&&!!cSkip(x.c),issue:x=>isOpenC(x.c)>0,veg:x=>x.c.st!=='Archived'&&x.c.diet==='Veg',nopin:x=>x.c.st!=='Archived'&&(x.c.lat==null||x.c.lng==null),unhappy:x=>x.c.st!=='Archived'&&fbBad(x.c),all:()=>true},cnt=k=>base.filter(f[k]).length;
  const srt={new:(a,b)=>String(b.c.reg).localeCompare(String(a.c.reg))||String(b.c.num).localeCompare(String(a.c.num)),name:(a,b)=>String(a.c.name).localeCompare(String(b.c.name)),owes:(a,b)=>b.s.due-a.s.due,orders:(a,b)=>b.s.n-a.s.n}[cvs];
  const L=base.filter(f[cvv]).sort(srt),vis=L.slice(0,cvn);
  const chips=`<div class="chs">${CVV.map(v=>`<button class="ch2 ${cvv===v[0]?'on':''}" onclick="cvv='${v[0]}';cvn=25;drawL()">${v[1]}<span class="cn">${cnt(v[0])}</span></button>`).join('')}</div>`;
@@ -2338,7 +2365,7 @@ async function delIn(t,col,ids){for(const c of chunk(ids,150))await sbx(sb.from(
 const cIds=()=>new Set(S.c.map(c=>c.id));
 const staffRow=d=>({id:d.id,name:d.name||'',phone:d.phone||null,status:'Active',legacy_id:d.lid||null});
 const menuRows=()=>[...S.menu.s.map(x=>[x,'meal']),...S.menu.d.map(x=>[x,'drink'])].map(([x,t])=>({id:x.id,name:x.name||'',item_type:t,price:Number(x.price)||0,is_active:!x.off,legacy_id:x.lid||null}));
-const custRow=c=>({id:c.id,customer_number:c.num||null,name:c.name||'',phone:c.phone||null,email:c.email||null,account_type:c.kind||'Customer',status:c.st||'Active',payment_mode:c.pay||'Daily',is_vip:!!c.vip,notes:c.note||'',registration_date:c.reg||null,plan_start_date:c.sdate||null,plan_length_days:c.plen&&c.plen!=='c'?Number(c.plen):null,plan_end_date:planEnd(c)||null,delivery_slot:c.slot||null,area:c.area||null,diet:c.diet||null,food_note:c.fnote||null});
+const custRow=c=>({id:c.id,customer_number:c.num||null,name:c.name||'',phone:c.phone||null,email:c.email||null,account_type:c.kind||'Customer',status:c.st||'Active',payment_mode:c.pay||'Daily',is_vip:!!c.vip,notes:c.note||'',registration_date:c.reg||null,plan_start_date:c.sdate||null,plan_length_days:c.plen&&c.plen!=='c'?Number(c.plen):null,plan_end_date:planEnd(c)||null,delivery_slot:c.slot||null,area:c.area||null,diet:c.diet||null,food_note:c.fnote||null,referred_by:c.ref||null,referral_rewarded_at:c.refAt||null,free_meals:Number(c.free)||0});
 function custKids(c){
  const as=c.addrs&&c.addrs.length?c.addrs:(c.addr||c.lat!=null||c.dins?[{a:c.addr||'',p:1}]:[]),pi=Math.max(0,as.findIndex(a=>a.p));
  return{a:as.map((a,i)=>({customer_id:c.id,address:a.a||'',is_primary:i===pi,latitude:i===pi&&c.lat!=null?c.lat:null,longitude:i===pi&&c.lng!=null?c.lng:null,delivery_instructions:i===pi?(c.dins||null):null})),
@@ -2374,7 +2401,7 @@ async function pull(ok){
   const L=(LG[r.id]||[]).map(l=>({a:l.action,i:l.details&&l.details.i!=null?l.details.i:0,d:l.details&&l.details.d||day(l.created_at),t:l.description||''})).sort((a,b)=>a.i-b.i);
   const c={id:r.id,num:r.customer_number||'',name:r.name||'',phone:r.phone||'',email:r.email||'',kind:r.account_type||'Customer',st:r.status||'Active',pay:r.payment_mode||'Daily',note:r.notes||'',reg:r.registration_date||day(r.created_at),vip:!!r.is_vip,
    addrs:as.map(a=>({a:a.address||'',p:a.is_primary?1:0})),addr:pa?pa.address||'':'',log:L.filter(l=>l.a!=='schedule').map(l=>({d:l.d,t:l.t})),hist:L.filter(l=>l.a==='schedule').map(l=>({d:l.d,t:l.t})),
-   hol:(H[r.id]||[]).map(h=>h.holiday_date).filter(Boolean).sort(),sdate:r.plan_start_date||'',plen:r.plan_length_days?String(r.plan_length_days):(r.plan_end_date?'c':''),pend:r.plan_length_days?'':(r.plan_end_date||''),slot:r.delivery_slot||'',area:r.area||'',diet:r.diet||'',fnote:r.food_note||''};
+   hol:(H[r.id]||[]).map(h=>h.holiday_date).filter(Boolean).sort(),sdate:r.plan_start_date||'',plen:r.plan_length_days?String(r.plan_length_days):(r.plan_end_date?'c':''),pend:r.plan_length_days?'':(r.plan_end_date||''),slot:r.delivery_slot||'',area:r.area||'',diet:r.diet||'',fnote:r.food_note||'',ref:r.referred_by||'',refAt:r.referral_rewarded_at||'',free:Number(r.free_meals)||0};
   if(pa&&pa.latitude!=null){c.lat=Number(pa.latitude);c.lng=Number(pa.longitude)}if(pa&&pa.delivery_instructions)c.dins=pa.delivery_instructions;
   if(p){if(p.meal_price!=null)c.pm=Number(p.meal_price);if(p.drink_price!=null)c.pd=Number(p.drink_price);if(p.effective_from)c.pfrom=p.effective_from}
   return c});
@@ -3390,10 +3417,10 @@ function spCalc(c,n){const st=c2V('spst');if(!(n>0)||!st)return null;return{from
 function doStart(){const c=cby(cv.id),E=$('#c2e');if(!c)return;const n=c2N('spn'),p=Number(c2V('spp'))||0,py=c2V('spy')||'Prepaid',tr=c.kind==='Trial';
  if(!(n>0&&n<=365)){E.textContent='Enter a number of meals from 1 to 365.';return}
  const r=spCalc(c,n);if(!r){E.textContent='Pick the date of the first meal.';return}
- Object.assign(c,{kind:'Customer',pay:py,sdate:r.st,plen:String(n),pend:''});
+ Object.assign(c,{kind:'Customer',pay:py,sdate:r.st,plen:String(n),pend:''});const rw=refCheck(c);if(rw)r.end=planEnd(c);
  lg(c,(tr?'Trial moved to a plan: ':'Plan started: ')+c2Meals(n)+', '+cpD(r.from)+' to '+cpD(r.end)+' · '+py+(p?' · '+inr(p)+' a meal':''));save();
- const w=$('#c2wa')&&$('#c2wa').checked&&c.phone;closeMd();render();toast(tr?c2F(c)+' is now on a plan':'Plan started');
- if(w)window.open(waU(c,`Hi ${c2F(c)}, welcome to ${bizN()}! Your breakfast plan of ${c2Meals(n)} starts on ${cpD(r.from)} and runs till ${cpD(r.end)}.${p?` Amount: ${py==='Daily'?inr(p)+' a meal, paid each day':inr(n*p)+' ('+inr(p)+' a meal)'}.`:''}${p&&py==='Prepaid'?' '+c2PayLine():''} Thank you!`),'_blank','noopener')}
+ const w=$('#c2wa')&&$('#c2wa').checked&&c.phone;closeMd();render();toast((tr?c2F(c)+' is now on a plan':'Plan started')+(rw?' · '+rw:''));
+ if(w)window.open(waU(c,`Hi ${c2F(c)}, welcome to ${bizN()}! Your breakfast plan of ${c2Meals(n)} starts on ${cpD(r.from)} and runs till ${cpD(r.end)}.${p?` Amount: ${py==='Daily'?inr(p)+' a meal, paid each day':inr(n*p)+' ('+inr(p)+' a meal)'}.`:''}${p&&py==='Prepaid'?' '+c2PayLine():''}${rw?' This includes 1 free day as a referral gift.':''} Thank you!`),'_blank','noopener')}
 
 function c2Upd(){const c=cby(cv.id),b=$('#c2i');if(!c||!b)return;
  if(c2M.k==='rn'){const n=c2N('rnn'),p=Number(c2V('rnp'))||0,r=rnCalc(c,n);
@@ -3502,6 +3529,119 @@ ovV=function(c,os){return (c.st==='Archived'?'':`<div class="cpg">${planCard(c)}
 /* customer list: "No map pin" filter and tag */
 CVV.splice(CVV.findIndex(v=>v[0]==='trial')+1,0,['nopin','No map pin']);
 const _cTags2=cTags;cTags=function(c,row){const t=_cTags2(c,row);if(row&&c.st!=='Archived'&&(c.lat==null||c.lng==null))t.push(['w','No pin']);return t};
+
+/* ===== Customer page batch 3: free meals, referrals, feedback score, timeline ===== */
+/* ---- free meals: a free day makes the next meal ₹0 ---- */
+const FREE_TAG=' (free day)';
+const isFreeO=o=>String(o.items||'').includes(FREE_TAG);
+function freeLeft(c){return Math.max(0,(Number(c&&c.free)||0)-S.o.filter(o=>o.cid===c.id&&isFreeO(o)&&o.status!=='Rejected').length)}
+/* adds n free meals; a running prepaid plan also gets n more days so the paid meals stay the same */
+function giveFree(c,n){c.free=(Number(c.free)||0)+n;const dl=daysLeft(c);
+ if(c.pay==='Prepaid'&&Number(c.plen)>0&&dl!=null&&dl>=0){c.plen=String(Number(c.plen)+n);return true}return false}
+
+/* ---- referrals ---- */
+const refBy=c=>c&&c.ref?cby(c.ref):null;
+function refCheck(f){const r=refBy(f);if(!f||!r||r.id===f.id||f.refAt||f.kind==='Trial'||f.st==='Archived')return'';
+ const T=today();f.refAt=T;const pf=giveFree(f,1),pr=giveFree(r,1);
+ lg(f,'Referral gift: 1 free day'+(pf?' added to the plan':' (next meal is free)')+' · referred by '+r.name);
+ lg(r,'Referral gift: 1 free day'+(pr?' added to the plan':' (next meal is free)')+' · for referring '+f.name);
+ return '+1 free day for '+c2F(f)+' and '+c2F(r)}
+function refOpts(c){const own=c?S.c.filter(x=>x.ref===c.id).map(x=>x.id):[];
+ return S.c.filter(x=>x.st!=='Archived'&&(!c||(x.id!==c.id&&!own.includes(x.id)))).sort((a,b)=>a.name.localeCompare(b.name))}
+function refF(c){if(c&&c.refAt){const r=refBy(c);return `<div class="mu">Referred by <b>${esc(r?r.name:'a customer')}</b>. Both got 1 free day on ${cpD(c.refAt)}.</div>`}
+ return `<label for="frf">Referred by</label><select id="frf"><option value="">No one</option>${refOpts(c).map(x=>`<option value="${esc(x.id)}" ${c&&c.ref===x.id?'selected':''}>${esc(x.name)}${x.phone?' · '+esc(x.phone):''}</option>`).join('')}</select>
+ <div class="mu cps">When this customer starts a plan, they and the person who referred them each get 1 free day.</div>`}
+function refCard(c){const r=refBy(c),fr=S.c.filter(x=>x.ref===c.id).sort((a,b)=>String(b.refAt||'9').localeCompare(String(a.refAt||'9')));
+ const st=f=>f.refAt?`<span class="tag g">Gift given ${esc(cpD(f.refAt))}</span>`:f.kind==='Trial'?'<span class="tag sk">On trial</span>':f.st==='Archived'?'<span class="tag">Archived</span>':'<span class="tag w">Waiting</span>';
+ const by=r?`<div class="rfl">${ic('user',16)}<span>Referred by <a href="#" onclick="openP('${r.id}');return false">${esc(r.name)}</a>${c.refAt?` · gift given ${esc(cpD(c.refAt))}`:c.kind==='Trial'?' · both get 1 free day when '+esc(c2F(c))+' starts a plan':''}</span></div>`:'';
+ const list=fr.length?`<div class="rfs">${fr.map(f=>`<div class="rfr"><a href="#" onclick="openP('${f.id}');return false">${esc(f.name)}</a>${st(f)}</div>`).join('')}</div>`:'<div class="mu">No friends referred yet.</div>';
+ return `<div class="card cpc rfc"><div class="cph"><span class="cpi">${ic('users',18)}</span><b>Referrals</b>${fr.length?`<span class="tag g">${fr.length} ${fr.length===1?'friend':'friends'}</span>`:''}</div>
+ <div class="rfw"><div class="rfi">${by}<div class="rfh">Friends ${esc(c2F(c))} brought</div>${list}</div><div class="cpa"><button class="s" onclick="openRefAdd()">${ic('plus',16)}Add a friend they referred</button></div></div></div>`}
+function openRefAdd(){const c=cby(cv.id);if(!c)return;const L=S.c.filter(x=>x.id!==c.id&&!x.ref&&x.id!==c.ref&&x.st!=='Archived').sort((a,b)=>a.name.localeCompare(b.name));
+ $('#md').innerHTML=`<div class="mdc"><h2 id="mdt">Add a friend ${esc(c2F(c))} referred</h2><div class="mu">Add the friend as a customer first, then pick them here.</div>
+ <label for="rfx">Friend</label><select id="rfx" onchange="refAddInfo()"><option value="">Choose a customer</option>${L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.phone?' · '+esc(x.phone):''}</option>`).join('')}</select>
+ <div id="rfi2" class="cpinfo">${L.length?'Both get 1 free day when the friend starts a plan.':'Every other customer already has someone recorded as their referrer.'}</div>
+ <p class="err" id="rfe"></p><div class="row"><button class="s" onclick="closeMd()">Cancel</button><button onclick="doRefAdd()">Save</button></div></div>`;$('#md').hidden=false}
+function refAddInfo(){const f=cby(c2V('rfx')),b=$('#rfi2');if(!b)return;b.textContent=!f?'Both get 1 free day when the friend starts a plan.':f.kind==='Trial'?c2F(f)+' is on trial. Both get 1 free day when '+c2F(f)+' starts a plan.':c2F(f)+' is already a customer, so both get 1 free day now.'}
+function doRefAdd(){const c=cby(cv.id),f=cby(c2V('rfx'));if(!f){$('#rfe').textContent='Choose the friend.';return}
+ f.ref=c.id;lg(f,'Referred by '+c.name);const rw=refCheck(f);save();closeMd();render();toast(rw?'Saved · '+rw:'Saved. The gift is given when '+c2F(f)+' starts a plan.')}
+
+/* ---- feedback ---- */
+let FB=[];const FBL={at:0,err:'',busy:false},FBV={r:0};
+const fbMap=r=>({id:r.id,cid:r.customer_id,r:Number(r.rating)||0,note:r.note||'',d:r.rated_on||String(r.created_at||'').slice(0,10),at:r.created_at||''});
+const FB_COLS='id,created_at,customer_id,rating,note,rated_on';
+async function fbLoad(){if(!sb||CM.mode!=='cloud'||!sbUser||FBL.busy)return;FBL.busy=true;
+ try{const{data,error}=await sb.from('customer_feedback').select(FB_COLS).order('rated_on',{ascending:false}).order('created_at',{ascending:false}).limit(2000);if(error)throw error;
+  const N=(data||[]).map(fbMap),ch=JSON.stringify(N)!==JSON.stringify(FB);FB=N;FBL.err='';FBL.at=Date.now();if(ch&&tab==='customers'&&lbSafe())render()}
+ catch(e){FBL.err=/customer_feedback/.test(eMsg(e))?'Ratings are not set up yet. Run the Part 7 SQL in Supabase first.':eMsg(e)}finally{FBL.busy=false}}
+const _pullF=pull;pull=async function(){const r=await _pullF.apply(this,arguments);setTimeout(fbLoad,0);return r};
+const fbOf=c=>FB.filter(f=>f.cid===c.id).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.at).localeCompare(String(a.at)));
+function fbAvg(c){const L=fbOf(c).slice(0,3);return L.length?L.reduce((a,f)=>a+f.r,0)/L.length:null}
+const fbBad=c=>{const a=fbAvg(c);return a!=null&&a<3};
+const FBW=['','Very unhappy','Unhappy','Okay','Happy','Very happy'];
+const fbStars=n=>`<span class="fbs" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
+function fbCard(c){const L=fbOf(c),a=fbAvg(c),last=L[0];
+ const tag=a==null?'':a>=4?'<span class="tag g">Happy</span>':a>=3?'<span class="tag w">Okay</span>':'<span class="tag x">Unhappy</span>';
+ const body=FBL.err&&!L.length?`<div class="cpb">—</div><div class="mu">${esc(FBL.err)}</div>`:a==null?`<div class="cpb">No ratings yet</div><div class="mu">Ask after a few meals, then add their 1 to 5 rating here.</div>`
+  :`<div class="cpb${a<3?' x':''}">${a.toFixed(1)} <small>out of 5</small></div><div class="mu">${L.length>1?'Average of the last '+Math.min(3,L.length)+' ratings · '+L.length+' in total':'From 1 rating'}</div>
+  <div class="mu cps">Last: ${fbStars(last.r)} ${esc(cpD(last.d))}${last.note?' · “'+esc(last.note)+'”':''}</div>`;
+ return `<div class="card cpc"><div class="cph"><span class="cpi">${ic('chat',18)}</span><b>Feedback</b>${tag}</div>${body}
+ <div class="cpa"><button class="s" onclick="openRate()">${ic('plus',16)}Add rating</button>${c.phone?`<button class="s" onclick="openWa('fb')">${ic('chat',16)}Ask for feedback</button>`:''}${a!=null&&a<3&&typeof openIssue==='function'?`<button class="s" onclick="openIssue('${c.id}')">${ic('alert',16)}Add issue</button>`:''}</div></div>`}
+function openRate(){const c=cby(cv.id);if(!c)return;FBV.r=0;
+ $('#md').innerHTML=`<div class="mdc"><h2 id="mdt">Add a rating</h2><div class="mu">${esc(c.name)} · copy it from their WhatsApp reply</div>
+ <div class="fbp" role="radiogroup" aria-label="Rating out of 5">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="false" aria-label="${n} out of 5, ${FBW[n]}" data-n="${n}" onclick="fbPick(${n})">★</button>`).join('')}</div><div class="fbw" id="fbw">Tap a star</div>
+ <label for="fbn">What did they say? (optional)</label><textarea id="fbn" rows="3" maxlength="500" placeholder="e.g. Loved the sweet potato. Eggs were a bit cold."></textarea>
+ <label for="fbd">Date</label><input type="date" id="fbd" value="${today()}" max="${today()}">
+ <p class="err" id="fbe"></p><div class="row"><button class="s" onclick="closeMd()">Cancel</button><button id="fbgo" onclick="saveRate()">Save rating</button></div></div>`;$('#md').hidden=false}
+function fbPick(n){FBV.r=n;document.querySelectorAll('.fbp button').forEach(b=>{const k=+b.dataset.n;b.classList.toggle('on',k<=n);b.setAttribute('aria-checked',String(k===n))});$('#fbw').textContent=n+' out of 5 · '+FBW[n]}
+async function saveRate(){const c=cby(cv.id),E=$('#fbe'),g=$('#fbgo');if(!c)return;if(!FBV.r){E.textContent='Tap a star from 1 to 5.';return}
+ if(CM.mode!=='cloud'||!sb){E.textContent='Ratings are kept in the cloud database. Sign in first.';return}if(g.disabled)return;g.disabled=true;
+ const n=FBV.r,{data,error}=await sb.from('customer_feedback').insert({customer_id:c.id,rating:n,note:c2V('fbn')||null,rated_on:c2V('fbd')||today()}).select(FB_COLS).single();
+ if(error){g.disabled=false;E.textContent=/customer_feedback/.test(eMsg(error))?'Ratings are not set up yet. Run the Part 7 SQL in Supabase first.':eMsg(error);return}
+ FB.unshift(fbMap(data));closeMd();render();toast('Rating saved');
+ if(n<=2&&typeof openIssue==='function'){$('#md').innerHTML=`<div class="mdc"><h2 id="mdt">Low rating</h2><div class="mu">${esc(c2F(c))} gave ${n} out of 5. Add an issue so it gets followed up?</div><div class="row"><button class="s" onclick="closeMd()">Not now</button><button onclick="closeMd();openIssue('${c.id}')">${ic('alert',16)}Add issue</button></div></div>`;$('#md').hidden=false}}
+async function fbDel(id,b){if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Remove'}},4000);return}
+ b.disabled=true;const{error}=await sb.from('customer_feedback').delete().eq('id',id);if(error){b.disabled=false;toast(eMsg(error));return}FB=FB.filter(f=>f.id!==id);render();toast('Rating removed')}
+
+/* ---- timeline (the Activity tab) ---- */
+const TLV={k:'all',n:60};
+const TLK=[['all','All'],['meal','Meals'],['pay','Payments'],['note','Notes and messages'],['issue','Issues'],['fb','Ratings']];
+function tlEvents(c){const E=[],T=today();
+ S.o.filter(o=>o.cid===c.id).forEach(o=>{const fr=isFreeO(o),tm=o.dat?new Date(o.dat).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
+  const [ti,cl,icn]=o.status==='Delivered'?[fr?'Free meal delivered':'Meal delivered','g','truck']:o.ret?['Meal returned · not at home, not charged','w','x']:open(o)?(o.date<T?['Meal not delivered','w','truck']:[fr?'Free meal planned':'Meal planned','n','cd']):['Meal cancelled','x','x'];
+  E.push({k:'meal',d:o.date,t:o.dat||o.date+'T06:00',ti,cl,icn,sub:[String(o.items||'').replace(FREE_TAG,''),o.amt?inr(o.amt):fr?'₹0':'',o.sid?staff(o.sid):'',o.status==='Delivered'&&tm?tm:'',o.status==='Delivered'&&o.ddist!=null?lcM(o.ddist)+' from pin':''].filter(Boolean).join(' · ')})});
+ S.t.filter(t=>t.cid===c.id).forEach(t=>E.push({k:'pay',d:t.date,t:t.date+'T12:00',ti:'Payment received '+inr(t.amt),cl:'g',icn:'wallet',sub:String(t.cat||'').replace('Payment from '+c.name,'').replace(/^\s*\(|\)\s*$/g,'').trim()}));
+ (c.log||[]).forEach((l,i)=>{if(/^Payment recorded/.test(l.t))return;const wa=/^WhatsApp message/.test(l.t);E.push({k:'note',d:l.d,t:l.d+'T11:'+String(59-Math.min(59,i)).padStart(2,'0'),ti:l.t,cl:'n',icn:wa?'chat':'edit',sub:''})});
+ (c.hist||[]).forEach((l,i)=>E.push({k:'note',d:l.d,t:l.d+'T11:00',ti:l.t,cl:'n',icn:'cd',sub:''}));
+ (typeof IS!=='undefined'?IS:[]).filter(i=>i.cid===c.id).forEach(i=>{const d=String(i.at).slice(0,10);E.push({k:'issue',d:new Date(i.at).toLocaleDateString('en-CA'),t:i.at,ti:'Issue: '+i.kind,cl:'x',icn:'alert',sub:[i.src==='rider'?'From the rider':'',i.note].filter(Boolean).join(' · ')});
+  if(i.st==='Solved'&&i.sat)E.push({k:'issue',d:new Date(i.sat).toLocaleDateString('en-CA'),t:i.sat,ti:'Issue solved'+(i.fd?' · +'+i.fd+' free '+(i.fd===1?'day':'days'):''),cl:'g',icn:'check',sub:i.res||''})});
+ fbOf(c).forEach(f=>E.push({k:'fb',d:f.d,t:f.at||f.d+'T12:00',ti:'Rated '+f.r+' out of 5 · '+FBW[f.r],cl:f.r>=4?'g':f.r>=3?'w':'x',icn:'chat',sub:f.note?'“'+f.note+'”':'',fb:f}));
+ return E.filter(e=>e.d).sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.t).localeCompare(String(a.t)))}
+function tlDay(d){const T=today();return d===T?'Today':d===addDay(T,-1)?'Yesterday':d===addDay(T,1)?'Tomorrow':cpD(d)+(d.slice(0,4)!==T.slice(0,4)?' '+d.slice(0,4):'')}
+function tlV(c){const A=tlEvents(c),cnt=k=>k==='all'?A.length:A.filter(e=>e.k===k).length,L=A.filter(e=>TLV.k==='all'||e.k===TLV.k),show=L.slice(0,TLV.n);let h='',last='';
+ show.forEach(e=>{if(e.d!==last){h+=`<div class="tld">${esc(tlDay(e.d))}</div>`;last=e.d}
+  h+=`<div class="tli"><span class="tlc ${e.cl}">${ic(e.icn,16)}</span><div class="tlb"><div class="tlt">${e.k==='fb'?fbStars(e.fb.r)+' ':''}${esc(e.ti)}</div>${e.sub?`<div class="mu">${esc(e.sub)}</div>`:''}</div>${e.fb?`<button class="isk" onclick="fbDel('${e.fb.id}',this)">Remove</button>`:''}</div>`});
+ return `<div class="tlw"><div class="chs tlf" role="group" aria-label="Show">${TLK.map(([k,l])=>`<button type="button" class="ch2 ${TLV.k===k?'on':''}" aria-pressed="${TLV.k===k}" onclick="TLV.k='${k}';TLV.n=60;render()">${l} <span class="mu">${cnt(k)}</span></button>`).join('')}</div>
+ ${show.length?`<div class="card tlcard">${h}</div>`:empty(TLV.k==='all'?'Nothing has happened yet.':'Nothing here yet.')}
+ ${L.length>show.length?`<div class="row"><button class="s" onclick="TLV.n+=60;render()">Show older</button></div>`:''}</div>`}
+const _tabV3=tabV;tabV=function(c,os,ps){return cv.tab==='activity'?tlV(c):_tabV3(c,os,ps)};
+
+/* ---- plan card: free meals waiting ---- */
+const _planCard3=planCard;planCard=function(c){const h=_planCard3(c),n=freeLeft(c);if(!n)return h;
+ const ln=`<div class="cpfree">${ic('check',14)}<span><b>${n} free ${n===1?'meal':'meals'} waiting.</b> ${n===1?'The next meal is':'The next '+n+' meals are'} ₹0.</span></div>`,i=h.lastIndexOf('<div class="cpa">');
+ return i>0?h.slice(0,i)+ln+h.slice(i):h.replace(/<\/div>$/,ln+'</div>')};
+
+/* ---- WhatsApp: thank a customer for a referral ---- */
+const _c2Msgs3=c2Msgs;c2Msgs=function(c){const L=_c2Msgs3(c),f=S.c.filter(x=>x.ref===c.id&&x.refAt&&x.refAt>=addDay(today(),-14)).sort((a,b)=>String(b.refAt).localeCompare(String(a.refAt)))[0];
+ if(f){const i=L.findIndex(x=>x[0]==='loc');L.splice(i<0?L.length:i,0,['thx','Thanks for the referral',`Hi ${c2F(c)}, thank you for introducing ${c2F(f)} to ${bizN()}! As a thank-you, your next breakfast is free. Thank you!`])}
+ return L};
+
+/* ---- Overview: add feedback and referrals ---- */
+ovV=function(c,os){return (c.st==='Archived'?'':`<div class="cpg">${planCard(c)}${moneyCard(c)}${skipCard(c)}${foodCard(c)}${lcCard(c)}${fbCard(c)}${refCard(c)}${mcCard(c)}</div>`)+_ovVC(c,os)};
+
+/* ---- customer list: unhappy filter and tag ---- */
+CVV.splice(CVV.findIndex(v=>v[0]==='issue')+1,0,['unhappy','Unhappy']);
+const _cTags3=cTags;cTags=function(c,row){const t=_cTags3(c,row);if(c.st!=='Archived'&&fbBad(c))t.push(['x','Unhappy']);return t};
 
 boot();
 </script></body></html>
