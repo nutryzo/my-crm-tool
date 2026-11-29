@@ -2140,7 +2140,7 @@ async function sbTest(){
 async function boot(){
  const el=$('#lg');el.hidden=false;el.innerHTML='<div class="lgw"><div class="mu">Checking sign-in…</div></div>';
  if(!sb){showLg('Could not load Supabase. Check your internet connection and refresh the page.');return}
- sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){sbUser=null;sbProf=null;if($('#lg').hidden)showLg('You were signed out.')}});
+ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){if(nzSafeToWipe()){nzWipe();nzFresh();return}sbUser=null;sbProf=null;if($('#lg').hidden)showLg('You were signed out.')}});
  try{
   const{data}=await sb.auth.getSession(),s=data&&data.session;
   if(!s){showLg();return}
@@ -2513,7 +2513,7 @@ async function retryInit(){CM.err='';cloudUi();await cloudInit();applyBiz();rend
 async function boot(){
  const el=$('#lg');el.hidden=false;el.innerHTML='<div class="lgw"><div class="mu">Checking sign-in…</div></div>';
  if(!sb){showLg('Could not load Supabase. Check your internet connection and refresh the page.');return}
- sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){sbUser=null;sbProf=null;if($('#lg').hidden)showLg('You were signed out.')}});
+ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){if(nzSafeToWipe()){nzWipe();nzFresh();return}sbUser=null;sbProf=null;if($('#lg').hidden)showLg('You were signed out.')}});
  try{
   const{data}=await sb.auth.getSession(),s=data&&data.session;
   if(!s){showLg();return}
@@ -3682,6 +3682,33 @@ const _homeG=home;home=function(){const h=_homeG();return S.c.length?h.replace('
 /* Settings → Business details: goal and customer limit */
 const _bizCG=bizC;bizC=function(){const b=S.biz||{};return _bizCG().replace('<label for="ba">Address</label>',`<div class="fg2"><div><label for="bgoal">Monthly profit goal (₹)</label><input id="bgoal" type="number" inputmode="numeric" min="1000" step="1000" value="${glGoal()}"></div><div><label for="bcap">Customer limit</label><input id="bcap" type="number" inputmode="numeric" min="1" max="1000" value="${glCap()}"></div></div><label for="ba">Address</label>`)};
 const _bizSaveG=bizSave;bizSave=function(){const g=$('#bgoal'),k=$('#bcap');if(g&&val('bn')){S.biz=S.biz||{};const gv=Math.round(Number(g.value)),kv=Math.round(Number(k&&k.value));if(gv>0)S.biz.goal=gv;if(kv>0)S.biz.cap=kv}_bizSaveG()};
+
+/* ---- logging out clears this device's copy of the data (the database keeps everything) ---- */
+const NZ_WIPE=['hfcrm','hfcrm_premigration','hfadm','nzAck'];
+function nzSafeToWipe(){return CM.mode==='cloud'&&!!(CM.mig&&CM.mig.done)&&!CM.err&&!CM.busy&&!CM.tm&&!snDirty()}
+function nzWipe(){
+ NZ_WIPE.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ S={c:[],o:[],d:[],t:[],plan:{},menu:{s:[],d:[]},biz:{},tpl:{}};CM.SN=null;CM.mode='';CM.at='';
+}
+function nzFresh(){if(window.nzGone)return;window.nzGone=1;try{location.replace(location.pathname)}catch(e){location.reload()}}
+async function nzSignOut(){try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}sbUser=null;sbProf=null}
+function nzLogoutAsk(){
+ const why=CM.mode==='offline'?'The CRM could not reach the database, so it can’t check that everything on this device is saved.':'Some changes on this device are not in the database yet.';
+ $('#md').innerHTML=`<div class="mdc"><h2 id="mdt">Not everything is saved yet</h2><div class="mu">${why} Stay signed in, check your internet and press Try again. If you log out now, this device keeps its copy so nothing is lost, but those changes won’t reach the database.</div>
+ <div class="row"><button class="s" onclick="nzLogoutAnyway()">Log out anyway</button><button onclick="closeMd()">Stay signed in</button></div></div>`;$('#md').hidden=false;
+}
+async function nzLogoutAnyway(){closeMd();await nzSignOut();CM.mode='';CM.SN=null;showLg()}
+logout=async function(){
+ if(CM.mode==='cloud'){
+  if(CM.tm){clearTimeout(CM.tm);CM.tm=0;await push()}
+  for(let i=0;i<40&&CM.busy;i++)await new Promise(r=>setTimeout(r,250));
+  if(!CM.busy&&!CM.guard&&(CM.err||snDirty()))await push();
+  if(!nzSafeToWipe()){nzLogoutAsk();return}
+  await nzSignOut();nzWipe();nzFresh();return;
+ }
+ if(CM.mode==='offline'){nzLogoutAsk();return}
+ await nzSignOut();CM.mode='';CM.SN=null;showLg();
+};
 
 boot();
 </script></body></html>
