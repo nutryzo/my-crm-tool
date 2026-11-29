@@ -562,6 +562,34 @@ nav .isnb{position:absolute;top:2px;left:calc(50% + 6px)}
 .tab .cn.isocn{background:#c0392b;color:#fff}
 .mdc .isfd{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
 @media (max-width:559px){.ist{flex-wrap:wrap}.isa{width:100%;justify-content:flex-end}}
+
+/* ===== Customer page batch 1 ===== */
+.tag.sk{background:#E3EDFB;color:#1D4F91}.tag.w{background:#FDEBD3;color:#8A4B00}.tag.x{background:#FBE3E1;color:#A3261B}.tag.g{background:#DDF1E3;color:#17603A}
+:root[data-theme="dark"] .tag.sk{background:#1B2B45;color:#9CC0F5}:root[data-theme="dark"] .tag.w{background:#3A2A12;color:#F4C27A}:root[data-theme="dark"] .tag.x{background:#3D1A17;color:#F3A097}:root[data-theme="dark"] .tag.g{background:#173323;color:#86D7A5}
+.cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.crm .cpc{margin:0;padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.cph b{font-size:15px}.cph .tag{margin-left:auto}
+.cpi{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--ac);color:var(--tx);flex:none}
+.cpb{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.01em}.cpb.x{color:var(--wn)}.cpb.g{color:var(--gt)}
+.cpof{font-size:15px;font-weight:500;color:var(--mu)}
+.cpbar{height:8px;border-radius:99px;background:var(--bd);overflow:hidden;margin:6px 0 4px}.cpbar i{display:block;height:100%;background:var(--pr);border-radius:99px}.cpbar.w i{background:#D9822B}
+.cps{font-size:13px}
+.cpa{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}.cpa button,.cpa .btn{min-height:40px}
+.cpk{display:flex;flex-wrap:wrap;gap:6px}
+.cpchip{display:inline-flex;align-items:center;gap:2px;background:#E3EDFB;color:#1D4F91;border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600}
+:root[data-theme="dark"] .cpchip{background:#1B2B45;color:#9CC0F5}
+.crm .cpchip button{background:none;border:0;padding:0;min-height:28px;width:28px;display:inline-flex;align-items:center;justify-content:center;color:inherit;box-shadow:none;border-radius:99px}
+.cpseg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ac);border-radius:12px;padding:4px;margin:2px 0 6px;align-self:flex-start}
+.crm .cpseg button{min-height:36px;padding:0 14px;border:0;background:transparent;color:var(--mu);font-weight:600;box-shadow:none}
+.crm .cpseg button.on{background:var(--cd);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.cpnote{display:flex;gap:8px;align-items:flex-start;background:#FFF4D6;color:#5A4300;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:4px}.cpnote .i{flex:none;margin-top:2px}
+:root[data-theme="dark"] .cpnote{background:#2C2410;color:#F3DC97}
+.cpinfo{display:grid;gap:6px;margin:10px 0 4px;font-size:14px}.cpinfo .x{color:var(--wn)}
+.cpck{display:flex;align-items:center;gap:8px;font-weight:500}.cpck input{width:20px;height:20px;margin:0}
+.cpkit{margin:12px 0 0}.cpkit>span{display:flex;gap:8px;align-items:flex-start}
+@media (max-width:759px){.cpg{grid-template-columns:minmax(0,1fr)}}
+
+@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .tag.sk{background:#1B2B45;color:#9CC0F5}html.crm:not([data-theme="light"]) .tag.w{background:#3A2A12;color:#F4C27A}html.crm:not([data-theme="light"]) .tag.x{background:#3D1A17;color:#F3A097}html.crm:not([data-theme="light"]) .tag.g{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .cpchip{background:#1B2B45;color:#9CC0F5}html.crm:not([data-theme="light"]) .cpnote{background:#2C2410;color:#F3DC97}}
 </style></head><body>
 <header class="tb"><div class="bc" id="bc"></div><div class="tbr"><div class="sw tbs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="gs" aria-label="Search customers" placeholder="Search customers by name, phone or ID" onkeydown="if(event.key==='Enter')gsearch(this.value)"></div><span class="mu" id="syt"></span><span class="av t4">N</span></div></header>
 <main id="app"></main>
@@ -1547,7 +1575,7 @@ function orders(){
 }
 Object.assign(P,{phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',sort:'<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>'});
 let cvv='active',cvs='new',cvn=25;
-const CVV=[['active','Active'],['owes','Owes money'],['vip','VIP'],['trial','Trial'],['archived','Archived'],['all','All']];
+const CVV=[['active','Active'],['owes','Owes money'],['paused','Skipping'],['issue','Open issue'],['veg','Veg'],['vip','VIP'],['trial','Trial'],['archived','Archived'],['all','All']];
 const CSL={new:'Newest first',name:'Name A to Z',owes:'Highest balance',orders:'Most orders'};
 function gsearch(v){cv.q=v;cv.v='list';cvv='all';cvn=25;go('customers')}
 function togArch(id){const c=cby(id);if(!c)return;const a=c.st==='Archived';act(c.name+(a?' restored':' archived'),()=>{const x=cby(id);x.st=a?'Active':'Archived';lg(x,a?'Customer restored':'Customer archived')})}
@@ -1617,7 +1645,7 @@ function ovV(c,os){
 function profV(c){
  const os=S.o.filter(o=>o.cid===c.id),ps=S.t.filter(t=>t.cid===c.id),s=cst(c),ar=c.st==='Archived';
  const TB2=[['overview','Overview'],['orders','Orders'],['payments','Payments'],['pricing','Pricing'],['addresses','Addresses'],['activity','Activity'],['issues','Issues']];
- return `<div class="card" style="padding:16px"><div class="fl" style="gap:12px;align-items:center"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="av big ${['t1','t2','t3','t4'][String(c.name).length%4]}">${esc(iniOf(c.name))}</div><div style="min-width:0"><div style="font-size:20px;font-weight:600">${esc(c.name)}${c.vip?'<span class="tag v">VIP</span>':''}${c.kind==='Trial'?'<span class="tag t">Trial</span>':''}${ar?'<span class="tag">Archived</span>':''}</div><div class="mu">${c.num||''} · ${esc(c.phone||'No phone')} · ${c.pay||''}</div></div></div>
+ return `<div class="card" style="padding:16px"><div class="fl" style="gap:12px;align-items:center"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div class="av big ${['t1','t2','t3','t4'][String(c.name).length%4]}">${esc(iniOf(c.name))}</div><div style="min-width:0"><div style="font-size:20px;font-weight:600">${esc(c.name)}${cTagH(c)}</div><div class="mu">${c.num||''} · ${esc(c.phone||'No phone')} · ${c.pay||''}</div></div></div>
  <div class="ca"><button class="${s.due>0?'':'s'}" onclick="openPay('')">${ic('plus',18)}Record payment</button>${c.phone?`<a class="ib" aria-label="Call" title="Call" href="tel:${String(c.phone).replace(/[^\d+]/g,'')}">${ic('phone',18)}</a><a class="ib" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">${ic('chat',18)}</a>`:''}<button class="ib" aria-label="Edit customer" title="Edit" onclick="cv.v='edit';render()">${ic('edit',18)}</button>
  <div class="pw"><button class="ib" aria-label="More actions" onclick="tgp('cm-prof')">${ic('more',18)}</button><div class="pop pr" id="cm-prof" hidden><button class="pi" onclick="cv.tab='addresses';render()">Manage addresses</button><button class="pi" onclick="cv.tab='activity';render()">Add a note</button><button class="pi" onclick="togArch('${c.id}')">${ar?'Restore customer':'Archive customer'}</button><div class="pd">Danger zone</div><button class="pi" style="color:var(--wn)" onclick="openDel('${c.id}')">Delete customer</button></div></div></div></div>
  <div class="kvs"><div><span>Orders</span><b>${os.length}</b></div><div><span>Paid</span><b>${inr(s.paid)}</b></div><div><span>Outstanding</span><b style="color:${s.due>0?'var(--wn)':'var(--gt)'}">${s.due>0?inr(s.due):'Settled'}</b></div></div></div>
@@ -1641,7 +1669,7 @@ function planV(){
  return `<div class="top" style="align-items:flex-start"><div style="display:flex;align-items:center;gap:10px"><h1 style="margin:0">Plan meals</h1>${pn.st&&pn.st!=='New'?`<span class="badge ${pn.st==='Applied'?'st-a':'w'}">${pn.st}</span>`:''}</div><div style="display:flex;gap:8px"><button class="s" onclick="dupPrev()">Copy previous plan</button><button class="s" onclick="showWeek()">Weekly menu</button><button class="s" onclick="showPlans()">All plans</button></div></div><p class="err" id="err"></p>
  ${pn.msg?`<div class="card" style="background:var(--p4)">${esc(pn.msg)}${pn.st==='Applied'?`<div class="row"><button class="s" onclick="go('orders')">View orders</button></div>`:''}</div>`:''}
  <div class="pw" style="margin:12px 0 0"><div class="seg"><button class="${d===T?'on':''}" onclick="pickD('${T}')">Today</button><button class="${d===TM?'on':''}" onclick="pickD('${TM}')">Tomorrow</button><button class="${d!==T&&d!==TM?'on':''}" onclick="pkD('pd-in')">${ic('cd',16)}<span>${d!==T&&d!==TM?fs(d):'Pick date'}</span></button></div><input class="hid2" type="date" id="pd-in" value="${d}" aria-label="Plan date" onchange="pickD(this.value)"></div>
- ${ex.length?`<div class="bnr" style="margin:12px 0 0"><span>${ic('cd',18)}${ex.length} on holiday and left out: ${ex.map(c=>esc(c.name)).join(', ')}</span></div>`:''}
+ ${kitBanner(el)}${ex.length?`<div class="bnr" style="margin:12px 0 0"><span>${ic('cd',18)}${ex.length} on holiday and left out: ${ex.map(c=>esc(c.name)).join(', ')}</span></div>`:''}
  <div class="stp"><i>1</i><b>Salad meal</b><span>goes to every active customer</span><button class="ib" style="margin-left:auto" aria-label="Manage salad meals" title="Manage salad meals" onclick="openMenu('s')">${ic('edit',18)}</button></div>
  <div class="tg">${m.s.filter(x=>!x.off||x.id===pn.salad).map(x=>tile('s',x,x.id===pn.salad,`togS('${x.id}')`)).join('')}<button class="tl2 add" onclick="pn.addS=!pn.addS;render()">${ic('plus',18)}Add salad meal</button></div>
  ${addS?`<div class="card" style="margin-top:10px"><label for="msn">Salad meal name</label><input id="msn"><label for="msp">Standard price (₹)</label><input id="msp" type="number" inputmode="decimal" min="0"><div class="row"><button onclick="addSal()">Save salad meal</button>${m.s.length?'<button class="s" onclick="pn.addS=false;render()">Cancel</button>':''}</div></div>`:''}
@@ -2046,7 +2074,7 @@ const SLOTS=['Breakfast (7–9 am)','Morning (9–11 am)','Lunch (12–2 pm)','E
 const PLANS=[['','Ongoing (no end date)'],['7','7 days'],['15','15 days'],['30','30 days'],['60','60 days'],['90','90 days'],['c','Custom end date']];
 const bizN=()=>(S.biz&&S.biz.name)||'Nutryzo';
 const slotS=s=>String(s||'').split(' (')[0];
-const planEnd=c=>c.plen==='c'?(c.pend||''):(c.sdate&&c.plen?addDay(c.sdate,Number(c.plen)-1):'');
+const planEnd=c=>{if(c.plen==='c')return c.pend||'';if(!c.sdate||!c.plen)return '';const n=Number(c.plen);if(!(n>0))return addDay(c.sdate,n-1);const H=new Set(c.hol||[]);let d=c.sdate,k=0;for(let i=0;i<n+400;i++){if(!H.has(d)&&++k===n)return d;d=addDay(d,1)}return d};
 const daysLeft=c=>{const e=planEnd(c);return e?Math.round((new Date(e+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null};
 function planPill(c){const d=daysLeft(c);if(d==null||c.st==='Archived')return '';if(d<0)return '<span class="pill x">Plan ended</span>';if(d===0)return '<span class="pill w">Ends today</span>';if(d<=3)return `<span class="pill w">Ends in ${d}d</span>`;return ''}
 const pageHead=(t,sub,right)=>`<div class="ph"><div><h1>${t}</h1>${sub?`<div class="mu">${sub}</div>`:''}</div>${right||''}</div>`;
@@ -2072,6 +2100,7 @@ function addV(){return pageHead('Add customer','Fill in the details. You can cha
  ${fsec('phone','Contact',`<div class="fg2"><div><label for="fp">Phone</label><input id="fp" type="tel" inputmode="tel" placeholder="10-digit mobile number"></div><div><label for="fe">Email (optional)</label><input id="fe" type="email"></div></div>`)}
  ${fsec('cd','Plan and delivery',planF(null))}
  ${fsec('pin','Delivery address',`<label for="fa">Address</label><input id="fa" placeholder="House no., street, area">${locF(null)}${insF(null)}`)}
+ ${fsec('leaf','Food',foodF(null))}
  ${fsec('edit','Notes',`<textarea id="fm" rows="2" aria-label="Notes" placeholder="Internal notes, not shown to the delivery partner"></textarea>`)}
  <div class="fact"><p class="err" id="err"></p><div class="row"><button onclick="saveC()">${ic('check',18)}Save customer</button><button class="s" onclick="cv.v='list';render()">Cancel</button></div></div></div>`}
 function editV(c){return pageHead('Edit customer',esc(c.name)+' · '+esc(c.num||''))+`<div class="card fcard">
@@ -2079,14 +2108,15 @@ function editV(c){return pageHead('Edit customer',esc(c.name)+' · '+esc(c.num||
  ${fsec('phone','Contact',`<div class="fg2"><div><label for="fp">Phone</label><input id="fp" type="tel" inputmode="tel" value="${esc(c.phone)}"></div><div><label for="fe">Email (optional)</label><input id="fe" type="email" value="${esc(c.email)}"></div></div>`)}
  ${fsec('cd','Plan and delivery',planF(c))}
  ${fsec('pin','Location and delivery instructions',`<div class="mu">Change addresses in the customer’s Addresses tab.</div>${locF(c)}${insF(c)}`)}
+ ${fsec('leaf','Food',foodF(c))}
  ${fsec('edit','Notes',`<textarea id="fm" rows="2" aria-label="Notes">${esc(c.note)}</textarea>`)}
  <div class="fact"><p class="err" id="err"></p><div class="row"><button onclick="updC()">${ic('check',18)}Save changes</button><button class="s" onclick="cv.v='profile';render()">Cancel</button></div></div></div>`}
 function saveC(){
  const e=chk()||(val('fa')?'':'Enter the delivery address.')||pfChk();if(e)return err(e);
- const c={id:uid(),num:'C'+String(++S.seq).padStart(3,'0'),name:val('fn'),phone:val('fp'),email:val('fe'),addr:val('fa'),addrs:[{a:val('fa'),p:1}],kind:val('fk'),pay:val('fy'),note:val('fm'),st:'Active',log:[],hol:[],hist:[],...locV(),dins:val('fi'),...pfV()};
+ const c={id:uid(),num:'C'+String(++S.seq).padStart(3,'0'),name:val('fn'),phone:val('fp'),email:val('fe'),addr:val('fa'),addrs:[{a:val('fa'),p:1}],kind:val('fk'),pay:val('fy'),note:val('fm'),st:'Active',log:[],hol:[],hist:[],...locV(),dins:val('fi'),diet:val('fdt'),fnote:val('fnt'),...pfV()};
  lg(c,'Customer registered');S.c.unshift(c);save();openP(c.id);
 }
-function updC(){const e=chk()||pfChk();if(e)return err(e);const c=cby(cv.id);Object.assign(c,{name:val('fn'),kind:val('fk'),pay:val('fy'),phone:val('fp'),email:val('fe'),note:val('fm')},pfV());if($('#fl')&&!val('fl')){delete c.lat;delete c.lng}else{const L=locV();if(L.lat!=null){c.lat=L.lat;c.lng=L.lng}}c.dins=val('fi');lg(c,'Profile updated');save();cv.v='profile';render()}
+function updC(){const e=chk()||pfChk();if(e)return err(e);const c=cby(cv.id);Object.assign(c,{name:val('fn'),kind:val('fk'),pay:val('fy'),phone:val('fp'),email:val('fe'),note:val('fm'),diet:val('fdt'),fnote:val('fnt')},pfV());if($('#fl')&&!val('fl')){delete c.lat;delete c.lng}else{const L=locV();if(L.lat!=null){c.lat=L.lat;c.lng=L.lng}}c.dins=val('fi');lg(c,'Profile updated');save();cv.v='profile';render()}
 
 /* ---- Show plan, time and area in profile, list and delivery ---- */
 function ovV(c,os){
@@ -2098,7 +2128,7 @@ function ovV(c,os){
  <div class="fl" style="margin-top:18px"><h2 style="margin:0">Recent orders</h2>${os.length>3?`<button class="lnk" onclick="cv.tab='orders';render()">View all</button>`:''}</div>${os.slice(0,3).map(ordC).join('')||empty('No orders yet.')}
  <h2>Recent activity</h2>${c.log.slice(0,3).map(logC).join('')||empty('No activity yet.')}`;
 }
-CVV.splice(4,0,['ending','Plan ending']);
+CVV.splice(2,0,['ending','Plan ending']);
 function listV(){
  const tot=S.c.filter(c=>c.st!=='Archived').reduce((a,c)=>a+cst(c).due,0);
  return pageHead('Customers',`${S.c.length} ${S.c.length===1?'customer':'customers'}${tot?` · <b style="color:var(--wn)">${inr(tot)}</b> to collect`:''}`,`<button onclick="cv.v='add';render()">${ic('plus',18)}Add customer</button>`)+`
@@ -2108,13 +2138,13 @@ function listV(){
 }
 function rows(){
  const q=cv.q.toLowerCase(),info=S.c.map(c=>({c,s:cst(c)})),base=info.filter(x=>!q||(x.c.name+' '+x.c.phone+' '+x.c.num+' '+(x.c.area||'')).toLowerCase().includes(q));
- const f={active:x=>x.c.st!=='Archived',owes:x=>x.c.st!=='Archived'&&x.s.due>0,vip:x=>!!x.c.vip&&x.c.st!=='Archived',trial:x=>x.c.kind==='Trial'&&x.c.st!=='Archived',ending:x=>{const d=daysLeft(x.c);return x.c.st!=='Archived'&&d!=null&&d<=3},archived:x=>x.c.st==='Archived',all:()=>true},cnt=k=>base.filter(f[k]).length;
+ const f={active:x=>x.c.st!=='Archived',owes:x=>x.c.st!=='Archived'&&x.s.due>0,vip:x=>!!x.c.vip&&x.c.st!=='Archived',trial:x=>x.c.kind==='Trial'&&x.c.st!=='Archived',ending:x=>{const d=daysLeft(x.c);return x.c.st!=='Archived'&&d!=null&&d<=3},archived:x=>x.c.st==='Archived',paused:x=>x.c.st!=='Archived'&&!!cSkip(x.c),issue:x=>isOpenC(x.c)>0,veg:x=>x.c.st!=='Archived'&&x.c.diet==='Veg',all:()=>true},cnt=k=>base.filter(f[k]).length;
  const srt={new:(a,b)=>String(b.c.reg).localeCompare(String(a.c.reg))||String(b.c.num).localeCompare(String(a.c.num)),name:(a,b)=>String(a.c.name).localeCompare(String(b.c.name)),owes:(a,b)=>b.s.due-a.s.due,orders:(a,b)=>b.s.n-a.s.n}[cvs];
  const L=base.filter(f[cvv]).sort(srt),vis=L.slice(0,cvn);
  const chips=`<div class="chs">${CVV.map(v=>`<button class="ch2 ${cvv===v[0]?'on':''}" onclick="cvv='${v[0]}';cvn=25;drawL()">${v[1]}<span class="cn">${cnt(v[0])}</span></button>`).join('')}</div>`;
  const stop='onclick="event.stopPropagation()"';
  const row=x=>{const c=x.c,s=x.s,ar=c.st==='Archived',sub=[esc(c.phone||'No phone'),c.pay||'',c.area?esc(c.area):'',c.slot?esc(slotS(c.slot)):''].filter(Boolean).join(' · ');return `<div class="crow" onclick="openP('${c.id}')"><div class="av ${['t1','t2','t3','t4'][String(c.name).length%4]}">${esc(iniOf(c.name))}</div>
- <div class="cb"><span><b>${esc(c.name)}</b>${c.vip?'<span class="tag v">VIP</span>':''}${c.kind==='Trial'?'<span class="tag t">Trial</span>':''}${ar?'<span class="tag">Archived</span>':''}${planPill(c)}</span><span class="mu">${sub}</span></div>
+ <div class="cb"><span><b>${esc(c.name)}</b>${c.vip?'<span class="tag v">VIP</span>':''}${c.kind==='Trial'?'<span class="tag t">Trial</span>':''}${ar?'<span class="tag">Archived</span>':''}${planPill(c)}${cTagH(c,true)}</span><span class="mu">${sub}</span></div>
  <span class="cm mu">${s.n} ${s.n===1?'order':'orders'}</span><span class="co ${s.due>0?'warn':'ok'}">${s.due>0?inr(s.due)+' due':'Settled'}</span>
  <div class="ca">${s.due>0?`<button class="b2" onclick="event.stopPropagation();collect('${c.id}')">Collect</button>`:''}${c.phone?`<a class="ib" aria-label="Call" title="Call" ${stop} href="tel:${String(c.phone).replace(/[^\d+]/g,'')}">${ic('phone',18)}</a><a class="ib" aria-label="WhatsApp" title="WhatsApp" ${stop} target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">${ic('chat',18)}</a>`:''}
  <div class="pw"><button class="ib" aria-label="More actions" onclick="event.stopPropagation();tgp('cm-${c.id}')">${ic('more',18)}</button><div class="pop pr" id="cm-${c.id}" hidden ${stop}><button class="pi" onclick="cv.id='${c.id}';cv.v='edit';render()">Edit customer</button>${s.due>0?`<button class="pi" onclick="collect('${c.id}')">Collect payment</button>`:''}<button class="pi" onclick="togArch('${c.id}')">${ar?'Restore':'Archive'}</button><div class="pd">Danger zone</div><button class="pi" style="color:var(--wn)" onclick="openDel('${c.id}')">Delete customer</button></div></div></div></div>`};
@@ -2263,7 +2293,7 @@ async function delIn(t,col,ids){for(const c of chunk(ids,150))await sbx(sb.from(
 const cIds=()=>new Set(S.c.map(c=>c.id));
 const staffRow=d=>({id:d.id,name:d.name||'',phone:d.phone||null,status:'Active',legacy_id:d.lid||null});
 const menuRows=()=>[...S.menu.s.map(x=>[x,'meal']),...S.menu.d.map(x=>[x,'drink'])].map(([x,t])=>({id:x.id,name:x.name||'',item_type:t,price:Number(x.price)||0,is_active:!x.off,legacy_id:x.lid||null}));
-const custRow=c=>({id:c.id,customer_number:c.num||null,name:c.name||'',phone:c.phone||null,email:c.email||null,account_type:c.kind||'Customer',status:c.st||'Active',payment_mode:c.pay||'Daily',is_vip:!!c.vip,notes:c.note||'',registration_date:c.reg||null,plan_start_date:c.sdate||null,plan_length_days:c.plen&&c.plen!=='c'?Number(c.plen):null,plan_end_date:planEnd(c)||null,delivery_slot:c.slot||null,area:c.area||null});
+const custRow=c=>({id:c.id,customer_number:c.num||null,name:c.name||'',phone:c.phone||null,email:c.email||null,account_type:c.kind||'Customer',status:c.st||'Active',payment_mode:c.pay||'Daily',is_vip:!!c.vip,notes:c.note||'',registration_date:c.reg||null,plan_start_date:c.sdate||null,plan_length_days:c.plen&&c.plen!=='c'?Number(c.plen):null,plan_end_date:planEnd(c)||null,delivery_slot:c.slot||null,area:c.area||null,diet:c.diet||null,food_note:c.fnote||null});
 function custKids(c){
  const as=c.addrs&&c.addrs.length?c.addrs:(c.addr||c.lat!=null||c.dins?[{a:c.addr||'',p:1}]:[]),pi=Math.max(0,as.findIndex(a=>a.p));
  return{a:as.map((a,i)=>({customer_id:c.id,address:a.a||'',is_primary:i===pi,latitude:i===pi&&c.lat!=null?c.lat:null,longitude:i===pi&&c.lng!=null?c.lng:null,delivery_instructions:i===pi?(c.dins||null):null})),
@@ -2299,7 +2329,7 @@ async function pull(ok){
   const L=(LG[r.id]||[]).map(l=>({a:l.action,i:l.details&&l.details.i!=null?l.details.i:0,d:l.details&&l.details.d||day(l.created_at),t:l.description||''})).sort((a,b)=>a.i-b.i);
   const c={id:r.id,num:r.customer_number||'',name:r.name||'',phone:r.phone||'',email:r.email||'',kind:r.account_type||'Customer',st:r.status||'Active',pay:r.payment_mode||'Daily',note:r.notes||'',reg:r.registration_date||day(r.created_at),vip:!!r.is_vip,
    addrs:as.map(a=>({a:a.address||'',p:a.is_primary?1:0})),addr:pa?pa.address||'':'',log:L.filter(l=>l.a!=='schedule').map(l=>({d:l.d,t:l.t})),hist:L.filter(l=>l.a==='schedule').map(l=>({d:l.d,t:l.t})),
-   hol:(H[r.id]||[]).map(h=>h.holiday_date).filter(Boolean).sort(),sdate:r.plan_start_date||'',plen:r.plan_length_days?String(r.plan_length_days):(r.plan_end_date?'c':''),pend:r.plan_length_days?'':(r.plan_end_date||''),slot:r.delivery_slot||'',area:r.area||''};
+   hol:(H[r.id]||[]).map(h=>h.holiday_date).filter(Boolean).sort(),sdate:r.plan_start_date||'',plen:r.plan_length_days?String(r.plan_length_days):(r.plan_end_date?'c':''),pend:r.plan_length_days?'':(r.plan_end_date||''),slot:r.delivery_slot||'',area:r.area||'',diet:r.diet||'',fnote:r.food_note||''};
   if(pa&&pa.latitude!=null){c.lat=Number(pa.latitude);c.lng=Number(pa.longitude)}if(pa&&pa.delivery_instructions)c.dins=pa.delivery_instructions;
   if(p){if(p.meal_price!=null)c.pm=Number(p.meal_price);if(p.drink_price!=null)c.pd=Number(p.drink_price);if(p.effective_from)c.pfrom=p.effective_from}
   return c});
@@ -3082,6 +3112,110 @@ const _pullI=pull;pull=async function(){const r=await _pullI.apply(this,argument
 const _lbTickI=lbTick;lbTick=async function(){await _lbTickI.apply(this,arguments);
  const ev=EV.filter(e=>e.kind==='problem'||e.kind==='returned').reduce((m,e)=>Math.max(m,e.id),0);
  if(ev>ISL.ev||Date.now()-ISL.at>120e3){ISL.ev=Math.max(ISL.ev,ev);isLoad()}};
+
+/* ===== Customer page batch 1: plan progress, money box, skip days, food, status tags ===== */
+const cpD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):'';
+function cSkip(c){const H=new Set(c.hol||[]),T=today();if(!H.has(T))return '';let d=T;while(H.has(addDay(d,1)))d=addDay(d,1);return d===T?'Skipping today':'Skipping till '+isD(d)}
+function cTags(c,row){const t=[],ar=c.st==='Archived';
+ if(!row){if(c.vip)t.push(['v','VIP']);if(c.kind==='Trial')t.push(['t','Trial'])}
+ if(ar){if(!row)t.push(['','Archived']);return t}
+ const sk=cSkip(c);if(sk)t.push(['sk',sk]);
+ if(!row){const d=daysLeft(c);if(d!=null){if(d<0)t.push(['x','Plan ended']);else if(d===0)t.push(['w','Ends today']);else if(d<=3)t.push(['w','Ends in '+d+(d===1?' day':' days')])}
+  const due=cst(c).due;if(due>0)t.push(['x','Owes '+inr(due)])}
+ const n=typeof isOpenC==='function'?isOpenC(c):0;if(n)t.push(['x',n===1?'Open issue':n+' open issues']);
+ if(c.diet==='Veg')t.push(['g','Veg']);
+ return t}
+const cTagH=(c,row)=>cTags(c,row).map(([k,l])=>`<span class="tag ${k}">${esc(l)}</span>`).join('');
+
+/* plan progress */
+function cPlan(c){if(!c.sdate||!c.plen)return null;const T=today(),end=planEnd(c);
+ if(c.plen==='c')return{custom:true,start:c.sdate,end};
+ const n=Number(c.plen),H=new Set(c.hol||[]);let used=0,d=c.sdate;
+ while(d<=T&&d<=end&&used<n){if(!H.has(d))used++;d=addDay(d,1)}
+ return{n,used,end,start:c.sdate,skips:(c.hol||[]).filter(h=>h>=c.sdate&&h<=end).length,future:c.sdate>T}}
+function planCard(c){const p=cPlan(c),dl=daysLeft(c);
+ const tag=dl==null?'':dl<0?'<span class="tag x">Ended</span>':dl===0?'<span class="tag w">Ends today</span>':dl<=3?`<span class="tag w">Ends in ${dl} ${dl===1?'day':'days'}</span>`:'<span class="tag g">Active</span>';
+ let body;
+ if(!p){const T=today(),m0=T.slice(0,8)+'01',dn=S.o.filter(o=>o.cid===c.id&&o.status==='Delivered'&&o.date>=m0&&o.date<=T).length;
+  body=`<div class="cpb">${c.pay==='Postpaid'?'Pays later':c.pay==='Prepaid'?'No plan length set':'Pays daily'}</div><div class="mu">${dn} ${dn===1?'meal':'meals'} delivered this month</div>${c.pay==='Prepaid'?'<div class="mu cps">Add the plan start date and number of days in Edit to see progress.</div>':''}`}
+ else if(p.custom)body=`<div class="cpb">${cpD(p.start)} to ${cpD(p.end)}</div><div class="mu">${dl<0?'This plan has ended.':dl+' '+(dl===1?'day':'days')+' left'}</div>`;
+ else if(p.future)body=`<div class="cpb">Starts ${cpD(p.start)}</div><div class="cpbar"><i style="width:0"></i></div><div class="mu">${p.n} meals · ends ${cpD(p.end)}</div>`;
+ else{const pct=Math.min(100,Math.round(p.used/p.n*100)),left=p.n-p.used;
+  body=`<div class="cpb">Day ${p.used} <span class="cpof">of ${p.n}</span></div><div class="cpbar ${dl!=null&&dl<=3?'w':''}"><i style="width:${pct}%"></i></div><div class="mu">${left>0?left+' more '+(left===1?'meal':'meals')+' · ends '+cpD(p.end):'Last meal '+(dl<0?'was':'is')+' on '+cpD(p.end)}</div>${p.skips?`<div class="mu cps">${p.skips} skip ${p.skips===1?'day':'days'} moved the end date.</div>`:''}`}
+ return `<div class="card cpc"><div class="cph"><span class="cpi">${ic('cd',18)}</span><b>Plan</b>${tag}</div>${body}</div>`}
+
+/* money box */
+function moneyCard(c){const s=cst(c),ps=S.t.filter(t=>t.cid===c.id),paid=s.paid,lp=ps.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at||'').localeCompare(String(a.at||'')))[0];
+ const os=S.o.filter(o=>o.cid===c.id&&o.status!=='Rejected'),billed=os.reduce((a,o)=>a+o.amt,0),ahead=Math.max(0,paid-billed);
+ const big=s.due>0?`<div class="cpb x">${inr(s.due)} <span class="cpof">to pay</span></div>`:ahead>0?`<div class="cpb g">${inr(ahead)} <span class="cpof">paid ahead</span></div>`:paid||billed?'<div class="cpb g">All paid</div>':'<div class="cpb">Nothing due</div>';
+ const last=lp?`Last payment ${inr(lp.amt)}${lp.meth?' by '+esc(lp.meth):''} on ${isD(lp.date)}`:'No payments yet';
+ return `<div class="card cpc"><div class="cph"><span class="cpi">${ic('wallet',18)}</span><b>Money</b></div>${big}<div class="mu">${last}</div><div class="mu cps">Billed ${inr(billed)} · Paid ${inr(paid)}</div>
+ <div class="cpa"><button class="s" onclick="openPay('')">${ic('plus',16)}Record payment</button>${s.due>0&&c.phone?`<a class="btn s" target="_blank" rel="noopener" href="${esc(payRemU(c,s.due))}">${ic('chat',16)}Send reminder</a>`:''}</div></div>`}
+function payRemU(c,due){const f=String(c.name||'').trim().split(' ')[0],b=S.biz||{},u=(b.upi||'').trim(),bn=bizN(),who=/^team /i.test(bn)?bn:'Team '+bn;
+ const t=`Hi ${f}, this is ${who}. Your balance for breakfast meals is ₹${Number(due).toLocaleString('en-IN')}. You can pay by UPI${u?' to '+u:''} or give cash to our rider. Thank you!`;
+ return 'https://wa.me/'+wa(c.phone)+'?text='+encodeURIComponent(t)}
+
+/* skip days */
+function skipCard(c){const T=today(),up=(c.hol||[]).filter(h=>h>=T).sort(),past=(c.hol||[]).filter(h=>h<T).length;
+ return `<div class="card cpc"><div class="cph"><span class="cpi">${ic('cd',18)}</span><b>Skip days</b>${up.length?`<span class="tag sk">${up.length} coming</span>`:''}</div>
+ ${up.length?`<div class="cpk">${up.slice(0,8).map(h=>`<span class="cpchip">${esc(cpD(h))}<button aria-label="Remove skip day ${esc(cpD(h))}" onclick="unSkip('${h}')">${ic('x',14)}</button></span>`).join('')}${up.length>8?`<span class="mu">+${up.length-8} more</span>`:''}</div>`:'<div class="mu">No skip days coming up.</div>'}
+ ${past?`<div class="mu cps">${past} earlier skip ${past===1?'day':'days'}.</div>`:''}
+ <div class="cpa"><button class="s" onclick="openSkip()">${ic('plus',16)}Add skip days</button><button class="s" onclick="cv.v='sched';cv.sel='';render()">Calendar</button></div></div>`}
+function skipEnd(c,add){const x=Object.assign({},c,{hol:[...new Set([...(c.hol||[]),...add])]});return planEnd(x)}
+function skipRange(){const a=val('skf'),b=val('skt')||a;if(!a)return[];const L=[];let d=a;while(d<=b&&L.length<62){L.push(d);d=addDay(d,1)}return L}
+const skipRm=(c,L)=>S.o.filter(o=>o.cid===c.id&&L.includes(o.date)&&(o.status==='New'||o.status==='Preparing'));
+const skipKeep=(c,L)=>S.o.filter(o=>o.cid===c.id&&L.includes(o.date)&&(o.status==='Out for delivery'||o.status==='Delayed'));
+function openSkip(){const c=cby(cv.id);if(!c)return;const tm=addDay(today(),1);
+ $('#md').innerHTML=`<div class="mdc"><h2 id="mdt">Add skip days</h2><div class="mu">${esc(c.name)} won't get meals on these days.</div>
+ <div class="fg2"><div><label for="skf">From</label><input type="date" id="skf" min="${today()}" value="${tm}" oninput="skipInfo()"></div><div><label for="skt">To</label><input type="date" id="skt" min="${today()}" value="${tm}" oninput="skipInfo()"></div></div>
+ <div id="ski" class="cpinfo"></div><p class="err" id="skerr"></p>
+ <div class="row"><button class="s" onclick="closeMd()">Cancel</button><button id="skgo" onclick="doSkip()">Save skip days</button></div></div>`;
+ $('#md').hidden=false;skipInfo()}
+function skipInfo(){const c=cby(cv.id),L=skipRange(),box=$('#ski');if(!box)return;
+ const a=val('skf'),b=val('skt');if(!a||(b&&b<a)){box.innerHTML='<span class="mu">Pick the first and last day.</span>';return}
+ const nw=L.filter(d=>!(c.hol||[]).includes(d)),rm=skipRm(c,L),kp=skipKeep(c,L),p=cPlan(c),e0=planEnd(c),e1=skipEnd(c,L);
+ const lines=[`<b>${L.length} ${L.length===1?'day':'days'}</b>${nw.length<L.length?` (${L.length-nw.length} already skipped)`:''}`];
+ if(p&&!p.custom&&e1!==e0)lines.push(`Plan end moves from ${cpD(e0)} to <b>${cpD(e1)}</b>.`);
+ if(rm.length)lines.push(`<label class="cpck"><input type="checkbox" id="skrm" checked> Remove the ${rm.length} planned ${rm.length===1?'delivery':'deliveries'} on these days</label>`);
+ if(kp.length)lines.push(`<span class="x">${kp.length} ${kp.length===1?'delivery is':'deliveries are'} already on the way and will stay.</span>`);
+ box.innerHTML=lines.map(l=>`<div>${l}</div>`).join('')}
+function doSkip(){const c=cby(cv.id),a=val('skf'),b=val('skt')||a,E=$('#skerr');
+ if(!a){E.textContent='Pick the first day.';return}if(b<a){E.textContent='The last day must be after the first day.';return}
+ if(a<today()){E.textContent='Skip days must be today or later.';return}
+ const L=skipRange();if(L.length>60){E.textContent='Pick 60 days or fewer.';return}
+ const rmOn=!!($('#skrm')&&$('#skrm').checked),rm=rmOn?skipRm(c,L):[];
+ c.hol=[...new Set([...(c.hol||[]),...L])].sort();
+ const txt=L.length===1?cpD(a):cpD(a)+' to '+cpD(b);
+ c.hist.unshift({d:today(),t:'Skip days added: '+txt});lg(c,'Skip days added: '+txt+(rm.length?' ('+rm.length+' planned '+(rm.length===1?'delivery':'deliveries')+' removed)':''));
+ if(rm.length){const ids=new Set(rm.map(o=>o.id));S.o=S.o.filter(o=>!ids.has(o.id))}
+ save();closeMd();render();toast(L.length===1?'Skip day saved':L.length+' skip days saved')}
+function unSkip(k){const c=cby(cv.id);if(!c)return;const i=(c.hol||[]).indexOf(k);if(i<0)return;c.hol.splice(i,1);c.hist.unshift({d:today(),t:'Skip day removed: '+k});lg(c,'Skip day removed: '+cpD(k));save();render();toast('Skip day removed')}
+
+/* food */
+function foodCard(c){const v=c.diet;
+ return `<div class="card cpc"><div class="cph"><span class="cpi">${ic('leaf',18)}</span><b>Food</b><button class="lnk" style="margin-left:auto" onclick="cv.v='edit';render()">Edit</button></div>
+ <div class="cpseg" role="group" aria-label="Food preference"><button class="${v==='Non-veg'?'on':''}" onclick="setDiet('Non-veg')">With eggs</button><button class="${v==='Veg'?'on':''}" onclick="setDiet('Veg')">Veg</button></div>
+ <div class="mu">${v==='Veg'?'Gets paneer or soya instead of eggs.':v==='Non-veg'?'Gets the bowl with eggs.':'Not set yet. Tap one.'}</div>
+ ${c.fnote?`<div class="cpnote">${ic('alert',16)}<span>${esc(c.fnote)}</span></div>`:'<div class="mu cps">No allergies or foods to avoid.</div>'}</div>`}
+function setDiet(v){const c=cby(cv.id);if(!c||c.diet===v)return;c.diet=v;lg(c,'Food preference: '+(v==='Veg'?'Veg (paneer or soya)':'With eggs'));save();render()}
+const foodF=c=>`<div class="fg2"><div><label for="fdt">Food preference</label><select id="fdt"><option value="">Not set</option><option value="Non-veg" ${c&&c.diet==='Non-veg'?'selected':''}>With eggs</option><option value="Veg" ${c&&c.diet==='Veg'?'selected':''}>Veg (paneer or soya instead of eggs)</option></select></div><div><label for="fnt">Allergies or foods to avoid</label><input id="fnt" maxlength="200" placeholder="e.g. No onion, peanut allergy" value="${c?esc(c.fnote||''):''}"></div></div>`;
+
+/* the Overview tab gets the four cards on top */
+const _ovVC=ovV;ovV=function(c,os){return (c.st==='Archived'?'':`<div class="cpg">${planCard(c)}${moneyCard(c)}${skipCard(c)}${foodCard(c)}</div>`)+_ovVC(c,os)};
+
+/* kitchen: veg count and food notes on the Plan meals page */
+function kitBanner(el){const L=(el||[]).filter(c=>c.st!=='Archived');if(!L.length)return '';const v=L.filter(c=>c.diet==='Veg').length,nt=L.filter(c=>c.fnote);
+ if(!v&&!nt.length)return '';
+ return `<div class="bnr cpkit"><span>${ic('leaf',18)}<span><b>Kitchen:</b> ${L.length-v} with eggs · <b>${v} veg</b> (paneer or soya)${nt.length?'<br>'+nt.map(c=>`${esc(c.name)}: ${esc(c.fnote)}`).join(' · '):''}</span></span></div>`}
+
+/* delivery page: show Veg and food notes on each stop */
+const _dvStopC=dvStop;dvStop=function(o){const h=_dvStopC(o),c=cust(o.cid);if(c.diet!=='Veg'&&!c.fnote)return h;
+ const t=(c.diet==='Veg'?'<span class="tag g">Veg</span>':'')+(c.fnote?`<span class="tag w" title="${esc(c.fnote)}">${esc(c.fnote.length>28?c.fnote.slice(0,27)+'…':c.fnote)}</span>`:'');
+ return h.replace('</b><span class="dvss">','</b>'+t+'<span class="dvss">')};
+
+/* business details: UPI ID for payment reminders */
+const _bizCC=bizC;bizC=function(){const b=S.biz||{};return _bizCC().replace('<label for="ba">Address</label>',`<label for="bupi">UPI ID (used in payment reminders)</label><input id="bupi" placeholder="e.g. nutryzo@okaxis" value="${esc(b.upi||'')}"><label for="ba">Address</label>`)};
+const _bizSaveC=bizSave;bizSave=function(){const u=$('#bupi');if(u&&val('bn')){S.biz=S.biz||{};S.biz.upi=val('bupi')}_bizSaveC()};
 
 boot();
 </script></body></html>
