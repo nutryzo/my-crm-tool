@@ -1,0 +1,121 @@
+/* Nutryzo new look for phones (emerald, gold, plum).
+   Only changes colours and shapes. All data and buttons work the same.
+   To undo: delete the one line that loads this file from index.html. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@media (max-width:859px){
+
+/* ---------- Colours: day ---------- */
+html.crm{
+  --bg:#f3f6f1;--cd:#ffffff;--tx:#14231c;--mu:#56645b;--bd:#e1e8e3;
+  --pr:#065f46;--pt:#ffffff;--ac:#d6ede3;--wn:#6b2e5f;--gt:#065f46;
+  --p1:#f3e3ef;--p2:#f6ebcc;--p3:#d6ede3;--p4:#dcefe6;--sb:#ffffff;
+  --shc:0 8px 24px rgba(20,35,28,.07);
+  --nz-wash:linear-gradient(160deg,#dcefe6 0%,#f3f6f1 42%,#f7f1e1 72%,#efe3c4 100%);
+  --nz-grad:linear-gradient(150deg,#022c22 0%,#065f46 40%,#c9a227 100%);
+  --nz-hero:linear-gradient(135deg,#022c22 0%,#065f46 100%);
+  --nz-nav:rgba(255,255,255,.94);
+  --nz-gold-bg:#f6ebcc;--nz-gold-tx:#6b4a00;
+  --nz-plum-bg:#f3e3ef;--nz-plum-tx:#6b2e5f;
+  --nz-em-bg:#d6ede3;--nz-em-tx:#065f46;
+  --nz-grey-bg:#e1e8e3;--nz-grey-tx:#44524a;
+}
+
+/* ---------- Colours: night ---------- */
+html.crm[data-theme="dark"]{
+  --bg:#0c1813;--cd:#15241d;--tx:#e6efe9;--mu:#9fb2a7;--bd:#24382e;
+  --pr:#0f8a66;--pt:#ffffff;--ac:#1d3329;--wn:#e7a3d4;--gt:#7ee2b8;
+  --p1:#3a1c33;--p2:#3a2f14;--p3:#173a2c;--p4:#1a3326;--sb:#0f1c16;
+  --shc:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.3);
+  --nz-wash:linear-gradient(160deg,#0c1813 0%,#0f1c16 42%,#1a1810 72%,#221a12 100%);
+  --nz-grad:linear-gradient(150deg,#0a6b50 0%,#0f8a66 40%,#c9a227 100%);
+  --nz-hero:linear-gradient(135deg,#0a4a38 0%,#0f8a66 100%);
+  --nz-nav:rgba(21,36,29,.94);
+  --nz-gold-bg:#3a2f14;--nz-gold-tx:#e9c766;
+  --nz-plum-bg:#3a1c33;--nz-plum-tx:#e7a3d4;
+  --nz-em-bg:#173a2c;--nz-em-tx:#7ee2b8;
+  --nz-grey-bg:#1d2a24;--nz-grey-tx:#b8c7be;
+}
+@media (prefers-color-scheme:dark){
+  html.crm:not([data-theme="light"]){
+    --bg:#0c1813;--cd:#15241d;--tx:#e6efe9;--mu:#9fb2a7;--bd:#24382e;
+    --pr:#0f8a66;--pt:#ffffff;--ac:#1d3329;--wn:#e7a3d4;--gt:#7ee2b8;
+    --p1:#3a1c33;--p2:#3a2f14;--p3:#173a2c;--p4:#1a3326;--sb:#0f1c16;
+    --shc:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.3);
+    --nz-wash:linear-gradient(160deg,#0c1813 0%,#0f1c16 42%,#1a1810 72%,#221a12 100%);
+    --nz-grad:linear-gradient(150deg,#0a6b50 0%,#0f8a66 40%,#c9a227 100%);
+    --nz-hero:linear-gradient(135deg,#0a4a38 0%,#0f8a66 100%);
+    --nz-nav:rgba(21,36,29,.94);
+    --nz-gold-bg:#3a2f14;--nz-gold-tx:#e9c766;
+    --nz-plum-bg:#3a1c33;--nz-plum-tx:#e7a3d4;
+    --nz-em-bg:#173a2c;--nz-em-tx:#7ee2b8;
+    --nz-grey-bg:#1d2a24;--nz-grey-tx:#b8c7be;
+  }
+}
+
+/* ---------- Page: font and soft background ---------- */
+html.crm body{font-family:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;background:transparent}
+html.crm{background:var(--bg)}
+html.crm body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--nz-wash);pointer-events:none}
+html.crm h1,html.crm h1.pgt{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+html.crm h2{font-weight:700}
+
+/* ---------- Cards and rows ---------- */
+html.crm .card,html.crm .act,html.crm .stat{border:1px solid var(--bd);border-radius:22px;box-shadow:var(--shc)}
+html.crm .crow,html.crm .orow,html.crm .erow,html.crm button.rw{border:1px solid var(--bd);border-radius:18px;box-shadow:var(--shc)}
+html.crm .bnr{border-radius:18px;border-color:transparent;background:var(--nz-gold-bg)}
+html.crm .bnr.cbad{background:var(--nz-plum-bg)}
+
+/* Today's meal card on the dashboard */
+html.crm .mealc{background:var(--nz-hero)!important;border-radius:24px!important;box-shadow:0 14px 30px rgba(2,44,34,.25)}
+html.crm .mealc:after{background:radial-gradient(circle,rgba(201,162,39,.45) 0%,rgba(201,162,39,0) 70%)}
+html.crm .mealc button{color:#065f46}
+html.crm .mealc button.s,html.crm .mealc button.lnk{color:#fff}
+
+/* ---------- Buttons, chips, fields ---------- */
+html.crm button.b2,html.crm a.b2,html.crm button.pa,html.crm .row>button,html.crm .row>.btn{border-radius:999px}
+html.crm button.b2{min-height:38px}
+html.crm button.ch2.on{background:var(--pr);border-color:var(--pr);color:#fff}
+html.crm input,html.crm select,html.crm textarea{border-radius:14px}
+html.crm .badge{border-radius:999px}
+
+/* Small labels (Trial, No pin, ...) */
+html.crm .tag{border-radius:999px;padding:1px 9px}
+html.crm .tag.t,html.crm .tag.g{background:var(--nz-em-bg);color:var(--nz-em-tx)}
+html.crm .tag.w,html.crm .tag.v{background:var(--nz-gold-bg);color:var(--nz-gold-tx)}
+html.crm .tag.x{background:var(--nz-plum-bg);color:var(--nz-plum-tx)}
+html.crm .tag.sk{background:var(--nz-grey-bg);color:var(--nz-grey-tx)}
+html.crm[data-theme="dark"] .tag.t,html.crm[data-theme="dark"] .tag.g{background:var(--nz-em-bg);color:var(--nz-em-tx)}
+html.crm[data-theme="dark"] .tag.w,html.crm[data-theme="dark"] .tag.v{background:var(--nz-gold-bg);color:var(--nz-gold-tx)}
+html.crm[data-theme="dark"] .tag.x{background:var(--nz-plum-bg);color:var(--nz-plum-tx)}
+html.crm[data-theme="dark"] .tag.sk{background:var(--nz-grey-bg);color:var(--nz-grey-tx)}
+@media (prefers-color-scheme:dark){
+  html.crm:not([data-theme="light"]) .tag.t,html.crm:not([data-theme="light"]) .tag.g{background:var(--nz-em-bg);color:var(--nz-em-tx)}
+  html.crm:not([data-theme="light"]) .tag.w,html.crm:not([data-theme="light"]) .tag.v{background:var(--nz-gold-bg);color:var(--nz-gold-tx)}
+  html.crm:not([data-theme="light"]) .tag.x{background:var(--nz-plum-bg);color:var(--nz-plum-tx)}
+  html.crm:not([data-theme="light"]) .tag.sk{background:var(--nz-grey-bg);color:var(--nz-grey-tx)}
+}
+
+/* Round letter pictures */
+html.crm .av.t1{color:var(--nz-plum-tx)}
+html.crm .av.t2{color:var(--nz-gold-tx)}
+html.crm .av.t3,html.crm .av.t4{color:var(--nz-em-tx)}
+
+/* Alert dots and counts */
+html.crm i.dot{background:var(--wn)}
+html.crm .isnb{background:#6b2e5f}
+
+/* ---------- Bottom menu: green-to-gold pill on the open tab ---------- */
+html.crm nav{background:var(--nz-nav);border:1px solid var(--bd);border-radius:26px;box-shadow:0 10px 30px rgba(20,35,28,.14);padding:6px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.crm nav button{border-radius:20px;color:var(--mu);font-weight:600}
+html.crm nav button.on{background:var(--nz-grad);color:#fff;box-shadow:0 6px 16px rgba(6,95,70,.28)}
+html.crm .msheet{border-radius:22px;box-shadow:0 10px 30px rgba(20,35,28,.14)}
+/* Light up "More" when you are on Finance, Reports, Settings or Issues */
+html.crm nav:has(button.on:is([data-t="money"],[data-t="reports"],[data-t="settings"],[data-t="issues"])) button.more{background:var(--nz-grad);color:#fff;box-shadow:0 6px 16px rgba(6,95,70,.28)}
+
+/* Coloured top line on Reports number cards */
+html.crm .stat.t1{box-shadow:inset 0 3px 0 #6b2e5f,var(--shc)}
+html.crm .stat.t2{box-shadow:inset 0 3px 0 #c9a227,var(--shc)}
+html.crm .stat.t3{box-shadow:inset 0 3px 0 #065f46,var(--shc)}
+html.crm .stat.t4{box-shadow:inset 0 3px 0 #3f8f6f,var(--shc)}
+}
