@@ -2,8 +2,8 @@
    - The number of bowls is kept in the order's item text, for example "Salad: Egg bowl × 2",
      so no database change is needed. 1 bowl looks exactly like before.
    - Extra bowls are an extra purchase: they go on the customer's bill. The plan end date does not change.
-   - Change bowls from the Orders page (the "1 bowl" button on an order) or from the
-     Plan meals page (Kitchen prep card) after the plan is applied.
+   - Change bowls on the Plan meals page (the "Bowls − 1 +" control next to each customer's
+     Meal ₹ box in the Prices section), or on the Orders page (the "1 bowl" button on an order).
    - Orders that are out for delivery, delivered or cancelled can't be changed.
    To undo: remove the line that loads bowls.js from index.html. */
 (function () {
@@ -164,6 +164,8 @@
     act(nm + ': ' + bowlsWord(n) + ' for ' + dayIn(d), function () {
       var x = S.o.find(function (y) { return y.id === id; }); if (!x) return;
       setBowls(x, n);
+      if (x.pl) setPq(x.cid, n, S.plan[x.pl]);
+      if (pn.date === d && x.pl === d) setPq(x.cid, n, pn);
       var cc = custOf(x);
       if (cc) {
         if (!Array.isArray(cc.log)) cc.log = [];
@@ -172,16 +174,82 @@
     });
   };
 
-  /* ---------- keep the bowls when a plan is applied again ---------- */
+  /* ---------- Plan meals page: number of bowls next to each customer's meal price ----------
+     Kept in pn.q while planning ({customer id: bowls}, only numbers above 1) and in S.plan[date].q when saved. */
+  function planQ() { if (!pn.q || typeof pn.q !== 'object') pn.q = {}; return pn.q; }
+  function pq(cid) { var n = Math.round(Number(planQ()[cid]) || 1); return Math.max(1, Math.min(MAXB, n)); }
+  function setPq(cid, n, p) { if (!p) return; if (!p.q || typeof p.q !== 'object') p.q = {}; if (n > 1) p.q[cid] = n; else delete p.q[cid]; }
+  window.pqStep = function (cid, step) { setPq(cid, Math.max(1, Math.min(MAXB, pq(cid) + step)), pn); render(); };
+  function pqHtml(cid) {
+    var c = cby(cid), n = pq(cid), nm = esc(c ? c.name : 'customer');
+    return '<span class="pqs' + (n > 1 ? ' on' : '') + '" role="group" aria-label="Bowls for ' + nm + '"><span class="mu">Bowls</span>'
+      + '<button type="button" class="pqb" aria-label="One less bowl for ' + nm + '" ' + (n <= 1 ? 'disabled' : '') + ' onclick="pqStep(\'' + cid + '\',-1)">−</button>'
+      + '<b aria-live="polite">' + n + '</b>'
+      + '<button type="button" class="pqb" aria-label="One more bowl for ' + nm + '" ' + (n >= MAXB ? 'disabled' : '') + ' onclick="pqStep(\'' + cid + '\',1)">+</button></span>';
+  }
+  /* when a plan opens, take the bowls from the plan and from its orders (orders changed on the Orders page win) */
+  if (typeof loadPn === 'function') {
+    var _loadPn = loadPn;
+    loadPn = function (d) {
+      var r = _loadPn.apply(this, arguments), p = S.plan[d];
+      pn.q = Object.assign({}, (p && p.q) || {});
+      S.o.forEach(function (o) { if (o.date === d && o.pl === d && o.status !== 'Rejected' && hasSalad(o)) setPq(o.cid, bq(o), pn); });
+      return r;
+    };
+  }
+  /* the total counts the extra bowls */
+  if (typeof calc === 'function') {
+    var _calc = calc;
+    calc = function () {
+      var r = _calc.apply(this, arguments);
+      try {
+        if (r && r.sl) r.mr = r2(r.mr + r.el.reduce(function (a, c) { var n = pq(c.id); return a + (n > 1 ? pr(c, 'm').p * (n - 1) : 0); }, 0));
+      } catch (e) {}
+      return r;
+    };
+  }
+  /* put the bowls control next to each "Meal ₹" box in the Prices section */
+  if (typeof planV === 'function') {
+    var _planV = planV;
+    planV = function () {
+      var h = _planV.apply(this, arguments);
+      try {
+        if (pn.v === 'list' || pn.v === 'week') return h;
+        h = h.replace(/(<label><span class="mu">Meal ₹<\/span><input class="pin"[^>]*?onchange="setP\('m','([^']+)',this\.value\)">\s*<\/label>)/g, function (m, all, cid) { return all + pqHtml(cid); });
+      } catch (e) {}
+      return h;
+    };
+  }
+  /* the bottom bar counts meals (bowls), not customers */
+  if (typeof plBar === 'function') {
+    var _plBar = plBar;
+    plBar = function (ready, mr, dr, el, sl) {
+      var h = _plBar.apply(this, arguments);
+      try {
+        if (sl && el && el.length) {
+          var t = el.reduce(function (a, c) { return a + pq(c.id); }, 0), was = el.length + (el.length === 1 ? ' meal' : ' meals');
+          if (t !== el.length) h = h.replace(was, t + ' meals');
+        }
+      } catch (e) {}
+      return h;
+    };
+  }
+  /* saving or applying the plan keeps the bowls; the new orders get them */
   var _applyPlan = applyPlan;
   applyPlan = function (draft) {
-    var d = pn.date, QM = {};
-    if (!draft) S.o.forEach(function (o) { if (o.date === d && o.pl && open(o) && bq(o) > 1) QM[o.cid] = bq(o); });
-    var r = _applyPlan.apply(this, arguments);
-    if (!draft && Object.keys(QM).length) {
-      var n = 0;
-      S.o.forEach(function (o) { if (o.date === d && o.pl === d && open(o) && QM[o.cid] && bq(o) === 1 && hasSalad(o)) { setBowls(o, QM[o.cid]); n++; } });
-      if (n) { save(); render(); }
+    var d = pn.date, before = S.plan[d], Q = {};
+    Object.keys(planQ()).forEach(function (k) { if (pq(k) > 1) Q[k] = pq(k); });
+    var r = _applyPlan.apply(this, arguments), p = S.plan[d];
+    if (p && p !== before) {
+      p.q = Q;
+      if (!draft) {
+        var rev = p.rev, n = 0;
+        S.o.forEach(function (o) {
+          if (o.date === d && o.pl === d && canEdit(o) && bq(o) !== (Q[o.cid] || 1)) { setBowls(o, Q[o.cid] || 1); n++; }
+        });
+        p.rev = rev; /* the plan total already counts the extra bowls */
+        if (n) { save(); render(); }
+      } else save();
     }
     return r;
   };
@@ -189,11 +257,9 @@
   if (typeof plWant === 'function') {
     var _plWant = plWant;
     plWant = function () {
-      var W = _plWant.apply(this, arguments), d = pn.date;
-      var os = (typeof plOrd === 'function') ? plOrd(d) : S.o.filter(function (o) { return o.date === d && o.pl === d; });
+      var W = _plWant.apply(this, arguments);
       return W.map(function (w) {
-        var o = os.find(function (x) { return x.cid === w.cid && x.status !== 'Rejected'; });
-        var q = o ? bq(o) : 1;
+        var q = pq(w.cid);
         if (q <= 1 || w.items.indexOf('Salad: ') < 0) return w;
         var mpr = r2(w.mpr * q);
         return Object.assign({}, w, { items: bqItems(w.items, q), mpr: mpr, amt: r2(mpr + (Number(w.dpr) || 0)) });
@@ -217,21 +283,19 @@
     kitchenC = function (d, el, sl, dk, dcs) {
       try {
         var os = S.o.filter(function (o) { return o.date === d && o.status !== 'Rejected' && hasSalad(o); });
-        var qOf = function (c) { var o = os.find(function (x) { return x.cid === c.id; }); return o ? bq(o) : 1; };
+        var onPlan = typeof tab !== 'undefined' && tab === 'plan' && d === pn.date;
+        var qOf = function (c) { if (onPlan) return pq(c.id); var o = os.find(function (x) { return x.cid === c.id; }); return o ? bq(o) : 1; };
         var hx = S.c.filter(function (c) { return c.st !== 'Archived' && onHol(c.id, d); }).length, g = {};
         if (sl) el.forEach(function (c) { var k = c.slot || 'Any time'; (g[k] = g[k] || { m: 0, d: 0 }).m += qOf(c); });
         dcs.forEach(function (c) { var k = c.slot || 'Any time'; (g[k] = g[k] || { m: 0, d: 0 }).d++; });
         var ks = Object.keys(g).sort(function (a, b) { return (SLOTS.indexOf(a) < 0 ? 99 : SLOTS.indexOf(a)) - (SLOTS.indexOf(b) < 0 ? 99 : SLOTS.indexOf(b)); });
         var tot = sl ? el.reduce(function (a, c) { return a + qOf(c); }, 0) : 0, ext = sl ? tot - el.length : 0;
         var many = sl ? el.filter(function (c) { return qOf(c) > 1; }) : [];
-        var applied = S.plan[d] && (S.plan[d].st || 'Applied') === 'Applied' && os.some(canEdit);
         kitTxt = bizN() + ' kitchen prep, ' + fd(d) + '\n' + (sl ? '\nSalad: ' + sl.name + ' × ' + tot + (ext ? ' (' + el.length + ' customers, ' + ext + ' extra)' : '') : '') + (dk ? '\nDrink: ' + dk.name + ' × ' + dcs.length : '')
           + (ks.length > 1 || (ks[0] && ks[0] !== 'Any time') ? '\n\nBy delivery time:\n' + ks.map(function (k) { return '- ' + k + ': ' + [sl ? g[k].m + ' meals' : '', dk && g[k].d ? g[k].d + ' drinks' : ''].filter(Boolean).join(', '); }).join('\n') : '')
           + (many.length ? '\n\nMore than 1 bowl: ' + many.map(function (c) { return c.name + ' × ' + qOf(c); }).join(', ') : '')
           + (hx ? '\n\n' + hx + ' on holiday (not included)' : '');
-        var box = sl ? '<div class="bqk">' + (many.length ? '<div><b>More than 1 bowl:</b> ' + many.map(function (c) { return esc(c.name) + ' × ' + qOf(c); }).join(', ') + '</div>' : '')
-          + (applied ? '<button type="button" class="s" onclick="openBowlsPick(\'' + d + '\')">' + ic('bowl', 16) + 'Give someone more than 1 bowl</button>'
-            : '<div class="mu">Someone ordering for family or friends? Apply the plan first, then you can give them more than 1 bowl.</div>') + '</div>' : '';
+        var box = sl && many.length ? '<div class="bqk"><div><b>More than 1 bowl:</b> ' + many.map(function (c) { return esc(c.name) + ' × ' + qOf(c); }).join(', ') + '</div></div>' : '';
         return '<div class="stp"><i>4</i><b>Kitchen prep</b><span>what to prepare for ' + fd(d) + '</span></div>'
           + '<div class="card kit"><div class="kg"><div><span class="mu">Salad meals</span><b>' + tot + '</b><span class="mu">' + (sl ? esc(sl.name) + (ext ? ' · ' + ext + ' extra' : '') : 'None') + '</span></div>'
           + '<div><span class="mu">Drinks</span><b>' + dcs.length + '</b><span class="mu">' + (dk ? esc(dk.name) : 'None') + '</span></div>'
@@ -240,6 +304,29 @@
           + box
           + '<div class="row"><button class="s" onclick="kitCopy()">' + ic('copy', 16) + 'Copy list</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(kitTxt) + '">' + ic('share', 16) + 'Share on WhatsApp</a></div></div>';
       } catch (e) { return _kitchenC.apply(this, arguments); }
+    };
+  }
+
+  /* ---------- drop-down menus stay inside the screen (phones) ---------- */
+  if (typeof tgp === 'function') {
+    var _tgp = tgp;
+    tgp = function (id) {
+      var r = _tgp.apply(this, arguments);
+      try {
+        var p = id && document.getElementById(id);
+        if (p && !p.hidden) {
+          p.style.left = ''; p.style.right = ''; p.style.top = ''; p.style.bottom = '';
+          var W = document.documentElement.clientWidth, b = p.getBoundingClientRect();
+          if (b.left < 8) { p.style.left = '0px'; p.style.right = 'auto'; b = p.getBoundingClientRect(); }
+          if (b.right > W - 8) { p.style.left = 'auto'; p.style.right = '0px'; b = p.getBoundingClientRect(); }
+          var nav = document.querySelector('nav'), lim = window.innerHeight;
+          if (nav) { var nb = nav.getBoundingClientRect(); if (getComputedStyle(nav).position === 'fixed' && nb.top > lim / 2) lim = nb.top; }
+          var pb = p.getBoundingClientRect(), ow = p.offsetParent ? p.offsetParent.getBoundingClientRect() : null;
+          if (pb.bottom > lim - 8 && ow && ow.top - pb.height - 6 > 8) { p.style.top = 'auto'; p.style.bottom = 'calc(100% + 6px)'; }
+          if (b.left < 8) { var par = p.offsetParent ? p.offsetParent.getBoundingClientRect().left : 0; p.style.left = (8 - par) + 'px'; p.style.right = 'auto'; }
+        }
+      } catch (e) {}
+      return r;
     };
   }
 
@@ -260,6 +347,10 @@
     '.bqm .bqch{margin:12px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:4px}',
     '.bqm select{width:100%;margin-bottom:4px}',
     '.bqk{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}.bqk button{align-self:flex-start}',
+    '.pr2 .pqs{display:inline-flex;align-items:center;gap:6px;font-size:11px}.pr2 .pqs>b{min-width:20px;text-align:center;font-size:16px;font-weight:800}',
+    'button.pqb,html.crm button.pqb{width:36px;height:36px;min-height:36px;flex:none;margin:0;padding:0;border:1.5px solid var(--bd);border-radius:50%;background:var(--cd);color:var(--tx);font:inherit;font-size:19px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}',
+    'button.pqb:disabled{opacity:.35;cursor:default}',
+    '.pr2 .pqs.on>b{color:#6b4a00}html.crm[data-theme="dark"] .pr2 .pqs.on>b{color:#e9c766}',
     'html.crm[data-theme="dark"] button.bqc.on,html.crm[data-theme="dark"] span.bqc.on,html.crm[data-theme="dark"] .bqm .bqsum,html.crm[data-theme="dark"] .bqm .bqi{background:#3a3010;color:#e9c766;border-color:#a8800f}',
     '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) button.bqc.on,html.crm:not([data-theme="light"]) span.bqc.on,html.crm:not([data-theme="light"]) .bqm .bqsum,html.crm:not([data-theme="light"]) .bqm .bqi{background:#3a3010;color:#e9c766;border-color:#a8800f}}'
   ].join('\n');
