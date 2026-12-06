@@ -227,11 +227,49 @@
       return h;
     };
   }
+  /* orders already on the way or delivered (or a past day) whose bowls differ from the plan */
+  function pqLate() {
+    var d = pn.date, p = S.plan[d];
+    if (!p || (p.st || 'Applied') !== 'Applied') return [];
+    return S.o.filter(function (o) {
+      return o.date === d && o.pl === d && o.status !== 'Rejected' && hasSalad(o)
+        && !(o.status === 'New' && !o.sid) && bq(o) !== pq(o.cid);
+    });
+  }
+  window.pqLateAsk = function () {
+    var L = pqLate(), m = $('#md');
+    if (!L.length || !m) return render();
+    var diff = 0, rows = L.map(function (o) {
+      var c = custOf(o), n = pq(o.cid), k = costWith(o, n), x = r2(k.amt - (Number(o.amt) || 0)); diff += x;
+      return '<li><b>' + esc(c ? c.name : 'Customer') + '</b> · ' + bq(o) + ' → ' + n + (n === 1 ? ' bowl' : ' bowls') + ' · ' + (x >= 0 ? '+' : '−') + inr(Math.abs(x)) + ' <span class="mu">(' + esc(o.status) + ')</span></li>';
+    }).join('');
+    m.innerHTML = '<div class="mdc" style="max-width:460px"><h2 id="mdt">Change ' + (L.length === 1 ? 'this order' : 'these ' + L.length + ' orders') + '?</h2>'
+      + '<div class="mu">' + (L.length === 1 ? 'It is' : 'They are') + ' already on the way or delivered. The bill changes to match the new number of bowls.</div>'
+      + '<ul class="pql">' + rows + '</ul>'
+      + '<div><b>Total change: ' + (diff >= 0 ? '+' : '−') + inr(Math.abs(diff)) + '</b></div>'
+      + '<div class="row"><button class="s" onclick="closeMd()">Cancel</button><button onclick="closeMd();pqLateDo()">' + ic('check', 18) + 'Change ' + (L.length === 1 ? 'order' : 'orders') + '</button></div></div>';
+    m.hidden = false;
+  };
+  window.pqLateDo = function () {
+    var L = pqLate(), d = pn.date, p = S.plan[d];
+    L.forEach(function (o) { setBowls(o, pq(o.cid)); });
+    if (p) { p.q = {}; Object.keys(planQ()).forEach(function (k) { if (pq(k) > 1) p.q[k] = pq(k); }); }
+    pn.msg = 'Changed ' + L.length + (L.length === 1 ? ' order' : ' orders') + ' for ' + fd(d) + '. The bills now match the bowls.';
+    save(); render(); window.scrollTo(0, 0);
+  };
   /* the bottom bar counts meals (bowls), not customers */
   if (typeof plBar === 'function') {
     var _plBar = plBar;
     plBar = function (ready, mr, dr, el, sl) {
       var h = _plBar.apply(this, arguments);
+      try {
+        var st = typeof plSt === 'function' ? plSt() : null;
+        if (st && !st.upd.length && !st.rem.length) {
+          var L = pqLate();
+          if (L.length) return '<div class="pbar"><div><b class="tt">Bowls changed</b><div class="mu"><span class="wt">' + L.length + (L.length === 1 ? ' order is' : ' orders are') + ' already on the way or delivered</span></div></div>'
+            + '<div class="row" style="margin:0"><button class="s" onclick="plDiscard()">Discard</button><button onclick="pqLateAsk()">' + ic('check', 18) + 'Update ' + (L.length === 1 ? 'order' : 'orders') + '</button></div></div>';
+        }
+      } catch (e) {}
       try {
         if (sl && el && el.length) {
           var t = el.reduce(function (a, c) { return a + pq(c.id); }, 0), was = el.length + (el.length === 1 ? ' meal' : ' meals');
@@ -354,6 +392,7 @@
     '.bqm .bqch{margin:12px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:4px}',
     '.bqm select{width:100%;margin-bottom:4px}',
     '.bqk{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}.bqk button{align-self:flex-start}',
+    'ul.pql{margin:10px 0;padding-left:18px;line-height:1.7}',
     '.pr2 .pqs{display:inline-flex;align-items:center;gap:6px;font-size:11px}.pr2 .pqs>b{min-width:20px;text-align:center;font-size:16px;font-weight:800}',
     'button.pqb,html.crm button.pqb{width:36px;height:36px;min-height:36px;flex:none;margin:0;padding:0;border:1.5px solid var(--bd);border-radius:50%;background:var(--cd);color:var(--tx);font:inherit;font-size:19px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}',
     'button.pqb:disabled{opacity:.35;cursor:default}',
