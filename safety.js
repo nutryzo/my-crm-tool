@@ -255,4 +255,41 @@
     document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('chs')) show(t); }, true);
     document.addEventListener('mouseover', function (e) { var t = chip(e); if (t && t.scrollWidth > t.clientWidth) show(t); }, true);
   })();
+  /* Customers: the row of filter chips becomes one "Filter" button next to Sort. It opens a short list with a count for each choice */
+  (function () {
+    if (typeof rows !== 'function' || typeof listV !== 'function' || typeof drawL !== 'function') return;
+    var oldRows = rows, oldList = listV, oldDraw = drawL, opts = [];
+    var chipsRe = /^\s*<div class="chs">[\s\S]*?<\/div>/;
+    var btnRe = /<button class="ch2 [^"]*" onclick="cvv='([^']+)';cvn=25;drawL\(\)">([\s\S]*?)<span class="cn">(\d+)<\/span><\/button>/g;
+    rows = function () {
+      var h = oldRows.apply(this, arguments), m = h.match(chipsRe);
+      if (!m) return h;
+      var found = [], b;
+      btnRe.lastIndex = 0;
+      while ((b = btnRe.exec(m[0]))) found.push({ k: b[1], label: b[2], n: b[3] });
+      if (found.length) opts = found;
+      return h.replace(chipsRe, '');
+    };
+    function inner() {
+      var cur = opts.filter(function (o) { return o.k === cvv; })[0];
+      var list = opts.map(function (o) {
+        var on = o.k === cvv;
+        return '<button class="pi ' + (on ? 'on' : '') + '" onclick="cvv=\'' + o.k + '\';cvn=25;drawL()"><span>' + o.label + '</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="mu">' + o.n + '</span>' + (on ? ic('check', 16) : '<span style="width:16px"></span>') + '</span></button>';
+      }).join('');
+      return '<button class="pt" aria-label="Filter customers" onclick="tgp(\'pp-cf\')">' + ic('filter', 16) + 'Filter' + (cur ? ': ' + cur.label : '') + ic('chd', 14) + '</button>' +
+        '<div class="pop pr" id="pp-cf" hidden style="max-height:60vh;overflow-y:auto">' + list + '</div>';
+    }
+    listV = function () {
+      var h = oldList.apply(this, arguments);
+      if (!opts.length) return h;
+      var at = h.indexOf('<div class="pw"><button class="pt" onclick="tgp(\'pp-cs\')">');
+      if (at < 0) return h;
+      return h.slice(0, at) + '<div class="pw" id="nzf">' + inner() + '</div>' + h.slice(at);
+    };
+    drawL = function () {
+      oldDraw.apply(this, arguments);
+      var w = document.getElementById('nzf');
+      if (w) w.innerHTML = inner();
+    };
+  })();
 })();
