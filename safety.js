@@ -1,6 +1,7 @@
 /* safety.js — two safety nets:
    1. asks "are you sure?" before saving a payment that looks like a typing mistake;
-   2. the Kitchen prep card on Plan meals counts the real orders, so a cancelled or deleted order drops out.
+   2. the Kitchen prep card on Plan meals counts the real orders, so a cancelled or deleted order drops out;
+   3. "going back" on orders: move a status back one step, restore a cancelled order, remove a rider.
    Needs index.html to load it after bowls.js. Safe to remove: the CRM then works as before. */
 (function () {
   'use strict';
@@ -75,4 +76,84 @@
       return _kitchenC.apply(this, arguments);
     };
   }
+
+  /* ---------- going back on orders ----------
+     Forward: New > Preparing (rider given) > Out for delivery > Delivered.  This adds the way back.
+     Orders the rider brought back to the kitchen (Returned) are left alone: the rider's app owns that. */
+  var haveCust = function (o) { return S.c.some(function (c) { return c.id === o.cid; }); };
+  function backTarget(o) {
+    if (!o || o.ret) return '';
+    if (o.status === 'Rejected') return haveCust(o) ? (o.sid ? 'Preparing' : 'New') : '';
+    if (o.status === 'Delivered') return o.sid ? 'Out for delivery' : 'New';
+    if (o.status === 'Out for delivery' || o.status === 'Delayed') return o.sid ? 'Preparing' : 'New';
+    if (o.status === 'Preparing') return 'New';
+    return '';
+  }
+  function backLabel(o) {
+    var t = backTarget(o);
+    if (!t) return '';
+    if (o.status === 'Rejected') return 'Restore order · bills ' + inr(o.amt) + ' again';
+    if (o.status === 'Delivered') return 'Mark as not delivered';
+    return 'Move back to ' + t;
+  }
+  function stamp(o) { o.sat = timeNow(); o.satAt = new Date().toISOString(); }
+  window.nzBack = function (id) {
+    var o = S.o.find(function (x) { return x.id === id; }), t = backTarget(o);
+    if (!o || !t) return;
+    var msg = o.status === 'Rejected' ? 'Order restored' : o.status === 'Delivered' ? 'Marked not delivered' : 'Moved back to ' + t;
+    act(msg, function () {
+      var x = S.o.find(function (y) { return y.id === id; });
+      if (x.status === 'Delayed' || x.status === 'Rejected') x.dlr = '';
+      x.status = t; stamp(x);
+    });
+  };
+  window.nzUnassign = function (id) {
+    var o = S.o.find(function (x) { return x.id === id; });
+    if (!o || !o.sid || o.status === 'Out for delivery' || !open(o)) return;
+    act('Rider removed', function () {
+      var x = S.o.find(function (y) { return y.id === id; });
+      x.sid = '';
+      if (x.status === 'Preparing') { x.status = 'New'; stamp(x); }
+    });
+  };
+  /* tapping the ticked rider again takes the rider off (not while the order is out for delivery) */
+  if (typeof assignTo === 'function') {
+    var _assignTo = assignTo;
+    assignTo = function (oid, did) {
+      var o = S.o.find(function (x) { return x.id === oid; });
+      if (o && o.sid === did && o.status !== 'Out for delivery' && open(o)) return nzUnassign(oid);
+      return _assignTo.apply(this, arguments);
+    };
+  }
+  function riderItem(o) {
+    return (o.sid && open(o) && o.status !== 'Out for delivery') ? '<button class="pi" onclick="nzUnassign(\'' + o.id + '\')">Remove rider</button>' : '';
+  }
+  function backItem(o) {
+    var l = backLabel(o);
+    return l ? '<button class="pi" onclick="nzBack(\'' + o.id + '\')">' + esc(l) + '</button>' : '';
+  }
+  if (typeof rowMenu === 'function') {
+    var _rowMenu = rowMenu;
+    rowMenu = function (o) {
+      var h = _rowMenu.apply(this, arguments);
+      try {
+        var ri = riderItem(o), bi = backItem(o);
+        if (ri) h = h.replace('<div class="pd">Order</div>', ri + '<div class="pd">Order</div>');
+        if (bi) h = h.replace('<button class="pi" style="color:var(--wn)" onclick="delO(', bi + '<button class="pi" style="color:var(--wn)" onclick="delO(');
+      } catch (e) {}
+      return h;
+    };
+  }
+  ['dvMenu', 'stopMenu'].forEach(function (fn) {
+    if (typeof window[fn] !== 'function') return;
+    var orig = window[fn];
+    window[fn] = function (o) {
+      var h = orig.apply(this, arguments);
+      try {
+        var items = riderItem(o) + backItem(o);
+        if (items) h = h.replace(/<\/div><\/div>\s*$/, '<div class="pd">Go back</div>' + items + '</div></div>');
+      } catch (e) {}
+      return h;
+    };
+  });
 })();
