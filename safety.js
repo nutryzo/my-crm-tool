@@ -622,4 +622,59 @@
       } catch (e) { return h; }
     };
   })();
+  /* ---- Finance page: pill header, pill picker, 3 cards on wide screens ---- */
+  (function () {
+    if (typeof money !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent =
+      '.nzfn .otb{flex-wrap:nowrap}.nzfn .otb .sw{min-width:0!important}' +
+      '.nzfn .nzrg .dn{width:auto}.nzfn .nzrg .dn .dpb{min-height:48px}' +
+      '.nzfn .card.fl{flex-wrap:nowrap;gap:10px}.nzfn .card.fl>span{flex:1;min-width:0}.nzfn .card.fl>button{flex:none;min-height:40px}' +
+      '.nzfn .top>div:last-child button{min-height:46px;padding:0 20px}' +
+      '.nzf3{display:none}.nzf-old{display:block}' +
+      '.nzk{flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 3px 0 var(--kc),var(--shc)}' +
+      'html .nzf3 .nzk.card{box-shadow:inset 0 3px 0 var(--kc),var(--shc);text-align:left;align-items:flex-start}' +
+      '.nzk .hero{font-size:30px;font-weight:800;letter-spacing:-.02em}.nzfn .card.fl .tag{white-space:nowrap}' +
+      '@media (min-width:560px){.nzf3{display:flex;gap:16px;margin-top:14px}.nzf-old{display:none}}' +
+      '@media (max-width:559px){.nzfn .top{flex-wrap:wrap}.nzfn .top>div:last-child{width:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}.nzfn .nzrg .dn .dpb{padding:0 10px 0 6px;gap:8px}}';
+    document.head.appendChild(st);
+    function dm(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+    var orig = money;
+    money = function () {
+      var h = orig.apply(this, arguments);
+      try {
+        // period picker: label + date range
+        var lbl = rgLbl('fin'), b = rgB('fin'), rng = '';
+        if (b && b[0] !== '0000-01-01' && b[1] !== '9999-12-31') rng = b[0] === b[1] ? dm(b[0]) : dm(b[0]) + ' – ' + dm(b[1]);
+        else if (!b) rng = 'Every day so far';
+        h = h.replace('<div class="rgb">', '<div class="rgb nzrg">').replace('<span>' + lbl + '</span>', '<span class="nzpl2"><b>' + lbl + '</b>' + (rng ? '<small>' + rng + '</small>' : '') + '</span>');
+        h = h.replace('placeholder="Search customer, category or note"', 'placeholder="Search"');
+        // minus sign before the rupee sign
+        h = h.replace(/(<div class="hero"[^>]*>)₹-/, '$1-₹');
+        // net card -> three equal cards on wide screens
+        var a = h.indexOf('<div class="card" style="margin-top:14px;padding:18px"><div class="fh">');
+        var tail = '</b></div></div></div></div>';
+        var z = a < 0 ? -1 : h.indexOf(tail, a);
+        if (a >= 0 && z >= 0) {
+          z += tail.length;
+          var old = h.slice(a, z);
+          var lab = (/<span class="mu">(Loss|Profit)<\/span>/.exec(old) || [])[1];
+          var hero = /<div class="hero" style="([^"]*)">([^<]*)<\/div>(<div class="mu">([^<]*)<\/div>)?/.exec(old);
+          var inc = /<span class="mu">Income<\/span><b[^>]*>([^<]*)<\/b>/.exec(old);
+          var exp = /<span class="mu">Expenses<\/span><b[^>]*>([^<]*)<\/b>/.exec(old);
+          if (lab && hero && inc && exp) {
+            var k = function (l, v, sub, col, style) {
+              return '<div class="card nzk" style="--kc:' + col + '"><span class="mu">' + l + '</span><b class="hero" style="' + style + '">' + v + '</b><span class="mu">' + sub + '</span></div>';
+            };
+            var three = '<div class="nzf3">' +
+              k(lab, hero[2], hero[4] || 'This period', lab === 'Loss' ? '#8b7be0' : '#4fb98a', hero[1]) +
+              k('Income', inc[1], 'Money received', '#4fb98a', 'color:var(--gt)') +
+              k('Expenses', exp[1], 'Money spent', '#e6b25c', '') + '</div>';
+            h = h.slice(0, a) + '<div class="nzf-old">' + old + '</div>' + three + h.slice(z);
+          }
+        }
+        return '<div class="nzfn">' + h + '</div>';
+      } catch (e) { return h; }
+    };
+  })();
 })();
