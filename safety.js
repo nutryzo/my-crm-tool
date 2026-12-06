@@ -214,4 +214,26 @@
       return _savePr.apply(this, arguments);
     };
   }
+  /* ---------- small look-and-feel fixes ---------- */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      /* Orders: the "Daily meal plan" button stays on one line instead of squeezing into three */
+      '.top>button[onclick^="openPlan(today())"]{white-space:nowrap;flex:none}' +
+      /* Delivery: the two header icons get a small word under them, so you can tell what they do */
+      '.dvhr .ib[title="Message riders"],.dvhr .ib[title="Delivery team"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:auto;min-height:40px;width:auto;min-width:48px;padding:3px 4px;font-size:10px;line-height:1.1;color:var(--mu,#5b6b62)}' +
+      '.dvhr .ib[title="Message riders"]::after{content:"Message"}.dvhr .ib[title="Delivery team"]::after{content:"Riders"}' +
+      /* Finance: smaller hint text on very narrow phones so it is not cut */
+      '@media(max-width:340px){input[aria-label="Search entries"]{font-size:13px}}';
+    document.head.appendChild(st);
+  })();
+  /* Customers: "No pin" becomes a quiet grey tag instead of an orange warning on every card */
+  if (typeof cTags === 'function') {
+    var _cTags = cTags;
+    cTags = function (c, row) {
+      var t = _cTags.apply(this, arguments);
+      try { t.forEach(function (x) { if (x && x[1] === 'No pin') x[0] = ''; }); } catch (e) {}
+      return t;
+    };
+  }
 })();
