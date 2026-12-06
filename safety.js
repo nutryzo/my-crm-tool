@@ -224,6 +224,8 @@
       '.dvhr .ib[title="Message riders"],.dvhr .ib[title="Delivery team"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:auto;min-height:40px;width:auto;min-width:48px;padding:3px 4px;font-size:10px;line-height:1.1;color:var(--mu,#5b6b62)}' +
       '.dvhr .ib[title="Message riders"]::after{content:"Message"}.dvhr .ib[title="Delivery team"]::after{content:"Riders"}' +
       /* Filter chips (Customers, Orders...): no scrollbar at rest. A slim line fades in while you scroll or hover, and fades out again after about a second */
+      /* Customers: some space between the search row and the list */
+      '#cl{margin-top:16px}' +
       '.chs{padding-bottom:6px}' +
       '.chs::-webkit-scrollbar{height:4px;background:transparent}' +
       '.chs::-webkit-scrollbar-track{background:transparent}' +
