@@ -223,6 +223,8 @@
       /* Delivery: the two header icons get a small word under them, so you can tell what they do */
       '.dvhr .ib[title="Message riders"],.dvhr .ib[title="Delivery team"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:auto;min-height:40px;width:auto;min-width:48px;padding:3px 4px;font-size:10px;line-height:1.1;color:var(--mu,#5b6b62)}' +
       '.dvhr .ib[title="Message riders"]::after{content:"Message"}.dvhr .ib[title="Delivery team"]::after{content:"Riders"}' +
+      /* Filter chips (Customers, Orders...): on tablets and laptops they wrap onto more lines, no scrollbar and no cut-off chip */
+      '@media (min-width:560px){.chs{flex-wrap:wrap;overflow-x:visible}}' +
       /* Finance: smaller hint text on very narrow phones so it is not cut */
       '@media(max-width:340px){input[aria-label="Search entries"]{font-size:13px}}';
     document.head.appendChild(st);
