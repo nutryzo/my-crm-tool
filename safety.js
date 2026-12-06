@@ -253,6 +253,18 @@
       '.nzac{display:flex;align-items:center;justify-content:flex-end;gap:6px}' +
       '.nzac .ib{width:38px;height:38px;border:1.5px solid var(--bd);border-radius:50%;display:inline-flex;align-items:center;justify-content:center}.nzac .pw .ib{border-color:transparent}' +
       '.nzco{min-height:36px;padding:0 14px;font-size:13px;border-radius:999px;display:none}' +
+      '.nzrh{align-items:flex-end;margin-bottom:12px}.nzrh .rgb{margin:0}' +
+      '.nzrg .dn{display:flex;align-items:center;gap:10px;border:0;background:none;width:340px}' +
+      '.nzrg .dn .dnb{width:48px;height:48px;min-height:48px;flex:none;padding:0;border-radius:50%;border:1.5px solid var(--bd);background:var(--cd);box-shadow:var(--shc)}' +
+      '.nzrg .dn .dpb{flex:1;min-width:0;min-height:48px;border:1.5px solid var(--bd);border-radius:999px;background:var(--cd);box-shadow:var(--shc);display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px 0 8px;text-align:left}' +
+      '.nzrg .dn .dpb>svg:first-child{width:34px!important;height:34px!important;padding:8px;border-radius:50%;background:var(--ac);color:var(--pr);flex:none}' +
+      '.nzrg .dn .dpb>svg:last-child{margin-left:auto;flex:none;color:var(--mu)}' +
+      '.nzrg .nzpl2{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.nzrg .nzpl2 b{font-size:14px;font-weight:800}.nzrg .nzpl2 small{font-size:12px;color:var(--mu)}' +
+      '.nzrf{display:block;margin:0 0 14px}.nzrf button.pt{border-radius:999px;min-height:48px;padding:0 16px;font-weight:500;box-shadow:var(--shc);width:300px;justify-content:flex-start}.nzrf button.pt b{font-weight:800}.nzrf button.pt svg:last-child{margin-left:auto}.nzrf .pop{width:280px}' +
+      '.g4.nzrp{grid-template-columns:repeat(3,minmax(0,1fr))}.nzrp .stat.t3{order:-1;grid-column:1/-1}.nzrp .stat.t3 b{font-size:32px}' +
+      '.nzvp{display:none}.nzrc2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start}' +
+      '@media (min-width:1280px){.nzrc2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
+      '@media (max-width:559px){.ph.nzrh{flex-wrap:wrap}.nzrh>div:first-child{flex:1 1 100%}.nzrg .dn{width:100%}.nzvp{display:inline!important}.nzrf button.pt{width:100%}.nzrh .rgb{width:100%}.nzrp .stat b{font-size:20px}.nzrp .stat{padding:12px}.nzrp .stat.t3 b{font-size:30px}.nzvs{display:none}.g4.nzrp{gap:8px}}' +
       '.nzpg{display:flex;align-items:center;gap:8px;flex:none}.nzpg .pt{white-space:nowrap}.nzpb{width:38px;height:38px}.nzpb[disabled]{opacity:.45;pointer-events:none}.nzpg .pop{bottom:calc(100% + 6px);top:auto;right:0}' +
       '.nzft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid var(--bd)}' +
       '.nzbulk{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,#022c22 0%,#054a37 55%,#065f46 100%);color:#fff}' +
@@ -534,6 +546,45 @@
       oldDraw.apply(this, arguments);
       var w = document.getElementById('nzof');
       if (w) w.innerHTML = inner();
+    };
+  })();
+
+  /* ---- Reports: full-width cards, new period picker, Filter instead of tabs ---- */
+  (function () {
+    if (typeof reports !== 'function') return;
+    var orig = reports;
+    var VIEWS = [['ov', 'Overview'], ['inc', 'Income'], ['exp', 'Expenses'], ['ord', 'Orders']];
+    function dm(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+    reports = function () {
+      var h = orig.apply(this, arguments);
+      try {
+        var tabsRe = /<div class="tabs" role="tablist">[\s\S]*?<\/div>/;
+        var i0 = h.indexOf('<div class="rgb">');
+        var t = tabsRe.exec(h);
+        if (i0 < 0 || !t) return h;
+        var head = h.slice(0, i0), rg = h.slice(i0, t.index), body = h.slice(t.index + t[0].length);
+        // period picker: label + date range
+        var lbl = rgLbl('rep'), b = rgB('rep'), rng = '';
+        if (b && b[0] !== '0000-01-01' && b[1] !== '9999-12-31') rng = b[0] === b[1] ? dm(b[0]) : dm(b[0]) + ' – ' + dm(b[1]);
+        else if (!b) rng = 'Every day so far';
+        rg = rg.replace('<div class="rgb">', '<div class="rgb nzrg">').replace('<span>' + lbl + '</span>', '<span class="nzpl2"><b>' + lbl + '</b>' + (rng ? '<small>' + rng + '</small>' : '') + '</span>');
+        // title row: title left, picker right
+        var title = head.replace('<div style="margin-bottom:6px">', '<div>');
+        var top = '<div class="ph nzrh">' + title + rg + '</div>';
+        // filter instead of tabs
+        var cur = VIEWS.filter(function (v) { return v[0] === rtab; })[0] || VIEWS[0];
+        var filt = '<div class="pw nzrf"><button class="pt" aria-label="Report view" onclick="tgp(\'pp-rt\')">' + ic('filter', 16) + '<span>Filter: <b>' + cur[1] + '</b></span>' + ic('chd', 14) + '</button>' +
+          '<div class="pop" id="pp-rt" hidden>' + VIEWS.map(function (v) { var on = v[0] === rtab; return '<button class="pi ' + (on ? 'on' : '') + '" onclick="rtab=\'' + v[0] + '\';render()"><span>' + v[1] + '</span>' + (on ? ic('check', 16) : '') + '</button>'; }).join('') + '</div></div>';
+        // overview: 3 equal cards + two columns on laptop
+        if (rtab === 'ov') {
+          body = body.replace('<div class="g4">', '<div class="g4 nzrp">')
+            .replace(/ vs previous<\/span>/g, '<span class="nzvs"> vs previous</span></span>')
+            .replace(/Same as previous period<\/span>/g, '<span class="nzvs">Same as previous period</span><span class="nzvp">No change</span></span>');
+          var a = body.indexOf('<h2>Income and expenses over time</h2>'), c = body.indexOf('<h2>Outstanding payments</h2>');
+          if (a > 0 && c > a) body = body.slice(0, a) + '<div class="nzrc2"><div>' + body.slice(a, c) + '</div><div>' + body.slice(c) + '</div></div>';
+        }
+        return top + filt + body;
+      } catch (e) { return h; }
     };
   })();
 })();
