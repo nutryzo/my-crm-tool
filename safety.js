@@ -1,4 +1,6 @@
-/* safety.js — asks "are you sure?" before saving a payment that looks like a typing mistake.
+/* safety.js — two safety nets:
+   1. asks "are you sure?" before saving a payment that looks like a typing mistake;
+   2. the Kitchen prep card on Plan meals counts the real orders, so a cancelled or deleted order drops out.
    Needs index.html to load it after bowls.js. Safe to remove: the CRM then works as before. */
 (function () {
   'use strict';
@@ -43,4 +45,34 @@
     okKey = '';
     return _savePay.apply(this, arguments);
   };
+
+  /* ---------- kitchen prep follows the real orders ----------
+     Once a plan is applied, the kitchen makes meals for orders that exist: a cancelled (Rejected) or deleted order is not counted. */
+  if (typeof kitchenC === 'function') {
+    var _kitchenC = kitchenC;
+    kitchenC = function (d, el, sl, dk, dcs) {
+      try {
+        var p = S.plan && S.plan[d];
+        if (p && (p.st || 'Applied') === 'Applied') {
+          var os = S.o.filter(function (o) { return o.date === d && o.status !== 'Rejected'; });
+          var has = function (c, word) { return os.some(function (o) { return o.cid === c.id && String(o.items || '').indexOf(word) >= 0; }); };
+          var el2 = sl ? el.filter(function (c) { return has(c, 'Salad: '); }) : el;
+          var dcs2 = dk ? dcs.filter(function (c) { return has(c, 'Drink: '); }) : dcs;
+          var gone = (el.length - el2.length) + (dcs.length - dcs2.length);
+          var h = _kitchenC.call(this, d, el2, sl, dk, dcs2);
+          if (sl && !el2.length && (!dk || !dcs2.length)) {        /* nothing at all to make: say so in the shared list */
+            var old = kitTxt;
+            kitTxt = bizN() + ' kitchen prep, ' + fd(d) + '\n\nNo orders, nothing to prepare.';
+            h = h.split(encodeURIComponent(old)).join(encodeURIComponent(kitTxt));
+          }
+          if (gone > 0) {
+            var n = el.length - el2.length;
+            h += '<div class="mu" style="margin:6px 4px 0">' + (n > 0 ? n + (n === 1 ? ' customer has' : ' customers have') + ' no order (cancelled or deleted), so ' + (n === 1 ? 'is' : 'are') + ' not counted here.' : 'Some drinks were removed from orders, so they are not counted here.') + '</div>';
+          }
+          return h;
+        }
+      } catch (e) { /* if the check fails for any reason, show the plan's own count */ }
+      return _kitchenC.apply(this, arguments);
+    };
+  }
 })();
