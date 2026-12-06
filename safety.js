@@ -156,4 +156,33 @@
       return h;
     };
   });
+  /* ---------- same phone number twice ----------
+     Adding or editing a customer with a number another customer already has asks first (tap Save again to go ahead). */
+  var dupOk = '';
+  function digits(x) { return String(x || '').replace(/\D/g, '').slice(-10); }
+  function dupGuard(name, btnCall) {
+    if (typeof window[name] !== 'function') return;
+    var orig = window[name];
+    window[name] = function () {
+      try {
+        var f = document.getElementById('fp'), E = document.getElementById('err');
+        var n = f ? digits(f.value) : '';
+        if (n.length === 10 && E) {
+          var self = (name === 'updC' && typeof cv !== 'undefined') ? cv.id : '';
+          var hit = S.c.filter(function (c) { return c.id !== self && digits(c.phone) === n; })[0];
+          if (hit && dupOk !== n + '|' + self) {
+            dupOk = n + '|' + self;
+            E.textContent = 'This number is already used by ' + hit.name + ' (' + hit.num + ')' + (hit.st === 'Archived' ? ', archived' : '') + '. Check it, then tap Save anyway.';
+            var b = document.querySelector('button[onclick="' + btnCall + '"]');
+            if (b) { var t = b.lastChild; if (t && t.nodeType === 3) t.nodeValue = 'Save anyway'; else b.textContent = 'Save anyway'; }
+            return;
+          }
+        }
+      } catch (e) { /* if the check fails, save as before */ }
+      dupOk = '';
+      return orig.apply(this, arguments);
+    };
+  }
+  dupGuard('saveC', 'saveC()');
+  dupGuard('updC', 'updC()');
 })();
