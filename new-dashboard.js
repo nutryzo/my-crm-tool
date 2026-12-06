@@ -1,5 +1,5 @@
-/* Nutryzo: new phone Dashboard, built from the design mockup.
-   - Only on phones (screens under 860px wide). Laptops keep the old Dashboard.
+/* Nutryzo: new Dashboard, built from the design mockup.
+   - Phones: one column. Tablets (560px and wider): two columns. Laptops (860px and wider): three columns.
    - It only reads your data and opens pages and pop-ups the app already has.
    - It never saves, changes or deletes anything by itself.
    To undo: remove the line that loads new-dashboard.js from index.html. */
@@ -8,11 +8,9 @@
   if (typeof home !== 'function' || typeof render !== 'function') return;
 
   var oldHome = home;
-  var mq = window.matchMedia ? window.matchMedia('(max-width:859px)') : null;
   var st = { p: 'day', all: false };
 
   /* ---------- small helpers ---------- */
-  function phone() { return !!(mq && mq.matches); }
   function I(d, s) { s = s || 20; return '<svg class="nzd-i" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + d + '</svg>'; }
   var IC = {
     meal: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M12 3v4M8 5v2M16 5v2"/>',
@@ -172,7 +170,7 @@
     var labs = B.map(function (b, i) { return '<span' + (i === curI ? ' class="on"' : '') + '>' + esc(b.l) + '</span>'; }).join('');
     var aria = 'Delivered meals, ' + ch.note + ': ' + B.map(function (b, i) { return b.l + ' ' + vals[i]; }).join(', ');
     var gap = B.length > 6 ? 5 : 10;
-    var chart = '<section class="nzd-cd nzd-sec"><div class="nzd-sh"><div class="nzd-hg"><span class="nzd-dt">' + esc(ch.note) + '</span><h2 class="nzd-h2">Deliveries</h2></div>'
+    var chart = '<section class="nzd-cd nzd-sec nzd-ch"><div class="nzd-sh"><div class="nzd-hg"><span class="nzd-dt">' + esc(ch.note) + '</span><h2 class="nzd-h2">Deliveries</h2></div>'
       + '<button type="button" class="nzd-rb" aria-label="Open reports" onclick="go(\'reports\')">' + I(IC.next, 18) + '</button></div>'
       + '<div class="nzd-bars" role="img" aria-label="' + esc(aria) + '" style="gap:' + gap + 'px">' + bars + '</div>'
       + '<div class="nzd-bl" style="gap:' + gap + 'px">' + labs + '</div>'
@@ -184,7 +182,7 @@
       var g = glData(), gg = num(g.goal) || 1;
       var mn = new Date(+g.ym.slice(0, 4), +g.ym.slice(5, 7) - 1, 1).toLocaleDateString('en-IN', { month: 'long' });
       var pp = Math.max(0, Math.min(100, g.P / gg * 100)), cpp = Math.max(0, Math.min(100, g.n / (num(g.cap) || 1) * 100));
-      goal = '<section class="nzd-cd nzd-sec"><div class="nzd-gh"><h2 class="nzd-h2">' + esc(mn) + ' goal</h2><button type="button" class="nzd-tl" onclick="glEdit()">Change goal</button></div>'
+      goal = '<section class="nzd-cd nzd-sec nzd-gl"><div class="nzd-gh"><h2 class="nzd-h2">' + esc(mn) + ' goal</h2><button type="button" class="nzd-tl" onclick="glEdit()">Change goal</button></div>'
         + '<div class="nzd-gr"><div class="nzd-gt"><span>Profit so far</span><b>' + inr(g.P) + ' <small>of ' + inr(g.goal) + '</small></b></div>'
         + '<div class="nzd-tr" role="progressbar" aria-label="Profit toward the monthly goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pp) + '"><i class="gd" style="width:' + pp + '%"></i></div></div>'
         + '<div class="nzd-gr"><div class="nzd-gt"><span>Customers</span><b>' + g.n + ' <small>of ' + g.cap + '</small></b></div>'
@@ -221,7 +219,7 @@
       + (rows.length > MAX ? '<button type="button" class="nzd-more" onclick="nzd.more()">' + (st.all ? 'Show less' : 'Show ' + (rows.length - MAX) + ' more') + '</button>' : '')
       + '</section>';
 
-    return '<div class="nzd">' + hello + nums + chart + goal + plans + quick + '</div>';
+    return '<div class="nzd nzd-full">' + hello + nums + chart + goal + plans + quick + '</div>';
   }
 
   /* ---------- actions used by the buttons above ---------- */
@@ -236,20 +234,14 @@
     add: function () { cv.v = 'add'; go('customers'); }
   };
 
-  /* ---------- the new Dashboard on phones, the old one on laptops ---------- */
+  /* ---------- the new Dashboard on every screen size (the old one only if this fails) ---------- */
   home = function () {
-    if (!phone()) return oldHome();
     try { return build(); }
     catch (e) { try { console.warn('New dashboard could not load, showing the old one.', e); } catch (x) {} return oldHome(); }
   };
-  if (mq) {
-    var flip = function () { try { if (tab === 'home') render(); } catch (e) {} };
-    if (mq.addEventListener) mq.addEventListener('change', flip); else if (mq.addListener) mq.addListener(flip);
-  }
 
-  /* ---------- styles (phones only) ---------- */
+  /* ---------- styles ---------- */
   var css = [
-    '@media (max-width:859px){',
     '.nzd{--e1:linear-gradient(120deg,#022c22 0%,#054a37 55%,#065f46 100%);--e2:#065f46;--l1:linear-gradient(120deg,#4a1d40 0%,#6b2e5f 55%,#6b2e5f 100%);--l2:#6b2e5f;--g1:linear-gradient(120deg,#6b4a00 0%,#7a5600 55%,#8a6100 100%);--g2:#c9a227;--g3:#fff;',
     '--bar:linear-gradient(180deg,#022c22,#065f46 55%,#9ccdb8);--bar0:#e6ede8;--cur:repeating-linear-gradient(135deg,#c4e3d5 0 6px,#d6ede3 6px 12px);--curb:#065f46;--grid:#eef4f0;--line:#ebf0ec;--ring:#d3e2da;--track:#e6ede8;',
     '--gbar:linear-gradient(90deg,#8a6100,#c9a227);--cbar:linear-gradient(90deg,#5c2550,#6b2e5f);--solid:#022c22;--q1:linear-gradient(135deg,#022c22,#065f46);--q2:linear-gradient(135deg,#054a37,#3f8f6f);--q3:linear-gradient(135deg,#5c2550,#6b2e5f);--q4:linear-gradient(135deg,#8a6100,#c9a227);',
@@ -311,14 +303,42 @@
     '.nzd .nzd-lk{display:flex;justify-content:center;gap:20px}',
     'html.crm .nzd .nzd-lk button{width:auto;min-height:40px;margin:0;padding:0 4px;border:0;background:none;color:var(--lnk);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;box-shadow:none;cursor:pointer}',
     'html.crm .nzd button:focus-visible{outline:2px solid var(--lnk);outline-offset:2px}',
+    /* empty Dashboard (no customers yet): keep it narrow and centred on wide screens */
+    '@media (min-width:560px){.nzd:not(.nzd-full){max-width:640px}}',
+    /* tablet: two columns */
+    '@media (min-width:560px){',
+    '.nzd.nzd-full{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}',
+    '.nzd.nzd-full>.nzd-hi{grid-column:1;grid-row:1 / span 3;align-self:stretch}',
+    '.nzd.nzd-full>.nzd-ph{grid-column:2;grid-row:1}',
+    '.nzd.nzd-full>.nzd-kg{grid-column:2;grid-row:2}',
+    '.nzd.nzd-full>.nzd-gl{grid-column:2;grid-row:3}',
+    '.nzd.nzd-full>.nzd-ch{grid-column:1;grid-row:4;align-self:stretch}',
+    '.nzd.nzd-full>.nzd-pls{grid-column:2;grid-row:4;align-self:stretch}',
+    '.nzd.nzd-full>.nzd-qs{grid-column:1 / -1;grid-row:5}',
+    '.nzd .nzd-qg{grid-template-columns:repeat(4,minmax(0,1fr))}',
+    'html.crm .nzd button.nzd-qa{flex-direction:row;justify-content:flex-start;min-height:72px;text-align:left}',
+    '.nzd .nzd-lk{justify-content:flex-start}',
+    '}',
+    /* laptop: three columns */
+    '@media (min-width:860px){',
+    '.nzd.nzd-full{grid-template-columns:330px minmax(0,1fr) minmax(0,1fr)}',
+    '.nzd.nzd-full>.nzd-hi{grid-column:1;grid-row:1 / span 4}',
+    '.nzd.nzd-full>.nzd-ph{grid-column:2 / 4;grid-row:1}',
+    '.nzd.nzd-full>.nzd-kg{grid-column:2 / 4;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr))}',
+    '.nzd.nzd-full>.nzd-ch{grid-column:2;grid-row:3}',
+    '.nzd.nzd-full>.nzd-pls{grid-column:3;grid-row:3}',
+    '.nzd.nzd-full>.nzd-gl{grid-column:2 / 4;grid-row:4;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;align-items:start}',
+    '.nzd .nzd-gl .nzd-gh{grid-column:1 / -1}',
+    '.nzd .nzd-bars{height:210px}',
+    '.nzd .nzd-hi{padding:24px 20px 22px}',
     '}'
   ].join('\n');
   var night = '--e1:linear-gradient(120deg,#0a6b50 0%,#0b7558 55%,#0f8a66 100%);--e2:#0f8a66;--l1:linear-gradient(120deg,#7a3a6c 0%,#8f4580 55%,#8f4580 100%);--l2:#8f4580;--g1:linear-gradient(120deg,#a8800f 0%,#b38a12 55%,#c29a1c 100%);--g2:#c9a227;--g3:#15241d;'
     + '--bar:linear-gradient(180deg,#0a6b50,#0f8a66 55%,#2a6b53);--bar0:#22322a;--cur:repeating-linear-gradient(135deg,#164536 0 6px,#123a2d 6px 12px);--curb:#2f8f6c;--grid:#1d2d25;--line:#22322a;--ring:#2b3d33;--track:#22322a;'
     + '--gbar:linear-gradient(90deg,#c29a1c,#c9a227);--cbar:linear-gradient(90deg,#843d76,#8f4580);--solid:#0a6b50;--q1:linear-gradient(135deg,#0a6b50,#0f8a66);--q2:linear-gradient(135deg,#0b7558,#3f8f6f);--q3:linear-gradient(135deg,#843d76,#8f4580);--q4:linear-gradient(135deg,#c29a1c,#c9a227);'
     + '--d1:#0f8a66;--d2:#c9a227;--d3:#c26aae;--ab1:#123a2d;--at1:#8fe3c0;--ab2:#3a3010;--at2:#e9c766;--ab3:#3a1c33;--at3:#e0a8d2;--k1:#6fd3a9;--k2:#e9c766;--k3:#e0a8d2;--lnk:#6fd3a9';
-  css += '\n@media (max-width:859px){html.crm[data-theme="dark"] .nzd{' + night + '}}'
-    + '\n@media (max-width:859px) and (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzd{' + night + '}}';
+  css += '\nhtml.crm[data-theme="dark"] .nzd{' + night + '}'
+    + '\n@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzd{' + night + '}}';
   if (!document.getElementById('nzd-css')) {
     var s = document.createElement('style'); s.id = 'nzd-css'; s.textContent = css;
     (document.head || document.documentElement).appendChild(s);
