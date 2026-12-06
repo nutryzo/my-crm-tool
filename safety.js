@@ -677,4 +677,33 @@
       } catch (e) { return h; }
     };
   })();
+  /* ---- Settings page: status pill, list of times, 2 balanced columns, no Appearance card ---- */
+  (function () {
+    if (typeof settingsV !== 'function' || typeof nzCard !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent =
+      '.nzc .fsh .nzsp{margin-left:auto;padding:3px 12px;border-radius:999px;background:var(--ac);color:var(--tx);font-size:12px;font-weight:700;white-space:nowrap}' +
+      '.nzc .nzsp .nzon{color:var(--pr)}' +
+      '.nzc .fg2.nzt{display:block;margin-top:8px}' +
+      '.nzc .fg2.nzt>div{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--bd)}' +
+      '.nzc .fg2.nzt>div:last-child{border-bottom:0}' +
+      '.nzc .fg2.nzt label{margin:0;font-size:15px;color:var(--tx)}' +
+      '.nzc .fg2.nzt input[type=time]{width:auto;min-width:0;min-height:38px;padding:0 14px;border-radius:999px;font-weight:600}';
+    document.head.appendChild(st);
+    var orig = settingsV;
+    settingsV = function () {
+      try {
+        var nz = nzCard(), pill = '';
+        nz = nz.replace(/<div class="nzst">([\s\S]*?)<\/div>/, function (m, t) {
+          if (t.replace(/<[^>]*>/g, '').length > 32) return m;
+          pill = t; return '';
+        });
+        if (pill) nz = nz.replace('<b>Phone notifications</b></div>', '<b>Phone notifications</b><span class="nzsp">' + pill + '</span></div>');
+        nz = nz.replace('<button class="s" onclick="nzTimes()">', '<button onclick="nzTimes()">');
+        return pageHead('Settings', 'Business details, menu, team, messages, database and your account.') +
+          '<div class="setg"><div class="stack">' + nz + bizC() + teamC() + '</div><div class="stack">' +
+          tplC() + cloudC() + acctC() + backupC() + (window.claude ? syncC() : '') + thC() + '</div></div>';
+      } catch (e) { return orig.apply(this, arguments); }
+    };
+  })();
 })();
