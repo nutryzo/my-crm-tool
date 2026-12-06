@@ -226,6 +226,77 @@
       /* Filter chips (Customers, Orders...): no scrollbar at rest. A slim line fades in while you scroll or hover, and fades out again after about a second */
       /* Customers: some space between the search row and the list */
       '#cl,#ol{margin-top:16px}' +
+      /* Customers table (laptop and tablet) / compact rows (phone) */
+      '.nzcard{background:var(--cd);border:1px solid var(--bd);border-radius:22px;box-shadow:var(--shc)}' +
+      '.nzbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px}' +
+      '.nzbar .sw{flex:1 1 220px;min-width:0}.nzbar .sw input{margin:0}' +
+      '.nzbar .pw{flex:none}' +
+      '.nzhd,.nzrow{display:grid;align-items:center;gap:12px;padding:0 18px}' +
+      '.nzhd{min-height:44px;font-size:12px;font-weight:700;color:var(--mu)}' +
+      '.nzhd button{background:none;border:0;padding:0;min-height:0;width:auto;font:inherit;font-weight:700;color:var(--mu);display:inline-flex;align-items:center;gap:4px;cursor:pointer}' +
+      '.nzrow{min-height:70px;border-top:1px solid var(--bd);cursor:pointer;transition:background .15s}' +
+      '.nzrow:hover{background:rgba(6,95,70,.05)}.nzrow.on{background:var(--ac)}' +
+      '.nzrow>div,.nzhd>div{min-width:0}' +
+      '.nzk{display:none;align-items:center}' +
+      '.nzbx{width:20px;height:20px;box-sizing:border-box;border-radius:6px;border:1.5px solid var(--bd);background:var(--cd);display:inline-flex;align-items:center;justify-content:center;padding:0;min-height:0;cursor:pointer;color:#fff}' +
+      '.nzbx.on{background:#065f46;border-color:#065f46}' +
+      '.nzn{display:flex;align-items:center;gap:12px}.nzn .av{width:42px;height:42px;font-size:15px}' +
+      '.nzt{display:flex;flex-direction:column;min-width:0}.nzt b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.nzt .mu{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.nzs1{display:none}' +
+      '.nzar,.nzpy{display:none;font-size:14px}' +
+      '.nzpl .nzp{display:flex;flex-direction:column;gap:6px;width:92%}.nzpl .nzp span{font-size:13px;font-weight:600}' +
+      '.nzpl .nzp i{display:block;height:5px;border-radius:999px;background:var(--ac);overflow:hidden}.nzpl .nzp i b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#065f46,#c9a227)}' +
+      '.nzdu{font-size:14px;font-weight:700;color:var(--wn)}.nzdu.z{color:var(--mu);font-weight:400}' +
+      '.nzb{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--ac);color:var(--gt,#0a6b4f)}' +
+      '.nzb.w{background:var(--p2);color:var(--wn)}.nzb.x{background:var(--p1);color:var(--wn)}.nzb.t{background:var(--p3);color:var(--tx)}.nzb.g{background:var(--ac);color:var(--mu)}' +
+      '.nzac{display:flex;align-items:center;justify-content:flex-end;gap:6px}' +
+      '.nzac .ib{width:38px;height:38px;border:1.5px solid var(--bd);border-radius:50%;display:inline-flex;align-items:center;justify-content:center}.nzac .pw .ib{border-color:transparent}' +
+      '.nzco{min-height:36px;padding:0 14px;font-size:13px;border-radius:999px;display:none}' +
+      '.nzpg{display:flex;align-items:center;gap:8px;flex:none}.nzpg .pt{white-space:nowrap}.nzpb{width:38px;height:38px}.nzpb[disabled]{opacity:.45;pointer-events:none}.nzpg .pop{bottom:calc(100% + 6px);top:auto;right:0}' +
+      '.nzft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid var(--bd)}' +
+      '.nzbulk{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,#022c22 0%,#054a37 55%,#065f46 100%);color:#fff}' +
+      '.nzbulk .nzsp{flex:1}.nzbulk button{min-height:38px;border-radius:999px;font-size:13px;font-weight:600;padding:0 16px;width:auto}' +
+      '.nzbulk .w{background:#fff;color:#141414;border:0}.nzbulk .g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}' +
+      '.nzpph{display:inline-flex}' +
+      '.nzt .tag{white-space:nowrap}.nzpin{display:none}.nzbulk b,.nzbulk span{white-space:nowrap}.nzbulk button{padding:0 12px!important}' +
+      '.nzhd .nzar,.nzhd .nzpy{font-size:12px}' +
+      /* phone */
+      '@media (max-width:559px){' +
+      '.nzhd{display:none}' +
+      '.nzbar .pw:first-of-type,.nzbar .pw#nzf{flex:1}.nzbar .pw#nzf .pt{width:100%}.nzsl,.nzdl{display:none!important}.nzbar .pw .pt{min-width:0}' +
+      '.nzrow{grid-template-columns:1fr auto 28px;grid-template-areas:"n du ac" "n st ac";gap:4px 12px;padding:10px 14px;min-height:76px}' +
+      '.nzcard.nzsel .nzrow{grid-template-columns:28px 1fr auto 28px;grid-template-areas:"k n du ac" "k n st ac"}' +
+      '.nzk{grid-area:k}.nzn{grid-area:n}.nzdu{grid-area:du;justify-self:end;align-self:end}.nzdu.z{display:none}.nzst{grid-area:st;justify-self:end;align-self:start}.nzac{grid-area:ac}' +
+      '.nzdu.z+.nzst{align-self:center;grid-row:1 / span 2}' +
+      '.nzcard.nzsel .nzk{display:flex}.nzcard.nzsel .nzac{display:none}' +
+      '.nzpl,.nzar,.nzpy,.nzac .nzc,.nzco{display:none!important}' +
+      '.nzs2{display:block}' +
+      '.nzbulk{position:fixed;left:12px;right:12px;bottom:92px;z-index:40;box-shadow:0 12px 30px rgba(2,44,34,.35);margin:0;border-radius:20px}' +
+      '}' +
+      /* tablet */
+      '@media (min-width:560px){' +
+      '.nzk{display:flex}.nzsel-btn{display:none!important}.nzpph{display:none}' +
+      '.nzhd,.nzrow{grid-template-columns:28px 1.9fr 1.3fr .8fr 1.3fr 140px}' +
+      '.nzs2{display:block}.nzdu{justify-self:start}' +
+      '.nzco{display:none}' +
+      '}' +
+      /* laptop */
+      '@media (min-width:1280px){' +
+      '.nzhd,.nzrow{grid-template-columns:28px 2.1fr 1.4fr 1.5fr .9fr 1.3fr 250px}' +
+      '.nzar{display:block}.nzs1{display:block}.nzs2{display:none}.nzco{display:inline-flex}.nzpin{display:inline-block}' +
+      '}' +
+      '@media (min-width:1500px){' +
+      '.nzhd,.nzrow{grid-template-columns:28px 2.1fr 1.4fr 1.5fr 1fr .9fr 1.3fr 250px}' +
+      '.nzpy{display:block}' +
+      '}' +
+      /* Same look as the Dashboard: pill search and filter buttons, bolder page titles */
+      '.otb .sw input{border-radius:999px;min-height:46px;padding-left:44px;box-shadow:var(--shc)}' +
+      '.otb .sw .i{left:16px}' +
+      '.otb button.pt{border-radius:999px;min-height:46px;padding:0 16px;font-weight:600;box-shadow:var(--shc)}' +
+      '.ph h1,.top h1{font-size:26px;font-weight:800;letter-spacing:-.02em}' +
+      '.ph>button,.top>button{border-radius:999px;min-height:46px;padding:0 20px;font-weight:600}' +
+      '@media (max-width:559px){.ph>button{width:auto;flex:none;align-self:flex-start}.ph>div:first-child{flex:1;min-width:0}.ph{flex-wrap:nowrap;align-items:flex-start}}' +
       '.chs{padding-bottom:6px}' +
       '.chs::-webkit-scrollbar{height:4px;background:transparent}' +
       '.chs::-webkit-scrollbar-track{background:transparent}' +
@@ -257,20 +328,113 @@
     document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('chs')) show(t); }, true);
     document.addEventListener('mouseover', function (e) { var t = chip(e); if (t && t.scrollWidth > t.clientWidth) show(t); }, true);
   })();
-  /* Customers: the row of filter chips becomes one "Filter" button next to Sort. It opens a short list with a count for each choice */
+  /* Customers: table-style list (rows on phone) with one Filter button, ticks for several customers, and a CSV download */
   (function () {
-    if (typeof rows !== 'function' || typeof listV !== 'function' || typeof drawL !== 'function') return;
-    var oldRows = rows, oldList = listV, oldDraw = drawL, opts = [];
-    var chipsRe = /^\s*<div class="chs">[\s\S]*?<\/div>/;
-    var btnRe = /<button class="ch2 [^"]*" onclick="cvv='([^']+)';cvn=25;drawL\(\)">([\s\S]*?)<span class="cn">(\d+)<\/span><\/button>/g;
+    if (typeof rows !== 'function' || typeof listV !== 'function' || typeof drawL !== 'function' || typeof CVV === 'undefined') return;
+    if (!P.chr) P.chr = '<path d="M9 6l6 6-6 6"/>';
+    if (!P.send) P.send = '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>';
+    var oldDraw = drawL, opts = [], sel = {}, selMode = false, lastL = [], nzSz = 25, nzPg = 0, nzSig = '';
+    var NONE = '<span class="mu" style="font-size:13px">';
+    function ck(on) { return '<span class="nzbx ' + (on ? 'on' : '') + '">' + (on ? ic('check', 14) : '') + '</span>'; }
+    function remDays(c, e) {
+      var H = {}, n = 0, d = today(), i = 0;
+      (c.hol || []).forEach(function (x) { H[x] = 1; });
+      while (d <= e && i++ < 500) { if (!H[d]) n++; d = addDay(d, 1); }
+      return n;
+    }
+    function planCell(c) {
+      var e = planEnd(c);
+      if (!e || c.st === 'Archived') return NONE + 'No fixed plan</span>';
+      if (c.plen === 'c') return '<span style="font-size:13px;font-weight:600">Till ' + esc(isD(e)) + '</span>';
+      var n = Number(c.plen);
+      if (!(n > 0)) return NONE + 'No fixed plan</span>';
+      if (daysLeft(c) < 0) return '<span style="font-size:13px;font-weight:600">Plan ended</span>';
+      var day = Math.min(n, Math.max(1, n - remDays(c, e) + 1));
+      return '<div class="nzp"><span>Day ' + day + ' of ' + n + '</span><i><b style="width:' + Math.round(day / n * 100) + '%"></b></i></div>';
+    }
+    function status(c) {
+      if (c.st === 'Archived') return ['g', 'Archived'];
+      var d = daysLeft(c);
+      if (d != null && d < 0) return ['x', 'Plan ended'];
+      if (d != null && d <= 3) return ['w', d === 0 ? 'Ends today' : d === 1 ? 'Ends tomorrow' : 'Ends in ' + d + ' days'];
+      var sk = cSkip(c);
+      if (sk) return ['w', sk];
+      if (c.kind === 'Trial') return ['t', 'Trial'];
+      return ['', 'Active'];
+    }
     rows = function () {
-      var h = oldRows.apply(this, arguments), m = h.match(chipsRe);
-      if (!m) return h;
-      var found = [], b;
-      btnRe.lastIndex = 0;
-      while ((b = btnRe.exec(m[0]))) found.push({ k: b[1], label: b[2], n: b[3] });
-      if (found.length) opts = found;
-      return h.replace(chipsRe, '');
+      var q = cv.q.toLowerCase(), info = S.c.map(function (c) { return { c: c, s: cst(c) }; });
+      var base = info.filter(function (x) { return !q || (x.c.name + ' ' + x.c.phone + ' ' + x.c.num + ' ' + (x.c.area || '')).toLowerCase().indexOf(q) >= 0; });
+      var live = function (x) { return x.c.st !== 'Archived'; };
+      var f = {
+        active: live,
+        owes: function (x) { return live(x) && x.s.due > 0; },
+        vip: function (x) { return !!x.c.vip && live(x); },
+        trial: function (x) { return x.c.kind === 'Trial' && live(x); },
+        ending: function (x) { var d = daysLeft(x.c); return live(x) && d != null && d <= 3; },
+        archived: function (x) { return x.c.st === 'Archived'; },
+        paused: function (x) { return live(x) && !!cSkip(x.c); },
+        issue: function (x) { return isOpenC(x.c) > 0; },
+        veg: function (x) { return live(x) && x.c.diet === 'Veg'; },
+        nopin: function (x) { return live(x) && (x.c.lat == null || x.c.lng == null); },
+        unhappy: function (x) { return live(x) && fbBad(x.c); },
+        all: function () { return true; }
+      };
+      opts = CVV.map(function (v) { return { k: v[0], label: v[1], n: f[v[0]] ? base.filter(f[v[0]]).length : 0 }; });
+      var srt = {
+        'new': function (a, b) { return String(b.c.reg).localeCompare(String(a.c.reg)) || String(b.c.num).localeCompare(String(a.c.num)); },
+        name: function (a, b) { return String(a.c.name).localeCompare(String(b.c.name)); },
+        owes: function (a, b) { return b.s.due - a.s.due; },
+        orders: function (a, b) { return b.s.n - a.s.n; }
+      }[cvs];
+      var L = base.filter(f[cvv] || f.all).sort(srt), vis;
+      var sig = cvv + '|' + cvs + '|' + (cv.q || '');
+      if (sig !== nzSig) { nzSig = sig; nzPg = 0; }
+      var pages = Math.max(1, Math.ceil(L.length / nzSz));
+      if (nzPg > pages - 1) nzPg = pages - 1;
+      vis = L.slice(nzPg * nzSz, nzPg * nzSz + nzSz);
+      lastL = L;
+      var ids = {}; S.c.forEach(function (c) { ids[c.id] = 1; });
+      Object.keys(sel).forEach(function (k) { if (!ids[k]) delete sel[k]; });
+      var nsel = Object.keys(sel).length;
+      if (!vis.length) {
+        if (!S.c.length) return '<div class="empty">No customers yet.<div class="row" style="justify-content:center"><button onclick="cv.v=\'add\';render()">' + ic('plus', 18) + 'Add your first customer</button></div></div>';
+        return '<div class="empty">' + (cv.q ? 'No customers match your search.' : 'No customers in this view.') + '<div class="row" style="justify-content:center"><button class="s" onclick="cv.q=\'\';cvv=\'all\';render()">Show all customers</button></div></div>';
+      }
+      var allOn = vis.every(function (x) { return sel[x.c.id]; });
+      var bulk = '';
+      if (nsel) {
+        var owe = 0, canRem = 0;
+        S.c.forEach(function (c) { if (sel[c.id]) { var d = cst(c).due; if (d > 0) { owe += d; if (c.phone) canRem++; } } });
+        bulk = '<div class="nzbulk"><div style="display:flex;flex-direction:column;line-height:1.25"><b style="font-size:14px">' + nsel + ' selected</b>' + (owe ? '<span style="font-size:12px;opacity:.85">owe ' + inr(owe) + '</span>' : '') + '</div><span class="nzsp"></span>' +
+          (canRem ? '<button class="w" onclick="nzRem()">' + ic('send', 16) + ' Reminder</button>' : '') +
+          '<button class="g" onclick="nzClr()">Clear</button></div>';
+      }
+      var hd = '<div class="nzhd"><div class="nzk"><button class="nzbx ' + (allOn ? 'on' : '') + '" aria-label="Select all" onclick="nzAll()">' + (allOn ? ic('check', 14) : '') + '</button></div>' +
+        '<div><button onclick="cvs=\'name\';render()">Name ' + ic('chd', 13) + '</button></div><div class="nzar">Area</div><div class="nzpl">Plan</div><div class="nzpy">Payment</div>' +
+        '<div><button onclick="cvs=\'owes\';render()">Due ' + ic('chd', 13) + '</button></div><div>Status</div><div></div></div>';
+      var body = vis.map(function (x) {
+        var c = x.c, s = x.s, st = status(c), on = !!sel[c.id], id = c.id;
+        var pin = (c.lat == null || c.lng == null) && c.st !== 'Archived' ? '<span class="tag nzpin">No pin</span>' : '';
+        var tel = c.phone ? String(c.phone).replace(/[^\d+]/g, '') : '';
+        var coll = s.due > 0 ? '<button class="s nzco" onclick="event.stopPropagation();collect(\'' + id + '\')">Collect</button>' : '';
+        var calls = c.phone ? '<a class="ib nzc" aria-label="Call" title="Call" onclick="event.stopPropagation()" href="tel:' + tel + '">' + ic('phone', 16) + '</a><a class="ib nzc" aria-label="WhatsApp" title="WhatsApp" onclick="event.stopPropagation()" target="_blank" rel="noopener" href="https://wa.me/' + wa(c.phone) + '">' + ic('chat', 16) + '</a>' : '';
+        var menu = '<div class="pw"><button class="ib" aria-label="More actions" onclick="event.stopPropagation();tgp(\'cm-' + id + '\')">' + ic('more', 18) + '</button><div class="pop pr" id="cm-' + id + '" hidden onclick="event.stopPropagation()">' +
+          (c.phone ? '<a class="pi nzpph" href="tel:' + tel + '">Call</a><a class="pi nzpph" target="_blank" rel="noopener" href="https://wa.me/' + wa(c.phone) + '">WhatsApp</a>' : '') +
+          '<button class="pi" onclick="cv.id=\'' + id + '\';cv.v=\'edit\';render()">Edit customer</button>' + (s.due > 0 ? '<button class="pi" onclick="collect(\'' + id + '\')">Collect payment</button>' : '') +
+          '<button class="pi" onclick="togArch(\'' + id + '\')">' + (c.st === 'Archived' ? 'Restore' : 'Archive') + '</button><div class="pd">Danger zone</div><button class="pi" style="color:var(--wn)" onclick="openDel(\'' + id + '\')">Delete customer</button></div></div>';
+        return '<div class="nzrow ' + (on ? 'on' : '') + '" onclick="openP(\'' + id + '\')">' +
+          '<div class="nzk"><button class="nzbx ' + (on ? 'on' : '') + '" aria-label="Select ' + esc(c.name) + '" onclick="event.stopPropagation();nzTog(\'' + id + '\')">' + (on ? ic('check', 14) : '') + '</button></div>' +
+          '<div class="nzn"><div class="av ' + ['t1', 't2', 't3', 't4'][String(c.name).length % 4] + '">' + esc(iniOf(c.name)) + '</div><div class="nzt"><span><b>' + esc(c.name) + '</b>' + (c.vip ? '<span class="tag v">VIP</span>' : '') + pin + '</span><span class="mu nzs1">' + esc(c.phone || 'No phone') + '</span><span class="mu nzs2">' + esc(c.area || c.phone || 'No area') + '</span></div></div>' +
+          '<div class="nzar">' + esc(c.area || '—') + '</div><div class="nzpl">' + planCell(c) + '</div><div class="nzpy">' + esc(c.pay || '') + '</div>' +
+          '<div class="nzdu ' + (s.due > 0 ? '' : 'z') + '">' + (s.due > 0 ? inr(s.due) : '—') + '</div><div class="nzst"><span class="nzb ' + st[0] + '">' + st[1] + '</span></div>' +
+          '<div class="nzac">' + coll + calls + menu + '</div></div>';
+      }).join('');
+      var from = L.length ? nzPg * nzSz + 1 : 0, to = Math.min(L.length, nzPg * nzSz + nzSz);
+      var sizes = [10, 25, 50, 100].map(function (n) { return '<button class="pi ' + (nzSz === n ? 'on' : '') + '" onclick="nzSize(' + n + ')"><span>' + n + ' per page</span>' + (nzSz === n ? ic('check', 16) : '') + '</button>'; }).join('');
+      var ft = '<div class="nzft"><span class="mu" style="font-size:13px">Showing ' + from + ' to ' + to + ' of ' + L.length + ' customers</span><div class="nzpg"><div class="pw"><button class="pt" style="min-height:38px;box-shadow:none;font-size:13px;padding:0 12px" aria-label="Customers per page" onclick="tgp(\'pp-cz\')">' + nzSz + ' per page' + ic('chd', 14) + '</button><div class="pop pu" id="pp-cz" hidden>' + sizes + '</div></div>' +
+        '<button class="ib s nzpb" aria-label="Previous page" ' + (nzPg <= 0 ? 'disabled' : '') + ' onclick="nzPage(-1)">' + ic('chl', 16) + '</button><button class="ib s nzpb" aria-label="Next page" ' + (nzPg >= pages - 1 ? 'disabled' : '') + ' onclick="nzPage(1)">' + ic('chr', 16) + '</button></div></div>';
+      return bulk + hd + body + ft;
     };
     function inner() {
       var cur = opts.filter(function (o) { return o.k === cvv; })[0];
@@ -279,21 +443,60 @@
         return '<button class="pi ' + (on ? 'on' : '') + '" onclick="cvv=\'' + o.k + '\';cvn=25;drawL()"><span>' + o.label + '</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="mu">' + o.n + '</span>' + (on ? ic('check', 16) : '<span style="width:16px"></span>') + '</span></button>';
       }).join('');
       return '<button class="pt" aria-label="Filter customers" onclick="tgp(\'pp-cf\')">' + ic('filter', 16) + 'Filter' + (cur ? ': ' + cur.label : '') + ic('chd', 14) + '</button>' +
-        '<div class="pop pr" id="pp-cf" hidden style="max-height:60vh;overflow-y:auto">' + list + '</div>';
+        '<div class="pop" id="pp-cf" hidden style="max-height:60vh;overflow-y:auto">' + list + '</div>';
     }
     listV = function () {
-      var h = oldList.apply(this, arguments);
-      if (!opts.length) return h;
-      var at = h.indexOf('<div class="pw"><button class="pt" onclick="tgp(\'pp-cs\')">');
-      if (at < 0) return h;
-      return h.slice(0, at) + '<div class="pw" id="nzf">' + inner() + '</div>' + h.slice(at);
+      var tot = S.c.filter(function (c) { return c.st !== 'Archived'; }).reduce(function (a, c) { return a + cst(c).due; }, 0);
+      var inner0 = rows();
+      var sortPop = Object.keys(CSL).map(function (k) { return '<button class="pi ' + (cvs === k ? 'on' : '') + '" onclick="cvs=\'' + k + '\';render()">' + CSL[k] + (cvs === k ? ic('check', 16) : '') + '</button>'; }).join('');
+      return pageHead('Customers', S.c.length + ' ' + (S.c.length === 1 ? 'customer' : 'customers') + (tot ? ' · <b style="color:var(--wn)">' + inr(tot) + '</b> to collect' : ''), '<button onclick="cv.v=\'add\';render()">' + ic('plus', 18) + 'Add customer</button>') +
+        '<div class="nzcard ' + (selMode ? 'nzsel' : '') + '"><div class="nzbar"><div class="sw">' + ic('search') + '<input aria-label="Search customers" placeholder="Search name, phone, ID or area" value="' + esc(cv.q) + '" oninput="cv.q=this.value;cvn=25;drawL()"></div>' +
+        '<div class="pw" id="nzf">' + inner() + '</div>' +
+        '<div class="pw"><button class="pt" aria-label="Sort customers" onclick="tgp(\'pp-cs\')">' + ic('sort', 16) + '<span class="nzsl">' + CSL[cvs] + ic('chd', 14) + '</span></button><div class="pop pr" id="pp-cs" hidden>' + sortPop + '</div></div>' +
+        '<button class="pt nzsel-btn" onclick="nzMode()">' + (selMode ? 'Done' : 'Select') + '</button>' +
+        '<button class="ib nzdl" style="border:1.5px solid var(--bd);border-radius:50%;width:44px;height:44px" aria-label="Download customers" title="Download customers as a spreadsheet file" onclick="nzCsv()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div>' +
+        '<div id="cl">' + inner0 + '</div></div>';
     };
     drawL = function () {
       oldDraw.apply(this, arguments);
       var w = document.getElementById('nzf');
       if (w) w.innerHTML = inner();
     };
+    window.nzPage = function (d) { nzPg = Math.max(0, nzPg + d); drawL(); var c = document.querySelector('.nzcard'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' }); };
+    window.nzSize = function (n) { nzSz = n; nzPg = 0; drawL(); };
+    window.nzTog = function (id) { if (sel[id]) delete sel[id]; else sel[id] = 1; drawL(); };
+    window.nzAll = function () {
+      var shown = lastL.slice(nzPg * nzSz, nzPg * nzSz + nzSz), all = shown.every(function (x) { return sel[x.c.id]; });
+      shown.forEach(function (x) { if (all) delete sel[x.c.id]; else sel[x.c.id] = 1; });
+      drawL();
+    };
+    window.nzClr = function () { sel = {}; selMode = false; render(); };
+    window.nzMode = function () { selMode = !selMode; if (!selMode) sel = {}; render(); };
+    window.nzRem = function () {
+      var L = S.c.filter(function (c) { return sel[c.id] && c.phone && cst(c).due > 0; });
+      if (!L.length) { toast('None of the selected customers owe money and have a phone number.'); return; }
+      var m = $('#md');
+      m.innerHTML = '<div class="mdc"><h2 id="mdt">Send payment reminders</h2><div class="mu">Tap Send next to a name. WhatsApp opens with the message ready.</div>' +
+        L.map(function (c) { return '<div class="fl" style="padding:10px 0;border-top:1px solid var(--bd);margin-top:8px"><span><b>' + esc(c.name) + '</b><br><span class="mu">' + inr(cst(c).due) + ' due</span></span><a class="btn s" target="_blank" rel="noopener" href="' + esc(payRemU(c, cst(c).due)) + '">' + ic('chat', 16) + 'Send</a></div>'; }).join('') +
+        '<div class="row"><button class="s" onclick="closeMd()">Close</button></div></div>';
+      m.hidden = false;
+    };
+    window.nzCsv = function () {
+      var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var out = [['Name', 'Phone', 'Area', 'Payment', 'Plan ends', 'Due (Rs)', 'Status'].join(',')];
+      lastL.forEach(function (x) {
+        var c = x.c, e = planEnd(c);
+        out.push([c.name, c.phone, c.area, c.pay, e || '', x.s.due || 0, status(c)[1]].map(q).join(','));
+      });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + out.join('\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'nutryzo-customers.csv';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast('Customers file downloaded.');
+    };
   })();
+
   /* Orders: same Filter button instead of the chip row */
   (function () {
     if (typeof ordBody !== 'function' || typeof orders !== 'function' || typeof drawO !== 'function') return;
