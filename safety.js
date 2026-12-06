@@ -198,7 +198,12 @@
     setP = function (kind, id, v) {
       if (v === '' || isNaN(Number(v))) { try { toast('Enter a price. The old price is kept.'); } catch (e) {} }
       else if (Number(v) < 0) { try { toast('Price can’t be negative. The old price is kept.'); } catch (e) {} }
-      return _setP.apply(this, arguments);
+      var r = _setP.apply(this, arguments);
+      try {            /* a price far below the usual one is probably a typing mistake (0 is allowed: a free meal) */
+        var n = Number(v), base = (typeof pr === 'function' && typeof cby === 'function') ? pr(cby(id), kind).base : 0;
+        if (n > 0 && base > 0 && n < base * 0.5) toast(inr(n) + ' is much lower than the usual ' + inr(base) + '. Check it before you apply.');
+      } catch (e) { /* ignore */ }
+      return r;
     };
   }
   if (typeof savePr === 'function') {
