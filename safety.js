@@ -266,6 +266,8 @@
       '@media (min-width:1280px){.nzrc2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
       '@media (max-width:559px){.ph.nzrh{flex-wrap:wrap}.nzrh>div:first-child{flex:1 1 100%}.nzrg .dn{width:100%}.nzvp{display:inline!important}.nzrf button.pt{width:100%}.nzrh .rgb{width:100%}.nzrp .stat b{font-size:20px}.nzrp .stat{padding:12px}.nzrp .stat.t3 b{font-size:30px}.nzvs{display:none}.g4.nzrp{gap:8px}}' +
       '@media (min-width:860px){.crm main,.crm main.wide{max-width:1240px}.crm main{padding-top:20px}.crumbs{margin-bottom:6px}.ph{margin-bottom:14px}.dvw{max-width:none}}' +
+      '.dvh h1{font-size:26px;font-weight:800;letter-spacing:-.02em}.isw .dvhr .dvb{min-height:46px;padding:0 18px;border-radius:999px}' +
+      '@media (max-width:559px){.isw .dvh{flex-wrap:nowrap;align-items:flex-start}.isw .dvh>div:first-child{flex:1;min-width:0}.isw .dvhr{flex:none;width:auto}}' +
       '.nzcard #cl{margin-top:0}' +
       '.nzbar{padding:12px 14px 10px}.nzhd{min-height:38px;height:38px}' +
       '.nzpg{display:flex;align-items:center;gap:8px;flex:none}.nzpg .pt{white-space:nowrap}.nzpb{width:38px;height:38px}.nzpb[disabled]{opacity:.45;pointer-events:none}.nzpg .pop{bottom:calc(100% + 6px);top:auto;right:0}' +
@@ -587,6 +589,36 @@
           if (a > 0 && c > a) body = body.slice(0, a) + '<div class="nzrc2"><div>' + body.slice(a, c) + '</div><div>' + body.slice(c) + '</div></div>';
         }
         return top + filt + body;
+      } catch (e) { return h; }
+    };
+  })();
+
+  /* ---- Issues: breadcrumb name, Filter button instead of chips ---- */
+  (function () {
+    if (typeof bcHtml === 'function') {
+      var ob = bcHtml;
+      bcHtml = function () {
+        var h = ob.apply(this, arguments);
+        if (tab === 'issues') h = h.replace('<b aria-current="page"></b>', '<b aria-current="page">Issues</b>');
+        return h;
+      };
+    }
+    if (typeof issuesV !== 'function') return;
+    var oi = issuesV;
+    issuesV = function () {
+      var h = oi.apply(this, arguments);
+      try {
+        var m = /<div class="chs">([\s\S]*?)<\/div>/.exec(h);
+        if (!m) return h;
+        var re = /<button class="ch2 ([^"]*)" onclick="ISV\.f='([^']+)';render\(\)">([\s\S]*?)<span class="cn">(\d+)<\/span><\/button>/g, opts = [], x;
+        while ((x = re.exec(m[1]))) opts.push({ k: x[2], label: x[3].replace(/<[^>]+>/g, '').trim(), n: x[4], on: /(^|\s)on(\s|$)/.test(x[1]) });
+        if (!opts.length) return h;
+        var cur = opts.filter(function (o) { return o.on; })[0] || opts[0];
+        var f = '<div class="pw nzrf"><button class="pt" aria-label="Filter issues" onclick="tgp(\'pp-if\')">' + ic('filter', 16) + '<span>Filter: <b>' + cur.label + '</b></span>' + ic('chd', 14) + '</button>' +
+          '<div class="pop" id="pp-if" hidden>' + opts.map(function (o) {
+            return '<button class="pi ' + (o.on ? 'on' : '') + '" onclick="ISV.f=\'' + o.k + '\';render()"><span>' + o.label + '</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="mu">' + o.n + '</span>' + (o.on ? ic('check', 16) : '<span style="width:16px"></span>') + '</span></button>';
+          }).join('') + '</div></div>';
+        return h.replace(m[0], f);
       } catch (e) { return h; }
     };
   })();
