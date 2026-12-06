@@ -225,7 +225,7 @@
       '.dvhr .ib[title="Message riders"]::after{content:"Message"}.dvhr .ib[title="Delivery team"]::after{content:"Riders"}' +
       /* Filter chips (Customers, Orders...): no scrollbar at rest. A slim line fades in while you scroll or hover, and fades out again after about a second */
       /* Customers: some space between the search row and the list */
-      '#cl{margin-top:16px}' +
+      '#cl,#ol{margin-top:16px}' +
       '.chs{padding-bottom:6px}' +
       '.chs::-webkit-scrollbar{height:4px;background:transparent}' +
       '.chs::-webkit-scrollbar-track{background:transparent}' +
@@ -291,6 +291,44 @@
     drawL = function () {
       oldDraw.apply(this, arguments);
       var w = document.getElementById('nzf');
+      if (w) w.innerHTML = inner();
+    };
+  })();
+  /* Orders: same Filter button instead of the chip row */
+  (function () {
+    if (typeof ordBody !== 'function' || typeof orders !== 'function' || typeof drawO !== 'function') return;
+    var oldBody = ordBody, oldOrders = orders, oldDraw = drawO, opts = [];
+    var chipsRe = /<div class="chs">[\s\S]*?<\/div>/;
+    var btnRe = /<button class="ch2 [^"]*" onclick="ov='([^']+)';drawO\(\)">([\s\S]*?)<span class="cn">(\d+)<\/span><\/button>/g;
+    ordBody = function () {
+      var h = oldBody.apply(this, arguments), m = h.match(chipsRe);
+      if (!m) return h;
+      var found = [], b;
+      btnRe.lastIndex = 0;
+      while ((b = btnRe.exec(m[0]))) found.push({ k: b[1], label: b[2], n: b[3] });
+      if (found.length) opts = found;
+      return h.replace(chipsRe, '');
+    };
+    function inner() {
+      var cur = opts.filter(function (o) { return o.k === ov; })[0];
+      var list = opts.map(function (o) {
+        var on = o.k === ov;
+        return '<button class="pi ' + (on ? 'on' : '') + '" onclick="ov=\'' + o.k + '\';drawO()"><span>' + o.label + '</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="mu">' + o.n + '</span>' + (on ? ic('check', 16) : '<span style="width:16px"></span>') + '</span></button>';
+      }).join('');
+      return '<button class="pt" aria-label="Filter orders" onclick="tgp(\'pp-of\')">' + ic('filter', 16) + 'Filter' + (cur ? ': ' + cur.label : '') + ic('chd', 14) + '</button>' +
+        '<div class="pop pr" id="pp-of" hidden style="max-height:60vh;overflow-y:auto">' + list + '</div>';
+    }
+    orders = function () {
+      var h = oldOrders.apply(this, arguments);
+      if (!opts.length) return h;
+      var mark = 'oninput="oq=this.value;drawO()"></div>', at = h.indexOf(mark);
+      if (at < 0) return h;
+      at += mark.length;
+      return h.slice(0, at) + '<div class="pw" id="nzof">' + inner() + '</div>' + h.slice(at);
+    };
+    drawO = function () {
+      oldDraw.apply(this, arguments);
+      var w = document.getElementById('nzof');
       if (w) w.innerHTML = inner();
     };
   })();
