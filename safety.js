@@ -223,14 +223,14 @@
       /* Delivery: the two header icons get a small word under them, so you can tell what they do */
       '.dvhr .ib[title="Message riders"],.dvhr .ib[title="Delivery team"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:auto;min-height:40px;width:auto;min-width:48px;padding:3px 4px;font-size:10px;line-height:1.1;color:var(--mu,#5b6b62)}' +
       '.dvhr .ib[title="Message riders"]::after{content:"Message"}.dvhr .ib[title="Delivery team"]::after{content:"Riders"}' +
-      /* Filter chips (Customers, Orders...): a slim scroll line instead of the thick grey bar with arrows */
+      /* Filter chips (Customers, Orders...): no scrollbar at rest. A slim line fades in while you scroll or hover, and fades out again after about a second */
       '.chs{padding-bottom:6px}' +
       '.chs::-webkit-scrollbar{height:4px;background:transparent}' +
       '.chs::-webkit-scrollbar-track{background:transparent}' +
-      '.chs::-webkit-scrollbar-thumb{background:rgba(110,130,118,.45);border-radius:999px}' +
-      '.chs::-webkit-scrollbar-thumb:hover{background:rgba(110,130,118,.75)}' +
+      '.chs::-webkit-scrollbar-thumb{background-color:transparent;border-radius:999px;transition:background-color .6s ease}' +
+      '.chs.nzs::-webkit-scrollbar-thumb{background-color:rgba(110,130,118,.55)}' +
       '.chs::-webkit-scrollbar-button{display:none;width:0;height:0}' +
-      '@supports not selector(::-webkit-scrollbar){.chs{scrollbar-width:thin;scrollbar-color:rgba(110,130,118,.5) transparent}}' +
+      '@supports not selector(::-webkit-scrollbar){.chs{scrollbar-width:thin;scrollbar-color:transparent transparent}.chs.nzs{scrollbar-color:rgba(110,130,118,.55) transparent}}' +
       /* Finance: smaller hint text on very narrow phones so it is not cut */
       '@media(max-width:340px){input[aria-label="Search entries"]{font-size:13px}}';
     document.head.appendChild(st);
@@ -244,4 +244,15 @@
       return t;
     };
   }
+  /* the chip scroll line: show it while you scroll or hover, hide it about 1.2 seconds later */
+  (function () {
+    function show(t) {
+      t.classList.add('nzs');
+      clearTimeout(t._nzt);
+      t._nzt = setTimeout(function () { t.classList.remove('nzs'); }, 1200);
+    }
+    function chip(e) { var t = e.target; return t && t.nodeType === 1 && t.closest ? t.closest('.chs') : null; }
+    document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('chs')) show(t); }, true);
+    document.addEventListener('mouseover', function (e) { var t = chip(e); if (t && t.scrollWidth > t.clientWidth) show(t); }, true);
+  })();
 })();
