@@ -185,4 +185,10 @@
   }
   dupGuard('saveC', 'saveC()');
   dupGuard('updC', 'updC()');
+  /* ---------- Plan meals header: buttons wrap instead of pushing the page sideways on small phones ---------- */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.top>div[style*="display:flex;gap:8px"]{flex-wrap:wrap;justify-content:flex-end;min-width:0}';
+    document.head.appendChild(st);
+  })();
 })();
