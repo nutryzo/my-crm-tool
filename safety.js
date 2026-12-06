@@ -191,4 +191,22 @@
     st.textContent = '.top>div[style*="display:flex;gap:8px"]{flex-wrap:wrap;justify-content:flex-end;min-width:0}';
     document.head.appendChild(st);
   })();
+  /* ---------- negative prices ----------
+     A negative price used to be dropped without a word (Plan meals) or saved as is (customer preferred price). Now it says so. */
+  if (typeof setP === 'function') {
+    var _setP = setP;
+    setP = function (kind, id, v) {
+      if (v === '' || isNaN(Number(v))) { try { toast('Enter a price. The old price is kept.'); } catch (e) {} }
+      else if (Number(v) < 0) { try { toast('Price can’t be negative. The old price is kept.'); } catch (e) {} }
+      return _setP.apply(this, arguments);
+    };
+  }
+  if (typeof savePr === 'function') {
+    var _savePr = savePr;
+    savePr = function () {
+      var a = document.getElementById('ppm'), b = document.getElementById('ppd');
+      if ((a && Number(a.value) < 0) || (b && Number(b.value) < 0)) { try { toast('Price can’t be negative.'); } catch (e) {} return; }
+      return _savePr.apply(this, arguments);
+    };
+  }
 })();
