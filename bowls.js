@@ -197,6 +197,13 @@
       return r;
     };
   }
+  /* show every customer in Prices each time a plan opens, so the Bowls control is always there
+     (the "Show special prices only" button still works) */
+  ['openPlan', 'pickD'].forEach(function (fn) {
+    if (typeof window[fn] !== 'function') return;
+    var orig = window[fn];
+    window[fn] = function () { var r = orig.apply(this, arguments); if (!pn.px) { pn.px = true; render(); } return r; };
+  });
   /* the total counts the extra bowls */
   if (typeof calc === 'function') {
     var _calc = calc;
