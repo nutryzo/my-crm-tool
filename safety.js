@@ -2058,14 +2058,14 @@
     var st = document.createElement('style');
     st.textContent =
       '.nzq{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}' +
-      '.nzq .nzql{background:var(--card,#fff);border:1px solid var(--bd);border-radius:20px;padding:6px 14px}' +
+      '.nzq .nzql{background:var(--cd,#fff);border:1px solid var(--bd);border-radius:20px;padding:6px 14px}' +
       '.nzq .nzqi{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer;border-radius:0}' +
       '.nzq .nzqi:last-child{border-bottom:0}' +
       '.nzq .nzqi .nzqc{width:40px;height:40px;border-radius:50%;background:var(--ac);color:var(--pr);display:flex;align-items:center;justify-content:center;flex:none}' +
       '.nzq .nzqi .nzqt{flex:1;min-width:0}.nzq .nzqi .nzqt b{display:block;font-size:16px}.nzq .nzqi .nzqt span{display:block;font-size:13px;color:var(--mu,#56645b);overflow-wrap:anywhere}' +
       '.nzq .nzqi>svg{color:var(--mu,#56645b);flex:none}' +
       '.nzq .nzqp{min-width:0}.nzq .nzqp .nzqh{display:flex;align-items:center;gap:8px;margin:0 0 12px}.nzq .nzqp .nzqh h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--tx)}' +
-      '.nzq .nzqb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--card,#fff);color:var(--tx);cursor:pointer;padding:0;flex:none}' +
+      '.nzq .nzqb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--cd,#fff);color:var(--tx);cursor:pointer;padding:0;flex:none}' +
       '.nzq .nzqp .card{margin:0 0 14px}' +
       '@media (max-width:899px){.nzq:not(.open) .nzqp{display:none}.nzq.open .nzql{display:none}}' +
       '@media (min-width:900px){.nzq{grid-template-columns:300px minmax(0,1fr);gap:20px}.nzq .nzqb{display:none}.nzq .nzql{position:sticky;top:16px}' +
@@ -2095,5 +2095,81 @@
           '<div class="nzq' + (window.nzSet ? ' open' : '') + '"><div class="nzql">' + list + '</div><div class="nzqp"><div class="nzqh"><button class="nzqb" aria-label="Back to Settings" onclick="nzSetGo(null)">' + BK + '</button><h2>' + sec[1] + '</h2></div>' + inner + '</div></div>';
       } catch (e) { return h; }
     };
+  })();
+  /* ===== Issues page: summary tiles, Open / Solved / All tabs, tagged cards, complimentary gift wording ===== */
+  (function () {
+    if (typeof issuesV !== 'function' || typeof IS === 'undefined') return;
+    var st = document.createElement('style');
+    st.textContent =
+      '.nzis-t{display:flex;gap:10px;margin:0 0 14px}' +
+      '.nzis-t>div{flex:1;min-width:0;border-radius:18px;padding:14px 16px}' +
+      '.nzis-t b{display:block;font-size:28px;line-height:1;font-weight:800}' +
+      '.nzis-t span{display:block;font-size:13px;margin-top:6px;color:var(--tx)}' +
+      '.nzis-t .o{background:#FBF1D2}.nzis-t .o b{color:#7a5600}.nzis-t .s{background:#DDF3E6}.nzis-t .s b{color:#03382b}' +
+      '.nzis-b{display:flex;gap:6px;padding:4px;background:var(--ac);border-radius:999px;align-self:flex-start;max-width:100%;width:max-content;margin:0 0 14px}' +
+      '.nzis-b button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--mu);font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:none}' +
+      '.nzis-b button.on{background:var(--cd,#fff);color:var(--tx);box-shadow:0 2px 8px rgba(29,42,34,.1)}' +
+      '.nzis-b button i{font-style:normal;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--bd);color:var(--tx)}' +
+      '.nzis-b button.on i{background:var(--ac);color:var(--pr)}' +
+      '.isw .isc .isi{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+      '.isw .isc.k-pb .isi{background:#FBF1D2;color:#7a5600}.isw .isc.k-ok .isi{background:#DDF3E6;color:var(--pr)}' +
+      '.isw .isc .nzis-g{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ac);color:var(--tx);white-space:nowrap}' +
+      '.isw .isc .nzis-g.r{background:#E3EFFB;color:#1a4a7a}' +
+      '.isw .isc .isp{display:none}' +
+      'html.crm[data-theme="dark"] .nzis-t .o{background:#3a2f12}html.crm[data-theme="dark"] .nzis-t .o b{color:#f0c96a}html.crm[data-theme="dark"] .nzis-t .s{background:#12352a}html.crm[data-theme="dark"] .nzis-t .s b{color:#8be0b5}html.crm[data-theme="dark"] .isw .isc.k-pb .isi{background:#3a2f12;color:#f0c96a}html.crm[data-theme="dark"] .isw .isc.k-ok .isi{background:#12352a;color:#8be0b5}html.crm[data-theme="dark"] .isw .isc .nzis-g.r{background:#1b3550;color:#a9d0f5}' +
+      '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzis-t .o{background:#3a2f12}html.crm:not([data-theme="light"]) .nzis-t .o b{color:#f0c96a}html.crm:not([data-theme="light"]) .nzis-t .s{background:#12352a}html.crm:not([data-theme="light"]) .nzis-t .s b{color:#8be0b5}html.crm:not([data-theme="light"]) .isw .isc.k-pb .isi{background:#3a2f12;color:#f0c96a}html.crm:not([data-theme="light"]) .isw .isc.k-ok .isi{background:#12352a;color:#8be0b5}html.crm:not([data-theme="light"]) .isw .isc .nzis-g.r{background:#1b3550;color:#a9d0f5}}';
+    document.head.appendChild(st);
+    var oi = issuesV;
+    issuesV = function () {
+      var h = oi.apply(this, arguments);
+      try {
+        var d = document.createElement('div'); d.innerHTML = h;
+        var hd = d.querySelector('.dvh'); if (!hd) return h;
+        var week = Date.now() - 7 * 864e5, open = 0, sol = 0;
+        IS.forEach(function (i) { if (i.st === 'Open') open++; else if (i.sat && new Date(i.sat).getTime() >= week) sol++; });
+        var f = (window.ISV && ISV.f) || 'open', n = { open: 0, solved: 0, all: IS.length };
+        IS.forEach(function (i) { if (i.st === 'Open') n.open++; else n.solved++; });
+        var tabs = '<div class="nzis-b" role="tablist">' + [['open', 'Open'], ['solved', 'Solved'], ['all', 'All']].map(function (t) {
+          return '<button role="tab" aria-selected="' + (f === t[0]) + '" class="' + (f === t[0] ? 'on' : '') + '" onclick="ISV.f=\'' + t[0] + '\';render()">' + t[1] + '<i>' + n[t[0]] + '</i></button>';
+        }).join('') + '</div>';
+        var tiles = '<div class="nzis-t"><div class="o"><b>' + open + '</b><span>Open now</span></div><div class="s"><b>' + sol + '</b><span>Solved this week</span></div></div>';
+        var pw = d.querySelector('.nzrf'); if (pw) pw.parentNode.removeChild(pw);
+        var oldChs = d.querySelector('.chs'); if (oldChs) oldChs.parentNode.removeChild(oldChs);
+        hd.insertAdjacentHTML('afterend', tiles + tabs);
+        [].forEach.call(d.querySelectorAll('.isc'), function (c) {
+          var m = c.querySelector('.ism'), hh = c.querySelector('.ish');
+          if (m && hh) { var r = /^Reported by/.test(m.textContent.trim()); hh.insertAdjacentHTML('beforeend', '<span class="nzis-g' + (r ? ' r' : '') + '">' + (r ? 'Rider report' : 'Office') + '</span>'); }
+        });
+        [].forEach.call(d.querySelectorAll('.isr b'), function (b) { b.textContent = b.textContent.replace(/free (days?)\b/, 'complimentary $1'); });
+        return d.innerHTML;
+      } catch (e) { return h; }
+    };
+    if (typeof solveIssue === 'function') {
+      var os = solveIssue;
+      solveIssue = function () {
+        var r = os.apply(this, arguments);
+        try {
+          var m = document.getElementById('md');
+          if (m) m.innerHTML = m.innerHTML
+            .replace('Give free extra days on the plan?', 'Add a complimentary gift?')
+            .replace(/>No<\/button>/, '>Nothing</button>')
+            .replace('Free days are only for prepaid plans.', 'Complimentary gifts are only for prepaid plans.')
+            .replace('so free days can’t be added here.', 'so complimentary days can’t be added here.');
+        } catch (e) {}
+        return r;
+      };
+    }
+  })();
+  /* ===== Toast and Undo: dark pill, green-tinted Undo button, thin timer bar ===== */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      '.crm .toast{background:#14231c;color:#fff;border:1px solid rgba(255,255,255,.08);padding:8px 8px 8px 20px;gap:14px;box-shadow:0 14px 36px rgba(20,35,28,.32);font-weight:600}' +
+      'html.crm[data-theme="dark"] .toast{background:#1d3128;border-color:#2d4a3b}' +
+      '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .toast{background:#1d3128;border-color:#2d4a3b}}' +
+      '.crm .toast button{display:inline-flex;align-items:center;gap:0!important;column-gap:0!important;min-height:40px;padding:0 16px;border-radius:999px;background:#d6ede3;color:#03382b;text-decoration:none;font-weight:800;border:0;white-space:nowrap}' +
+      '.crm .toast button span{display:inline;margin:0;padding:0;font-variant-numeric:tabular-nums}' +
+            '.crm .toast .tbar{height:3px;background:#8be0b5;opacity:.9}';
+    document.head.appendChild(st);
   })();
 })();
