@@ -710,7 +710,7 @@
   (function () {
     if (typeof planV !== 'function' || typeof calc !== 'function') return;
     var CHK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E\")";
-    var CHAT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.2 8.8c.2 2.2 2.2 4.2 4.4 4.4l1.2-1.2-1.8-1-.8.6c-.8-.4-1.4-1-1.8-1.8l.6-.8-1-1.8z"/></svg>';
+    var SHARE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
     var st = document.createElement('style');
     st.textContent =
       '.nzpd{display:flex;align-items:center;gap:8px;padding:10px 6px 0;font-size:14px}' +
@@ -755,12 +755,59 @@
           var dayS = new Date(pn.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
           var sm = '<div class="nzsm"><b>Summary</b><div><span>Day</span><b>' + esc(dayS) + '</b></div><div><span>Salad meal</span><b>' + (c.sl ? esc(c.sl.name) : '—') + '</b></div><div><span>Drink</span><b>' + (c.dk ? esc(c.dk.name) + ' · ' + c.dcs.length : 'None') + '</b></div><div><span>Eligible customers</span><b>' + c.el.length + '</b></div></div>';
           var bar = h.slice(z);
+          bar = bar.replace('Apply to customers', 'Apply');
           if (!ready && !applied) bar = bar.replace(/<b class="tt">[^<]*<\/b><div class="mu">No meal<\/div>/, '<b class="tt nzmu">No meal yet</b><div class="mu">Choose a salad meal to continue</div>');
           h = h.slice(0, a) + '<div class="nzpm"><div class="nzpx">' + h.slice(a, z) + '</div><aside class="nzpa">' + sm + bar + '</aside></div>';
         }
-        // kitchen: chat icon on the WhatsApp button
-        h = h.replace(/(<a class="btn s"[^>]*wa\.me[^>]*>)<svg[\s\S]*?<\/svg>(Share on WhatsApp)/, '$1' + CHAT + '$2');
+        // kitchen: share icon + "WhatsApp" on the button
+        h = h.replace(/(<a class="btn s"[^>]*wa\.me[^>]*)>(<svg[\s\S]*?<\/svg>)?Share on WhatsApp/, '$1 aria-label="Share on WhatsApp" title="Share on WhatsApp">' + SHARE + 'WhatsApp');
       } catch (e) { return h; }
+      return h;
+    };
+  })();
+  // ---------- Manage salad meals / drinks: delete when off, bigger Save ----------
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '#md .ib.nzdel{color:#b3261e;background:rgba(179,38,30,.1)}#md .ib.nzdel:hover{background:rgba(179,38,30,.18)}#md .ib[disabled]{opacity:.4}' +
+      '#md .nzmsv{width:100%;min-height:56px;font-size:16px;font-weight:800;justify-content:center}';
+    document.head.appendChild(st);
+    var vis = function (x) { return !x.hide; };
+    var om = openMenu;
+    openMenu = function (k) {
+      var L0 = S.menu[k];
+      S.menu[k] = L0.filter(vis);
+      try { om.apply(this, arguments); } finally { S.menu[k] = L0; }
+      try {
+        var m = $('#md'), h = m.innerHTML;
+        h = h.replace(/<button class="ib" aria-label="Delete" title="[^"]*"( disabled(?:="")?)? onclick="mDel\('(\w)','([^']+)'\)">/g, function (all, d, kk, id) {
+          var x = L0.find(function (y) { return y.id === id; });
+          return x && x.off
+            ? '<button class="ib nzdel" aria-label="Delete" title="Delete" onclick="mDel(\'' + kk + '\',\'' + id + '\')">'
+            : '<button class="ib" aria-label="Delete" title="Switch it off to delete" disabled onclick="mDel(\'' + kk + '\',\'' + id + '\')">';
+        });
+        h = h.replace('Its price is kept for when it comes back.', 'Its price is kept. Once it is off, you can delete it with the red bin. Old plans keep its name and price.');
+        h = h.replace('<div class="row"><button onclick="closeMd()">Done</button></div>', '<div class="row" style="justify-content:stretch"><button class="nzmsv" onclick="closeMd()">Save</button></div>');
+        m.innerHTML = h;
+      } catch (e) {}
+    };
+    // delete: only when off. A meal already used in a plan is hidden, not erased, so old plans stay correct.
+    var od = mDel;
+    mDel = function (k, id) {
+      var x = S.menu[k].find(function (y) { return y.id === id; });
+      if (!x || !x.off) return;
+      var used = Object.values(S.plan).some(function (p) { return p.salad === id || p.drink === id; }) || pn.salad === id || pn.drink === id;
+      if (!used) return od(k, id);
+      closeMd();
+      act((x.name || 'Item') + ' deleted', function () { x.hide = true; });
+    };
+    // the Settings count ("x in season of y") ignores hidden items
+    var tc = teamC;
+    teamC = function () {
+      var h = tc.apply(this, arguments);
+      try {
+        var n = [S.menu.s.filter(vis).length, S.menu.d.filter(vis).length], i = 0;
+        h = h.replace(/in season of \d+/g, function () { return 'in season of ' + n[i++]; });
+      } catch (e) {}
       return h;
     };
   })();
