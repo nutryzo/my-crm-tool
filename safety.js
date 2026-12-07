@@ -1425,7 +1425,7 @@
       var c = cby(D.cid); if (!c) return closeMd();
       var k = D.k, os = S.o.filter(function (o) { return o.cid === c.id && o.date === k; }), hol = (c.hol || []).indexOf(k) >= 0;
       var cov = (window.nzPayCover ? window.nzPayCover(c, k) : []);
-      var ps = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income' && (t.date === k || (window.nzPayDay && window.nzPayDay(t) === k) || cov.indexOf(t.id) >= 0); });
+      var ps = S.t.filter(function (t) { return t.cid === c.id && (cov.indexOf(t.id) >= 0 || (t.type === 'Income' && (t.date === k || (window.nzPayDay && window.nzPayDay(t) === k)))); });
       var body = os.length ? os.map(function (o) { return block(o, c, k); }).join('') : (D.add ? block(null, c, k) : '<div class="mu" style="margin:2px 0 8px">No meal on this day.</div><button class="s nzcdw" onclick="nzDayAdd()">' + ic('plus', 16) + ' Add a meal on this day</button>');
       var pay = ps.map(function (x) {
         var sh = window.nzPayShare ? window.nzPayShare(c, k, x.id) : 0, part = sh > 0 && sh < (Number(x.amt) || 0) - 0.01;
@@ -1582,7 +1582,35 @@
       var e = document.getElementById('err'); if (!e || document.getElementById('nzpfn')) return;
       var n = document.createElement('div'); n.id = 'nzpfn'; n.className = 'mu'; n.style.cssText = 'margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(6,95,70,.1);font-size:13px';
       n.innerHTML = 'This payment is for <b>' + esc(fd(k)) + '</b>. That day is marked paid first.'; e.parentNode.insertBefore(n, e);
+      var g = document.createElement('div'); g.id = 'nzprg'; g.style.cssText = 'margin:10px 0 0';
+      g.innerHTML = '<label style="display:block;margin-top:0">Pay for these days</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="nzprf">From</label><input id="nzprf" type="date" value="' + k + '" oninput="nzPrN()"></div><div><label for="nzprt">To</label><input id="nzprt" type="date" value="' + k + '" oninput="nzPrN()"></div></div><div id="nzprs" class="mu" style="margin-top:8px;font-size:13px">Only this day.</div><div id="nzprb"></div>';
+      n.parentNode.insertBefore(g, e);
+      var a = document.getElementById('pa'); if (a) a.addEventListener('input', nzPrN);
     }
+    /* the days a payment is shared over: Sundays and skip days are off, the From day is always in */
+    function prDays(c, f, t) {
+      var H = c.hol || [], r = [], k = f;
+      for (var i = 0; i < 400 && k <= t; i++, k = addDay(k, 1)) { if (k === f || (new Date(k + 'T00:00:00').getDay() !== 0 && H.indexOf(k) < 0)) r.push(k); }
+      return r;
+    }
+    function prCost(c, d) {
+      var os = S.o.filter(function (o) { return o.cid === c.id && o.date === d && o.status !== 'Rejected'; });
+      return os.length ? os.reduce(function (a, o) { return a + (Number(o.amt) || 0); }, 0) : c2Price(c);
+    }
+    window.nzPrN = function () {
+      var c = cby(cv.id), fe = document.getElementById('nzprf'), te = document.getElementById('nzprt'), s = document.getElementById('nzprs'), b = document.getElementById('nzprb'), nt = document.getElementById('nzpfn');
+      if (!c || !fe || !te || !s) return;
+      var f = fe.value, t = te.value, a = Number((document.getElementById('pa') || {}).value) || 0; b.innerHTML = '';
+      if (!f || !t) { s.textContent = 'Pick both dates.'; return; }
+      if (t < f) { s.innerHTML = '<span style="color:var(--dg,#B3261E)">The To date must be on or after the From date.</span>'; return; }
+      if (f === t) { s.textContent = 'Only this day.'; if (nt) nt.innerHTML = 'This payment is for <b>' + esc(fd(f)) + '</b>. That day is marked paid first.'; return; }
+      var L = prDays(c, f, t), tot = L.reduce(function (x, d) { return x + prCost(c, d); }, 0);
+      var off = Math.round((new Date(t + 'T00:00:00') - new Date(f + 'T00:00:00')) / 864e5) + 1 - L.length;
+      var m = '<b>' + L.length + ' days</b> · ' + inr(tot) + ' needed' + (off > 0 ? ' · ' + off + ' day' + (off > 1 ? 's' : '') + ' off (Sunday or skip)' : '');
+      if (a > 0) { m += a >= tot - 0.01 ? (a > tot + 0.01 ? '<br>' + inr(a - tot) + ' extra goes to the next unpaid days.' : '<br>All these days will be paid.') : '<br>' + inr(tot - a) + ' short. The last days stay unpaid or part paid.'; }
+      s.innerHTML = m; if (nt) nt.innerHTML = 'This payment is shared over the days below, oldest day first.';
+      b.innerHTML = '<button type="button" class="s" style="margin-top:8px" onclick="document.getElementById(\'pa\').value=' + tot + ';nzPrN()">Use ' + inr(tot) + '</button>';
+    };
     var _op2 = openPay;
     openPay = function () { window.nzPF = ''; return _op2.apply(this, arguments); };
     var _sp2 = savePay;
@@ -1599,6 +1627,26 @@
         }
       } catch (e) { }
       return r;
+    };
+    var _sp3 = savePay;
+    savePay = function () {
+      var fe = document.getElementById('nzprf'), te = document.getElementById('nzprt');
+      if (!fe || !te || !window.nzPF) return _sp3.apply(this, arguments);
+      var f = fe.value, t = te.value;
+      if (!f || !t) return err('Pick both dates.');
+      if (t < f) return err('The To date must be on or after the From date.');
+      if (f === t) { window.nzPF = f; return _sp3.apply(this, arguments); }
+      var c = cby(cv.id), a = Number(val('pa')), m = val('pm') || 'Cash', d = val('pdt') || today(), n = val('pn');
+      if (!c) return;
+      if (!(a > 0)) return err('Enter an amount above 0.');
+      var L = prDays(c, f, t), left = a, made = [], oid = (typeof pe !== 'undefined' && pe) || '';
+      function mk(amt, day) { return { id: uid(), type: 'Income', k: 'Customer payment', meth: m, n: n, amt: Math.round(amt * 100) / 100, date: d, cid: c.id, cat: 'Payment from ' + c.name + ' (' + m + (n ? ', ' + n : '') + ')' + (day ? ' [for:' + day + ']' : '') }; }
+      L.forEach(function (day) { var tk = Math.min(left, prCost(c, day)); if (tk > 0.001) { made.push(mk(tk, day)); left -= tk; } });
+      if (left > 0.01) made.push(mk(left, ''));
+      closeMd(); window.nzPF = '';
+      var go = function () { if (oid) S.t = S.t.filter(function (x) { return x.id !== oid; }); made.slice().reverse().forEach(function (x) { S.t.unshift(x); }); window.nzPayTick = (window.nzPayTick || 0) + 1; };
+      if (oid) { pe = ''; act('Payment updated', go); }
+      else { go(); lg(c, 'Payment recorded ' + inr(a) + ' (' + m + ')'); save(); render(); }
     };
     window.nzDayHol = function () {
       var c = cby(D.cid), k = D.k, R = read(); if (!c) return;
