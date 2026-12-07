@@ -1424,9 +1424,16 @@
     function draw() {
       var c = cby(D.cid); if (!c) return closeMd();
       var k = D.k, os = S.o.filter(function (o) { return o.cid === c.id && o.date === k; }), hol = (c.hol || []).indexOf(k) >= 0;
-      var ps = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income' && (t.date === k || (window.nzPayDay && window.nzPayDay(t) === k)); });
+      var cov = (window.nzPayCover ? window.nzPayCover(c, k) : []);
+      var ps = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income' && (t.date === k || (window.nzPayDay && window.nzPayDay(t) === k) || cov.indexOf(t.id) >= 0); });
       var body = os.length ? os.map(function (o) { return block(o, c, k); }).join('') : (D.add ? block(null, c, k) : '<div class="mu" style="margin:2px 0 8px">No meal on this day.</div><button class="s nzcdw" onclick="nzDayAdd()">' + ic('plus', 16) + ' Add a meal on this day</button>');
-      var pay = ps.map(function (x) { return '<div class="nzcdp"><div><b>' + inr(x.amt) + '</b><div class="mu" style="font-size:13px">' + esc(x.meth || 'Payment') + (x.n ? ' · ' + esc(x.n) : '') + '</div></div><button class="ib" aria-label="Edit payment" onclick="nzDayPay(\'e\',\'' + x.id + '\')">' + ic('edit', 18) + '</button><button class="ib nzdel" aria-label="Delete payment" onclick="nzDayPay(\'d\',\'' + x.id + '\')">' + ic('trash', 18) + '</button></div>'; }).join('');
+      var pay = ps.map(function (x) {
+        var sh = window.nzPayShare ? window.nzPayShare(c, k, x.id) : 0, part = sh > 0 && sh < (Number(x.amt) || 0) - 0.01;
+        var lab = part ? '<b>' + inr(sh) + '</b> <span class="mu">of ' + inr(x.amt) + '</span>' : '<b>' + inr(x.amt) + '</b>';
+        var sub = esc(x.meth || 'Payment') + (x.n ? ' · ' + esc(x.n) : '') + (x.date !== k ? ' · paid on ' + esc(fd(x.date)) : '');
+        var ed = part ? 's' : 'e', dl = part ? 'x' : 'd', arm = part && payArm === x.id;
+        return '<div class="nzcdp"><div>' + lab + '<div class="mu" style="font-size:13px">' + sub + (part ? ' · only this day' : '') + '</div></div><button class="ib" aria-label="Edit payment" onclick="nzDayPay(\'' + ed + '\',\'' + x.id + '\')">' + ic('edit', 18) + '</button><button class="ib nzdel" aria-label="' + (part ? 'Remove this day\'s payment' : 'Delete payment') + '" style="' + (arm ? 'width:auto;padding:0 12px;font-weight:700' : '') + '" onclick="nzDayPay(\'' + dl + '\',\'' + x.id + '\')">' + (arm ? 'Tap again' : ic('trash', 18)) + '</button></div>';
+      }).join('');
       var chip = os.length ? '<span class="nzcdc">' + LB[os[0].status] + '</span>' : hol ? '<span class="nzcdc">Skip day</span>' : '';
       $('#md').innerHTML = '<div class="mdc nzcd" role="dialog" aria-labelledby="mdt"><h2 id="mdt">' + esc(cpD(k)) + '</h2><div class="nzcdh"><span class="mu">' + esc(c.name) + '</span>' + chip + '</div>' +
         '<div class="nzcds" style="border:0;padding:0;margin-top:8px"><b>Meal and delivery</b>' + body + '</div>' +
@@ -1436,7 +1443,7 @@
         '<div class="nzcdf"><button class="s" onclick="closeMd()">Cancel</button><button onclick="nzDaySave()">Save changes</button></div></div>';
       $('#md').hidden = false;
     }
-    window.nzDayEdit = function (cid, k) { D = { cid: cid, k: k, add: false }; delArm = ''; DW.a = [1, 1, 1, 1, 1, 1, 0]; DW.h = [1, 1, 1, 1, 1, 1, 0]; draw(); };
+    window.nzDayEdit = function (cid, k) { D = { cid: cid, k: k, add: false }; delArm = ''; payArm = ''; DW.a = [1, 1, 1, 1, 1, 1, 0]; DW.h = [1, 1, 1, 1, 1, 1, 0]; draw(); };
     window.nzDayAdd = function () { D.add = true; draw(); };
     window.nzCdT = function (el) {
       var b = el.closest('.nzcdb'); if (!b) return;
@@ -1480,6 +1487,7 @@
       if (did.length) lg(c, 'Day ' + k + ' edited: ' + did.join(', '));
       return { did: did, moved: moved };
     }
+    var payArm = '';
     var DWN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], DW = { a: [1, 1, 1, 1, 1, 1, 0], h: [1, 1, 1, 1, 1, 1, 0] };
     function dwi(d) { return (new Date(d + 'T00:00:00').getDay() + 6) % 7; }
     function dwHtml(g) { return '<div class="nzdw" role="group" aria-label="Days of the week">' + DWN.map(function (n, i) { return '<button type="button" class="' + (DW[g][i] ? 'on' : '') + '" aria-pressed="' + (DW[g][i] ? 'true' : 'false') + '" onclick="nzDw(\'' + g + '\',' + i + ',this)">' + n + '</button>'; }).join('') + '</div>'; }
@@ -1546,9 +1554,26 @@
       var c = cby(D.cid), k = D.k, R = read(); if (!c) return;
       if (R.err) { toast(R.err); return; }
       var r = apply(R, c, k); if (r.did.length) { save(); render(); }
+      if (w === 'x') {
+        if (payArm !== id) { payArm = id; draw(); return; }
+        payArm = ''; var sh = window.nzPayShare(c, k, id), x = S.t.find(function (t) { return t.id === id; }); if (!x || !(sh > 0)) { draw(); return; }
+        closeMd();
+        act('Payment for this day removed', function () { window.nzPayTick = (window.nzPayTick || 0) + 1; x.amt = Math.round(((Number(x.amt) || 0) - sh) * 100) / 100; if (x.amt <= 0.01) S.t = S.t.filter(function (t) { return t.id !== id; }); S.t.forEach(function (t) { if (t.cid === c.id && t.type === 'Income' && !window.nzPayDay(t) && String(t.cat || '').indexOf('[skip:' + k + ']') < 0) t.cat = String(t.cat || '') + ' [skip:' + k + ']'; }); lg(c, 'Removed ' + inr(sh) + ' of a payment for ' + k); });
+        return;
+      }
+      if (w === 's') {
+        var sh2 = window.nzPayShare(c, k, id), y = S.t.find(function (t) { return t.id === id; }); if (!y || !(sh2 > 0)) { openPay(id); return; }
+        var nt = Object.assign({}, y, { id: uid(), amt: sh2, cat: String(y.cat || '').replace(/\s*\[for:[^\]]*\]/, '') + ' [for:' + k + ']' });
+        y.amt = Math.round(((Number(y.amt) || 0) - sh2) * 100) / 100; S.t.unshift(nt); window.nzPayTick = (window.nzPayTick || 0) + 1; save(); render();
+        openPay(nt.id); window.nzPF = k; nzPfNote(k); return;
+      }
       if (w === 'd') { closeMd(); delM(id); return; }
       if (w === 'e') { openPay(id); window.nzPF = k; nzPfNote(k); return; }
       openPay(''); var d = document.getElementById('pdt'); if (d) d.value = k;
+      window.nzPF = k; nzPfNote(k);
+    };
+    window.nzPayDayOpen = function (k, amt) {
+      openPay(''); var a = document.getElementById('pa'); if (a && amt > 0) a.value = amt;
       window.nzPF = k; nzPfNote(k);
     };
     window.nzPayDay = function (t) { var m = String(t.cat || '').match(/\[for:(\d{4}-\d\d-\d\d)\]/); return m ? m[1] : ''; };
@@ -1563,7 +1588,9 @@
     var _sp2 = savePay;
     savePay = function () {
       var f = window.nzPF || '', id = (typeof pe !== 'undefined' && pe) || '', n0 = S.t.length;
+      var oldT = id ? S.t.find(function (t) { return t.id === id; }) : null, oldSk = oldT ? (String(oldT.cat || '').match(/\[skip:\d{4}-\d\d-\d\d\]/g) || []) : [];
       var r = _sp2.apply(this, arguments);
+      if (oldT && oldSk.length) { try { var nx = S.t.find(function (t) { return t.id === id; }); if (nx) oldSk.forEach(function (m) { if (String(nx.cat || '').indexOf(m) < 0) nx.cat = String(nx.cat || '') + ' ' + m; }); } catch (e0) { } }
       try {
         var md = document.getElementById('md');
         if (f && (!md || md.hidden)) {
@@ -1604,7 +1631,7 @@
     var st = document.createElement('style');
     st.textContent = '.crm .mcd.dl.pd{background:#065F46;color:#fff}' +
       '.crm .mcd.dl.up{background:#F6EBCC;color:#8A6100;border-color:#E7C97A}' +
-      '.crm .mcd.pp{background:#D6EDE3;color:#065F46}' +
+      '.crm .mcd.pp{background:#D6EDE3;color:#065F46}.crm .mcd.pa{background:#FBF3DC;color:#8A6100;border:1.5px dashed #D9B45A}' +
       '.crm .mcd.pt{background-image:radial-gradient(circle at calc(100% - 8px) 8px,#C77DB5 4px,#fff 4.4px,#fff 5.8px,transparent 6.2px)}' +
       '.mcs.pd{background:#065F46;border-color:#065F46}.mcs.up{background:#F6EBCC;border-color:#E7C97A}.mcs.pp{background:#D6EDE3;border-color:#9FD3B0}.mcs.pt{background:#6B2E5F;border-color:#6B2E5F;border-radius:50%}' +
       '.mcsum2{font-size:13px;margin-top:4px;color:var(--mu)}.mcsum2 b{color:var(--tx)}.mcsum2 .w{color:#A86A00;font-weight:700}' +
@@ -1614,37 +1641,70 @@
 
     var cache = null;
     /* Payments are used for the oldest meals first. Anything left over covers the coming plan days. */
+    function skipOf(t) { var r = [], re = /\[skip:(\d{4}-\d\d-\d\d)\]/g, m; while ((m = re.exec(String(t.cat || '')))) r.push(m[1]); return r; }
     function pmap(c) {
       if (cache && cache.id === c.id && cache.k === window.nzPayTick) return cache.m;
-      var T = today(), paid = S.t.filter(function (t) { return t.cid === c.id; }).reduce(function (a, t) { return a + (Number(t.amt) || 0); }, 0);
+      var T = today(), mine = S.t.filter(function (t) { return t.cid === c.id; });
+      var paid = mine.reduce(function (a, t) { return a + (Number(t.amt) || 0); }, 0);
       var os = S.o.filter(function (o) { return o.cid === c.id && o.status !== 'Rejected'; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); });
-      var rem = paid, d = {}, last = '', cred = {}, pre = {}, tg = {};
-      S.t.forEach(function (t) { if (t.cid === c.id) { var f = window.nzPayDay && window.nzPayDay(t); if (f) tg[f] = (tg[f] || 0) + (Number(t.amt) || 0); } });
-      Object.keys(tg).forEach(function (day) {
-        var left = tg[day];
-        os.forEach(function (o) { if (o.date !== day) return; var tk = Math.min(left, Number(o.amt) || 0); pre[o.id] = tk; left -= tk; rem -= tk; });
+      var end = c.kind === 'Trial' ? '' : planEnd(c), H = new Set(c.hol || []), pr = c2Price(c);
+      var d = {}, last = '', cred = {}, pcred = {}, cb = {}, cba = {}, pre = {}, tg = {}, tgi = {}, chunks = [], shares = {};
+      /* money chosen for one day goes to that day first (only that day's cost, the rest is used as usual) */
+      mine.forEach(function (t) { var f = window.nzPayDay && window.nzPayDay(t); if (f) { (tgi[f] = tgi[f] || []).push(t); } });
+      Object.keys(tgi).forEach(function (day) {
+        var dos = os.filter(function (o) { return o.date === day; });
+        var need = dos.reduce(function (a, o) { return a + (Number(o.amt) || 0); }, 0), fut = false;
+        if (!dos.length && end && c.sdate && day >= T && day >= c.sdate && day <= end && !H.has(day)) { need = pr; fut = true; }
+        var tot = need, got = 0;
+        tgi[day].forEach(function (t) {
+          var a = Number(t.amt) || 0, tk = Math.min(a, need); need -= tk; got += tk;
+          (shares[day] = shares[day] || {})[t.id] = tk;
+          if (a - tk > 0.001) chunks.push({ id: t.id, left: a - tk, no: skipOf(t) });
+        });
+        var left = got;
+        dos.forEach(function (o) { var tk = Math.min(left, Number(o.amt) || 0); pre[o.id] = tk; left -= tk; });
+        if (fut && got > 0.001) { if (got >= tot - 0.01) { cred[day] = 1; if (day > last) last = day; } else pcred[day] = { part: got, need: tot }; cb[day] = Object.keys(shares[day]); cba[day] = shares[day]; }
       });
-      if (rem < 0) rem = 0;
+      /* everything else is used for the oldest meals first */
+      mine.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); }).forEach(function (t) {
+        if (window.nzPayDay && window.nzPayDay(t)) return;
+        var a = Number(t.amt) || 0; if (a > 0) chunks.push({ id: t.id, left: a, no: skipOf(t) });
+      });
+      function rem(day) { return chunks.reduce(function (a, x) { return a + ((day && x.no.indexOf(day) >= 0) ? 0 : x.left); }, 0); }
+      function draw(n, ids, amts, day) {
+        var got = 0;
+        for (var i = 0; i < chunks.length && got < n - 0.001; i++) {
+          var x = chunks[i]; if (x.left <= 0 || (day && x.no.indexOf(day) >= 0)) continue;
+          var t = Math.min(x.left, n - got); x.left -= t; got += t; if (ids.indexOf(x.id) < 0) ids.push(x.id); amts[x.id] = (amts[x.id] || 0) + t;
+        }
+        return got;
+      }
       os.forEach(function (o) {
-        var need = Number(o.amt) || 0, have = pre[o.id] || 0, take = Math.min(rem, need - have); rem -= take; take += have;
-        var full = take >= need - 0.01, e = d[o.date];
-        if (!e) e = d[o.date] = { paid: true, part: 0, need: 0 };
-        e.paid = e.paid && full; e.part += take; e.need += need;
+        var need = Number(o.amt) || 0, have = pre[o.id] || 0, e = d[o.date];
+        if (!e) e = d[o.date] = { paid: true, part: 0, need: 0, by: [], amts: {} };
+        var take = (tgi[o.date] ? 0 : draw(Math.max(0, need - have), e.by, e.amts, o.date)) + have;
+        var sh = shares[o.date] || {}; Object.keys(sh).forEach(function (id) { if (e.by.indexOf(id) < 0) e.by.push(id); e.amts[id] = sh[id]; });
+        e.paid = e.paid && take >= need - 0.01; e.part += take; e.need += need;
       });
       Object.keys(d).forEach(function (k) { if (d[k].paid && k > last) last = k; });
-      var end = c.kind === 'Trial' ? '' : planEnd(c);
-      if (end && rem > 0 && c.sdate) {
-        var p = c2Price(c), H = new Set(c.hol || []), k = T > c.sdate ? T : c.sdate;
-        for (var i = 0; i < 400 && k <= end && rem >= p - 0.01; i++, k = addDay(k, 1)) {
-          if (H.has(k) || d[k]) continue;
-          cred[k] = 1; rem -= p; if (k > last) last = k;
+      if (end && rem() > 0.01 && c.sdate) {
+        var k = T > c.sdate ? T : c.sdate;
+        for (var i = 0; i < 400 && k <= end && rem() > 0.01; i++, k = addDay(k, 1)) {
+          if (H.has(k) || d[k] || cred[k] || pcred[k]) continue;
+          var ids = [], am = {}, r0 = rem(k);
+          if (r0 <= 0.01) continue;
+          if (r0 >= pr - 0.01) { draw(pr, ids, am, k); cred[k] = 1; cb[k] = ids; cba[k] = am; if (k > last) last = k; }
+          else { var g = draw(r0, ids, am, k); pcred[k] = { part: g, need: pr }; cb[k] = ids; cba[k] = am; break; }
         }
       }
       var unpaid = Object.keys(d).filter(function (k) { return !d[k].paid; }).length;
-      var m = { d: d, cred: cred, last: last, paid: paid, unpaid: unpaid };
+      var m = { d: d, cred: cred, pcred: pcred, cb: cb, cba: cba, last: last, paid: paid, unpaid: unpaid };
       cache = { id: c.id, m: m, k: window.nzPayTick }; setTimeout(function () { cache = null; }, 0);
       return m;
     }
+    /* which payments pay for this day, and how much of each (used by the day sheet) */
+    window.nzPayCover = function (c, k) { var P = pmap(c), q = P.d[k]; return (q && q.by) || P.cb[k] || []; };
+    window.nzPayShare = function (c, k, id) { var P = pmap(c), q = P.d[k], a = (q && q.amts) || P.cba[k] || {}; return Math.round((a[id] || 0) * 100) / 100; };
     var d0 = mcDay;
     mcDay = function (c, k) {
       var r = d0.apply(this, arguments);
@@ -1652,6 +1712,7 @@
         var P = pmap(c), q = P.d[k], cl = r[0], lb = r[1], pt = k === P.last && P.last ? ' pt' : '';
         if (cl === 'dl' && q) return q.paid ? ['dl pd' + pt, 'Delivered, paid' + (pt ? ', paid till this day' : '')] : ['dl up' + pt, q.part > 0 ? 'Delivered, part paid' : 'Delivered, not paid'];
         if (cl === 'pl' && q && q.paid) return ['pl pp' + pt, lb + ', paid' + (pt ? ', paid till this day' : '')];
+        if (cl === 'fu' && P.pcred[k]) return ['fu pa', 'Plan day, part paid'];
         if (cl === 'fu' && P.cred[k]) return ['fu pp' + pt, 'Plan day, paid' + (pt ? ', paid till this day' : '')];
         if (pt) return [cl + pt, lb + (lb ? ', ' : '') + 'paid till this day'];
       } catch (e) {}
@@ -1669,7 +1730,7 @@
         var line1 = [dl ? dl + ' delivered' : '', up ? '<span style="color:#A86A00">' + up + ' not paid</span>' : '', sk ? sk + ' skipped' : ''].filter(Boolean).join(' · ') || 'No meals this month yet';
         var line2 = (P.last ? 'Paid till <b>' + esc(cpD(P.last)) + '</b>' : 'Nothing paid ahead') + (due > 0 ? ' · <span class="w">' + inr(due) + ' to collect</span>' : ' · <b>All paid up</b>');
         h = h.replace(/<div class="mcsum">[\s\S]*?<\/div>/, '<div class="mcsum">' + line1 + '</div><div class="mcsum2">' + line2 + '</div>');
-        var lg = [['dl pd', 'Delivered · paid'], ['dl up', 'Delivered · not paid'], ['pp', 'Paid · still to come'], ['pl', 'Planned'], ['fu', 'Plan day'], ['sk', 'Skip day'], ['rt', 'Returned'], ['pt', 'Paid till'], ['en', 'Last day']];
+        var lg = [['dl pd', 'Delivered · paid'], ['dl up', 'Delivered · not paid'], ['pp', 'Paid · still to come'], ['pa', 'Part paid'], ['pl', 'Planned'], ['fu', 'Plan day'], ['sk', 'Skip day'], ['rt', 'Returned'], ['pt', 'Paid till'], ['en', 'Last day']];
         h = h.replace(/<div class="mcl">[\s\S]*?<\/div>/, '<div class="mcl">' + lg.map(function (x) { return '<span><i class="mcs ' + x[0] + '"></i>' + x[1] + '</span>'; }).join('') + '</div>');
       } catch (e) {}
       return h;
@@ -1678,11 +1739,13 @@
     mcInfo = function (c, k) {
       var h = i1.apply(this, arguments);
       try {
-        var P = pmap(c), q = P.d[k], line = '', btn = '';
+        var P = pmap(c), q = P.d[k], pc = P.pcred[k], line = '', btn = '', w = 'color:#A86A00;font-weight:700';
+        var pb = function (amt) { return '<button class="s" onclick="nzPayDayOpen(\'' + k + '\',' + Math.round(amt * 100) / 100 + ')">' + ic('plus', 16) + 'Record payment</button>'; };
         if (q && q.need > 0) {
           if (q.paid) line = '<div class="mu" style="color:var(--gt,var(--pr));font-weight:700">Paid ' + inr(q.need) + '</div>';
-          else { line = '<div class="mu" style="color:#A86A00;font-weight:700">' + (q.part > 0 ? 'Part paid · ' + inr(q.part) + ' of ' + inr(q.need) : 'Not paid · ' + inr(q.need)) + '</div>'; btn = '<button class="s" onclick="openPay(\'\')">' + ic('plus', 16) + 'Record payment</button>'; }
-        } else if (P.cred[k]) line = '<div class="mu" style="color:var(--gt,var(--pr));font-weight:700">Paid in advance</div>';
+          else { line = '<div class="mu" style="' + w + '">' + (q.part > 0 ? 'Part paid · ' + inr(q.part) + ' of ' + inr(q.need) + ' · ' + inr(q.need - q.part) + ' to pay' : 'Not paid · ' + inr(q.need)) + '</div>'; btn = pb(q.need - q.part); }
+        } else if (pc) { line = '<div class="mu" style="' + w + '">Part paid in advance · ' + inr(pc.part) + ' of ' + inr(pc.need) + ' · ' + inr(pc.need - pc.part) + ' to pay</div>'; btn = pb(pc.need - pc.part); }
+        else if (P.cred[k]) line = '<div class="mu" style="color:var(--gt,var(--pr));font-weight:700">Paid in advance</div>';
         if (k === P.last && P.last) line += '<div class="mu">Last day covered by what was paid.</div>';
         h = h.replace('<div class="cpa">', line + '<div class="cpa">');
         if (btn) h = h.replace(/(<div class="cpa">)/, '$1' + btn);
