@@ -943,8 +943,9 @@
         var emp = find('.empty'), tot = w.querySelector('.dvp') ? 1 : 0;
         if (emp) {
           var e2 = document.createElement('div'); e2.className = 'nzde';
-          e2.innerHTML = '<span class="nzdi">' + ic('truck', 26) + '</span><b>' + (today1 ? 'No deliveries today' : 'No deliveries in this period') + '</b><div class="mu">' + (today1 ? 'Plan today’s meal to create stops for your riders.' : 'Nothing is planned in these days.') + '</div><button onclick="openPlan(today())">Plan Today</button>';
+          e2.innerHTML = '<span class="nzdi">' + ic('truck', 26) + '</span><b>' + (today1 ? 'No deliveries today' : 'No deliveries in this period') + '</b><div class="mu">' + (!S.d.length ? 'Add a rider first, then plan today’s meal.' : today1 ? 'Plan today’s meal to create stops for your riders.' : 'Nothing is planned in these days.') + '</div>' + (!S.d.length ? '<button onclick="openTeam()">Add a rider</button>' : '') + '<button' + (!S.d.length ? ' class="s"' : '') + ' onclick="openPlan(today())">Plan today’s meal</button>';
           emp.replaceWith(e2); emp = e2;
+          [].slice.call(w.querySelectorAll('.empty')).forEach(function (x) { if (x !== e2) x.remove(); });
         }
         var rd = find('section.dvrd');
         if (!rd && !tot && S.d.length) {
@@ -979,6 +980,10 @@
     render = function () {
       var r = orr.apply(this, arguments);
       try { if (tab === 'delivery') { var cb = document.querySelector('.crumbs b[aria-current]'); if (cb && cb.textContent === 'Delivery Management') cb.textContent = 'Delivery'; } } catch (e) {}
+      try {
+        var dv = document.querySelector('.dvw'); if (dv) dv.classList.toggle('nznor', !S.d.length);
+        if (!S.d.length) [].slice.call(document.querySelectorAll('.nzd-qa')).forEach(function (q) { if (/Message riders/.test(q.textContent)) { q.setAttribute('onclick', 'openTeam()'); var tn = q.lastChild; if (tn && tn.nodeType === 3) tn.textContent = 'Add a rider'; } });
+      } catch (e) {}
       return r;
     };
 
@@ -1883,5 +1888,118 @@
         });
       } catch (e) { return h; }
     };
+  })();
+
+  /* ---- expense split: pick several categories, give each its own amount, save as one card ---- */
+  (function () {
+    if (typeof MC === 'undefined' || typeof entryUI !== 'function' || typeof openEntry !== 'function') return;
+    var oi = MC.Expense.indexOf('Other expense'); if (MC.Expense.indexOf('Miscellaneous') < 0) MC.Expense.splice(oi < 0 ? MC.Expense.length : oi, 0, 'Miscellaneous');
+    try { CI.Miscellaneous = 'more'; } catch (e) { }
+    var fresh = true;
+    function gid(x) { var m = String((x && x.cat) || '').match(/\[grp:([a-z0-9]+)\]/); return m ? m[1] : ''; }
+    function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+    var st = document.createElement('style');
+    st.textContent = '#esb{margin:12px 0 0;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--ac)}#esb .esr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}#esb .esr input{width:110px;text-align:right}#esb b{font-weight:700}#espn{margin-top:10px;font-size:13px;font-weight:600}#espn.ok{color:#065F46}#espn.no{color:#8A6100}';
+    document.head.appendChild(st);
+    var _er = eRead;
+    eRead = function () { _er.apply(this, arguments); if (ef && ef.ks) { ef.sp = ef.sp || {}; ef.ks.forEach(function (c, i) { var e = document.getElementById('esp' + i); if (e) ef.sp[c] = e.value; }); } };
+    window.nzSpN = function () {
+      var t = num((document.getElementById('ea') || {}).value), el = document.getElementById('espn'); if (!el || !ef || !ef.ks) return;
+      var sum = 0; ef.ks.forEach(function (c, i) { var e = document.getElementById('esp' + i); sum += e ? num(e.value) : 0; });
+      var d = Math.round((t - sum) * 100) / 100;
+      if (!(t > 0)) { el.className = 'no'; el.textContent = 'Enter the total amount above first.'; }
+      else if (Math.abs(d) < 0.01) { el.className = 'ok'; el.textContent = inr(sum) + ' of ' + inr(t) + ' split. Nothing left.'; }
+      else if (d > 0) { el.className = 'no'; el.textContent = inr(sum) + ' of ' + inr(t) + ' split. ' + inr(d) + ' left.'; }
+      else { el.className = 'no'; el.textContent = inr(sum) + ' of ' + inr(t) + ' split. ' + inr(-d) + ' too much.'; }
+    };
+    function decorate() {
+      var m = document.getElementById('md'); if (!m) return;
+      var btns = [].slice.call(m.querySelectorAll('button.ch2')).filter(function (b) { return /^eCat\(/.test(b.getAttribute('onclick') || ''); });
+      if (!btns.length) return;
+      btns.forEach(function (b) { var c = ((b.getAttribute('onclick') || '').match(/eCat\('([^']+)'\)/) || [])[1]; var on = ef.ks.indexOf(c) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      var lab = m.querySelector('label:not([for])'); if (lab && /^Category/.test(lab.textContent)) lab.textContent = 'Category (pick one or more)';
+      var ea = document.getElementById('ea'); if (ea) ea.addEventListener('input', window.nzSpN);
+      if (ef.ks.length < 2) return;
+      var blk = document.createElement('div'); blk.id = 'esb';
+      blk.innerHTML = '<b>Split the amount</b><div class="mu" style="font-size:12px;margin-top:2px">Enter how much went to each one.</div>' +
+        ef.ks.map(function (c, i) { return '<div class="esr"><label for="esp' + i + '" style="margin:0">' + esc(c) + '</label><input id="esp' + i + '" type="number" inputmode="decimal" min="0" placeholder="0" value="' + esc(String((ef.sp && ef.sp[c]) || '')) + '" oninput="nzSpN()"></div>'; }).join('') + '<div id="espn"></div>';
+      btns[0].parentElement.insertAdjacentElement('afterend', blk); window.nzSpN();
+    }
+    var _eu = entryUI;
+    entryUI = function () {
+      _eu.apply(this, arguments);
+      try {
+        if (!ef || ef.t !== 'Expense' || (me && !ef.grp)) return;
+        if (fresh || !ef.ks) { ef.ks = [ef.k]; ef.sp = {}; }
+        fresh = false; decorate();
+      } catch (e) { }
+    };
+    var _ec = eCat;
+    eCat = function (c) {
+      if (!ef || ef.t !== 'Expense' || (me && !ef.grp)) return _ec.apply(this, arguments);
+      eRead(); var ks = ef.ks || [ef.k], i = ks.indexOf(c);
+      if (!ef.tch) { /* first tap replaces the starting category */ } else if (i >= 0) { if (ks.length > 1) ks.splice(i, 1); } else ks.push(c);
+      if (!ef.tch) { ks = [c]; ef.tch = true; } 
+      ef.ks = ks; ef.k = ks[0]; entryUI();
+    };
+    var _sw = eSw;
+    eSw = function () { if (ef && ef.grp) return; fresh = true; return _sw.apply(this, arguments); };
+    var _oe = openEntry;
+    openEntry = function (type, eid, dup) {
+      var e = eid && S.t.find(function (x) { return x.id === eid; }), g = e ? gid(e) : '';
+      fresh = true;
+      if (!g) return _oe.apply(this, arguments);
+      var mem = S.t.filter(function (x) { return gid(x) === g; });
+      _oe.apply(this, arguments);
+      ef.a = Math.round(mem.reduce(function (a, x) { return a + num(x.amt); }, 0) * 100) / 100; ef.ks = mem.map(function (x) { return x.k; }); ef.sp = {};
+      mem.forEach(function (x) { ef.sp[x.k] = x.amt; }); ef.grp = dup ? '' : g; ef.tch = true; ef.gm = mem.map(function (x) { return x.id; }); fresh = false; entryUI();
+    };
+    var _es = eSave;
+    eSave = function () {
+      if (!ef || ef.t !== 'Expense' || !ef.ks || ef.ks.length < 2 || (me && !ef.grp)) return _es.apply(this, arguments);
+      eRead();
+      var a = num(ef.a); if (!(a > 0)) return err('Enter an amount above 0.');
+      var parts = [], sum = 0, i;
+      for (i = 0; i < ef.ks.length; i++) { var v = num(ef.sp && ef.sp[ef.ks[i]]); if (!(v > 0)) return err('Enter an amount for ' + ef.ks[i] + '.'); parts.push([ef.ks[i], Math.round(v * 100) / 100]); sum += v; }
+      if (Math.abs(sum - a) > 0.01) return err('The split adds up to ' + inr(sum) + ', not ' + inr(a) + '.');
+      if (ef.ks.indexOf('Other expense') >= 0 && !ef.n) return err('Enter a description.');
+      var g = ef.grp || uid().replace(/[^a-z0-9]/gi, '').slice(0, 10).toLowerCase(), d = ef.d || today(), gm = ef.gm || [];
+      var recs = parts.map(function (x) { var k = x[0]; return { id: uid(), type: 'Expense', cat: (k.indexOf('Other') === 0 ? ef.n : k + (ef.n ? ' · ' + ef.n : '')) + ' [grp:' + g + ']', k: k, n: ef.n, meth: ef.m, amt: x[1], date: d }; });
+      closeMd();
+      var go = function () { if (gm.length) S.t = S.t.filter(function (x) { return gm.indexOf(x.id) < 0; }); recs.slice().reverse().forEach(function (r) { S.t.unshift(r); }); };
+      if (me) { me = ''; act('Entry updated', go); } else { go(); save(); render(); }
+    };
+    var _dm = delM;
+    delM = function (id) {
+      var x = S.t.find(function (t) { return t.id === id; }), g = gid(x);
+      if (!g) return _dm.apply(this, arguments);
+      act('Entry deleted', function () { S.t = S.t.filter(function (t) { return gid(t) !== g; }); });
+    };
+    if (typeof finBody === 'function') {
+      var _fb = finBody;
+      finBody = function () {
+        var real = S.t, seen = {}, out = [];
+        real.forEach(function (x) {
+          var g = gid(x); if (!g) { out.push(x); return; }
+          if (seen[g]) return; seen[g] = 1;
+          var mem = real.filter(function (y) { return gid(y) === g; });
+          if (mem.length < 2) { out.push(x); return; }
+          var tot = Math.round(mem.reduce(function (a, y) { return a + num(y.amt); }, 0) * 100) / 100, note = (mem[0].n || '');
+          out.push(Object.assign({}, x, { k: mem.map(function (y) { return y.k; }).join(', '), n: mem.map(function (y) { return y.k + ' ' + inr(y.amt); }).join(' · ') + (note ? ' · ' + note : ''), amt: tot }));
+        });
+        S.t = out;
+        try { return _fb.apply(this, arguments); } finally { S.t = real; }
+      };
+    }
+  })();
+
+  /* ---- empty CRM: layouts that suit a page with no data yet ---- */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '@media (min-width:560px){.nzd:not(.nzd-full){max-width:none}}' +
+      '.dvw.nznor .dvhr .ib[title="Message riders"]{display:none}.dvw.nznor .dvhr .ib[title="Delivery team"]{display:none}' +
+      '@media (min-width:640px){.nzdg.e{grid-template-columns:minmax(0,1fr)}.nzdg.e>.nzdc:empty{display:none}.nzdg.e>.nzdc{max-width:none;margin:0;width:100%}}' +
+      '.nzde .s{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd)}';
+    document.head.appendChild(st);
   })();
 })();
