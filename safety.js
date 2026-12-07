@@ -1423,7 +1423,7 @@
     function draw() {
       var c = cby(D.cid); if (!c) return closeMd();
       var k = D.k, os = S.o.filter(function (o) { return o.cid === c.id && o.date === k; }), hol = (c.hol || []).indexOf(k) >= 0;
-      var ps = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income' && t.date === k; });
+      var ps = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income' && (t.date === k || (window.nzPayDay && window.nzPayDay(t) === k)); });
       var body = os.length ? os.map(function (o) { return block(o, c, k); }).join('') : (D.add ? block(null, c, k) : '<div class="mu" style="margin:2px 0 8px">No meal on this day.</div><button class="s nzcdw" onclick="nzDayAdd()">' + ic('plus', 16) + ' Add a meal on this day</button>');
       var pay = ps.map(function (x) { return '<div class="nzcdp"><div><b>' + inr(x.amt) + '</b><div class="mu" style="font-size:13px">' + esc(x.meth || 'Payment') + (x.n ? ' · ' + esc(x.n) : '') + '</div></div><button class="ib" aria-label="Edit payment" onclick="nzDayPay(\'e\',\'' + x.id + '\')">' + ic('edit', 18) + '</button><button class="ib nzdel" aria-label="Delete payment" onclick="nzDayPay(\'d\',\'' + x.id + '\')">' + ic('trash', 18) + '</button></div>'; }).join('');
       var chip = os.length ? '<span class="nzcdc">' + LB[os[0].status] + '</span>' : hol ? '<span class="nzcdc">Skip day</span>' : '';
@@ -1541,8 +1541,31 @@
       if (R.err) { toast(R.err); return; }
       var r = apply(R, c, k); if (r.did.length) { save(); render(); }
       if (w === 'd') { closeMd(); delM(id); return; }
-      if (w === 'e') { openPay(id); return; }
+      if (w === 'e') { openPay(id); window.nzPF = k; nzPfNote(k); return; }
       openPay(''); var d = document.getElementById('pdt'); if (d) d.value = k;
+      window.nzPF = k; nzPfNote(k);
+    };
+    window.nzPayDay = function (t) { var m = String(t.cat || '').match(/\[for:(\d{4}-\d\d-\d\d)\]/); return m ? m[1] : ''; };
+    window.nzPF = '';
+    function nzPfNote(k) {
+      var e = document.getElementById('err'); if (!e || document.getElementById('nzpfn')) return;
+      var n = document.createElement('div'); n.id = 'nzpfn'; n.className = 'mu'; n.style.cssText = 'margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(6,95,70,.1);font-size:13px';
+      n.innerHTML = 'This payment is for <b>' + esc(fd(k)) + '</b>. That day is marked paid first.'; e.parentNode.insertBefore(n, e);
+    }
+    var _op2 = openPay;
+    openPay = function () { window.nzPF = ''; return _op2.apply(this, arguments); };
+    var _sp2 = savePay;
+    savePay = function () {
+      var f = window.nzPF || '', id = (typeof pe !== 'undefined' && pe) || '', n0 = S.t.length;
+      var r = _sp2.apply(this, arguments);
+      try {
+        var md = document.getElementById('md');
+        if (f && (!md || md.hidden)) {
+          var x = id ? S.t.find(function (t) { return t.id === id; }) : (S.t.length > n0 ? S.t[0] : null);
+          if (x) { x.cat = String(x.cat || '').replace(/\s*\[for:[^\]]*\]/, '') + ' [for:' + f + ']'; window.nzPF = ''; window.nzPayTick = (window.nzPayTick || 0) + 1; save(); render(); }
+        }
+      } catch (e) { }
+      return r;
     };
     window.nzDayHol = function () {
       var c = cby(D.cid), k = D.k, R = read(); if (!c) return;
@@ -1586,12 +1609,18 @@
     var cache = null;
     /* Payments are used for the oldest meals first. Anything left over covers the coming plan days. */
     function pmap(c) {
-      if (cache && cache.id === c.id) return cache.m;
+      if (cache && cache.id === c.id && cache.k === window.nzPayTick) return cache.m;
       var T = today(), paid = S.t.filter(function (t) { return t.cid === c.id; }).reduce(function (a, t) { return a + (Number(t.amt) || 0); }, 0);
       var os = S.o.filter(function (o) { return o.cid === c.id && o.status !== 'Rejected'; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); });
-      var rem = paid, d = {}, last = '', cred = {};
+      var rem = paid, d = {}, last = '', cred = {}, pre = {}, tg = {};
+      S.t.forEach(function (t) { if (t.cid === c.id) { var f = window.nzPayDay && window.nzPayDay(t); if (f) tg[f] = (tg[f] || 0) + (Number(t.amt) || 0); } });
+      Object.keys(tg).forEach(function (day) {
+        var left = tg[day];
+        os.forEach(function (o) { if (o.date !== day) return; var tk = Math.min(left, Number(o.amt) || 0); pre[o.id] = tk; left -= tk; rem -= tk; });
+      });
+      if (rem < 0) rem = 0;
       os.forEach(function (o) {
-        var need = Number(o.amt) || 0, take = Math.min(rem, need); rem -= take;
+        var need = Number(o.amt) || 0, have = pre[o.id] || 0, take = Math.min(rem, need - have); rem -= take; take += have;
         var full = take >= need - 0.01, e = d[o.date];
         if (!e) e = d[o.date] = { paid: true, part: 0, need: 0 };
         e.paid = e.paid && full; e.part += take; e.need += need;
@@ -1607,7 +1636,7 @@
       }
       var unpaid = Object.keys(d).filter(function (k) { return !d[k].paid; }).length;
       var m = { d: d, cred: cred, last: last, paid: paid, unpaid: unpaid };
-      cache = { id: c.id, m: m }; setTimeout(function () { cache = null; }, 0);
+      cache = { id: c.id, m: m, k: window.nzPayTick }; setTimeout(function () { cache = null; }, 0);
       return m;
     }
     var d0 = mcDay;
@@ -1653,6 +1682,85 @@
         if (btn) h = h.replace(/(<div class="cpa">)/, '$1' + btn);
       } catch (e) {}
       return h;
+    };
+  })();
+  /* ===== Customer profile: layout from the canvas design ===== */
+  (function () {
+    if (typeof profV !== 'function' || typeof ovV !== 'function' || typeof mcCard !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent = 'html.crm .cpg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}' +
+      '@media (min-width:760px){html.crm .cpg{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}html.crm .cpg>.mcc,html.crm .cpg>.rfc{grid-column:1/-1}html.crm .cpg>.nzo1{order:1}html.crm .cpg>.nzo2{order:2}html.crm .cpg>.nzo3{order:3}html.crm .cpg>.nzo4{order:4}html.crm .cpg>.nzo5{order:5}html.crm .cpg>.nzo6{order:6}html.crm .cpg>.nzo7{order:7}html.crm .cpg>.nzo8{order:8}}' +
+      '@media (min-width:1000px){html.crm .cpg{grid-template-columns:repeat(3,minmax(0,1fr))}html.crm .cpg>.nzw1{order:1}html.crm .cpg>.nzw2{order:2}html.crm .cpg>.nzw3{order:3}html.crm .cpg>.nzw4{order:4}html.crm .cpg>.nzw5{order:5}html.crm .cpg>.nzw6{order:6}html.crm .cpg>.nzw7{order:7}html.crm .cpg>.nzw8{order:8}html.crm .cpg>.nzw4{grid-column:1/-1}}' +
+      'html.crm .cpg>.cpc{margin:0;min-width:0;height:auto;box-sizing:border-box}' +
+      'html.crm .nzph{padding:18px;margin-bottom:14px}.nzph .nzph-t{display:flex;gap:16px;align-items:center;min-width:0}' +
+      '.nzph .av.big{width:72px;height:72px;font-size:28px;flex:none}.nzph .nzph-i{min-width:0;flex:1}' +
+      '.nzph .nzph-n{font-size:22px;font-weight:800;line-height:1.15;word-break:break-word}.nzph .nzph-m{color:var(--mu);font-size:14px;margin-top:4px}' +
+      '.nzph .nzph-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}' +
+      '.nzpc{font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--mu);white-space:nowrap}.nzpc.g{background:#D6EDE3;color:#065F46}.nzpc.w{background:#F6EBCC;color:#8A6100}' +
+      ':root.crm[data-theme="dark"] .nzpc.g{background:#173323;color:#86D7A5}:root.crm[data-theme="dark"] .nzpc.w{background:#3A2A12;color:#F4C27A}' +
+      '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzpc.g{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .nzpc.w{background:#3A2A12;color:#F4C27A}}' +
+      '.nzph .ca{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin-top:16px;max-width:620px}' +
+      '.nzph .ca>button:first-child{flex:1 1 0;min-width:0;padding:0 8px;white-space:nowrap;min-height:52px;border-radius:999px;font-weight:800;justify-content:center}.nzph .ca .ib,.nzph .ca .pw>.ib{width:40px!important;min-width:40px!important;height:40px;min-height:40px;padding:0!important;margin:0!important;flex:none}.nzph .ca .pw{flex:none}' +
+      '.nzph .ca.nzdue>button:first-child{background:#7A5600;border-color:#7A5600;color:#fff}' +
+      'html.crm .tabs.nzpt{display:flex;flex-wrap:nowrap;gap:2px;overflow:visible;border:0;padding:6px;margin:0 0 14px;border-radius:999px;background:var(--cd);box-shadow:0 6px 18px rgba(29,42,34,.07)}' +
+      'html.crm .nzpt .tab,html.crm .nzpt .pw>.tab{min-width:0;margin:0;flex:none;min-height:44px;padding:0 12px;font-size:14px;border-radius:999px;border:0;background:transparent;color:var(--mu);font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:none}' +
+      'html.crm .nzpt .tab.on{background:linear-gradient(150deg,#022c22,#065f46);color:#fff}html.crm .nzpt .tab.on .cn{background:rgba(255,255,255,.2);color:#fff}' +
+      '.nzpt .pw{position:relative;display:inline-block}.nzpt .pop{min-width:200px}' +
+      '.nzmch{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}';
+    document.head.appendChild(st);
+
+    var p0 = profV;
+    profV = function (c) {
+      var h = p0.apply(this, arguments);
+      try {
+        var t = document.createElement('template'); t.innerHTML = h.trim();
+        var root = t.content, hd = root.firstElementChild, tabs = root.querySelector('.tabs');
+        if (!hd || !tabs || !hd.querySelector('.ca')) return h;
+        var s = cst(c), av = hd.querySelector('.av'), ca = hd.querySelector('.ca');
+        var tg = document.createElement('div'); tg.innerHTML = (typeof cTagH === 'function' ? cTagH(c) : '');
+        tg.querySelectorAll('.tag.x').forEach(function (e) { e.remove(); });
+        var chips = (c.pay ? '<span class="nzpc g">' + esc(c.pay) + '</span>' : '') + (s.due > 0 ? '<span class="nzpc w">Owes ' + inr(s.due) + '</span>' : '') +
+          [].map.call(tg.children, function (e) { return '<span class="nzpc ' + (/w/.test(e.className) ? 'w' : '') + '">' + e.innerHTML + '</span>'; }).join('') +
+          (c.sdate ? '<span class="nzpc">Since ' + esc(new Date(c.sdate + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + '</span>' : '');
+        var nh = document.createElement('div'); nh.className = 'card nzph';
+        nh.innerHTML = '<div class="nzph-t">' + av.outerHTML + '<div class="nzph-i"><div class="nzph-n">' + esc(c.name) + '</div><div class="nzph-m">' + esc([c.num || '', c.phone || 'No phone', c.area || ''].filter(Boolean).join(' · ')) + '</div><div class="nzph-c">' + chips + '</div></div></div>';
+        if (s.due > 0) ca.classList.add('nzdue');
+        nh.appendChild(ca);
+        hd.replaceWith(nh);
+        var os = S.o.filter(function (o) { return o.cid === c.id; }).length, on = cv.tab;
+        var more = [['pricing', 'Pricing'], ['addresses', 'Addresses'], ['activity', 'Timeline'], ['issues', 'Issues']];
+        var go = function (k) { return "cv.tab='" + k + "';cv.ea=-1;render()"; };
+        var iss = (typeof isOpenC === 'function' && isOpenC(c)) ? '<span class="cn isocn">' + isOpenC(c) + '</span>' : '';
+        var inMore = more.some(function (m) { return m[0] === on; });
+        var nt = document.createElement('div'); nt.className = 'tabs nzpt'; nt.setAttribute('role', 'tablist');
+        nt.innerHTML = [['overview', 'Overview'], ['orders', 'Orders'], ['payments', 'Money']].map(function (m) { return '<button class="tab ' + (on === m[0] ? 'on' : '') + '" onclick="' + go(m[0]) + '">' + m[1] + (m[0] === 'orders' ? '<span class="cn">' + os + '</span>' : '') + '</button>'; }).join('') +
+          '<div class="pw"><button class="tab ' + (inMore ? 'on' : '') + '" onclick="tgp(\'tm-more\')">' + (inMore ? esc((more.filter(function (m) { return m[0] === on; })[0] || ['', 'More'])[1]) : 'More') + iss + ic('chd', 16) + '</button><div class="pop pr" id="tm-more" hidden>' + more.map(function (m) { return '<button class="pi" onclick="' + go(m[0]) + '">' + m[1] + (m[0] === 'issues' ? iss : '') + '</button>'; }).join('') + '</div></div>';
+        tabs.replaceWith(nt);
+        return t.innerHTML;
+      } catch (e) { return h; }
+    };
+    var o0 = ovV;
+    ovV = function (c, os) {
+      var h = o0.apply(this, arguments);
+      try {
+        var t = document.createElement('template'); t.innerHTML = h; var g = t.content.querySelector('.cpg'); if (!g) return h;
+        var order = ['Plan', 'Money', 'Location', 'Meal calendar', 'Skip days', 'Food', 'Feedback', 'Referrals'];
+        var rk = function (e) { var b = e.querySelector('.cph b,b,h2'), x = b ? b.textContent.trim() : ''; var i = order.findIndex(function (o) { return x.indexOf(o) === 0; }); return i < 0 ? 99 : i; };
+        var wide = [0, 1, 3, 2, 4, 5, 6, 7], lap = [2, 0, 4, 3, 1, 5, 6, 7];
+        [].slice.call(g.children).sort(function (a, b) { return rk(a) - rk(b); }).forEach(function (e) { e.classList.add('nzo' + (wide[rk(e)] + 1), 'nzw' + (lap[rk(e)] + 1)); g.appendChild(e); });
+        return t.innerHTML;
+      } catch (e) { return h; }
+    };
+    var m1 = mcCard;
+    mcCard = function (c) {
+      var h = m1.apply(this, arguments);
+      try {
+        return h.replace(/<div class="mcsum">([\s\S]*?)<\/div>\s*<div class="mcsum2">([\s\S]*?)<\/div>/, function (all, a, b) {
+          var tx = document.createElement('div'); tx.innerHTML = a + ' · ' + b;
+          var parts = tx.textContent.split(' · ').map(function (x) { return x.trim(); }).filter(Boolean);
+          return '<div class="nzmch">' + parts.map(function (x) { var k = /not paid|to collect|owed/i.test(x) ? 'w' : /paid till|paid up|all paid/i.test(x) ? 'g' : ''; return '<span class="nzpc ' + k + '">' + esc(x) + '</span>'; }).join('') + '</div>';
+        });
+      } catch (e) { return h; }
     };
   })();
 })();
