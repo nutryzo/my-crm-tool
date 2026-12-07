@@ -811,4 +811,226 @@
       return h;
     };
   })();
+  // ---------- Delivery page: tidy header, "Needs a rider", rider cards and popups ----------
+  (function () {
+    var st = document.createElement('style');
+    st.textContent =
+      /* header: title, then the date picker, then two equal pills */
+      '.dvw .dvh{display:block;margin:2px 0 14px}.dvw .dvh>div:first-child{margin-bottom:12px}' +
+      '.dvw .dvhr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dvw .dvhr .rgb{flex:1 1 100%;margin:0}' +
+      '.dvw .dvhr>.ib{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;flex:1 1 0;height:auto;width:auto;min-height:48px;padding:0 16px;border:1.5px solid var(--bd);border-radius:999px;background:var(--cd);color:var(--tx);font-size:15px;font-weight:600;line-height:1}' +
+      '.dvw .dvhr .ib[title="Message riders"]::after{content:"Message riders"}.dvw .dvhr .ib[title="Delivery team"]::after{content:"Riders"}' +
+      '@media (min-width:640px){.dvw .dvhr .rgb{flex:0 0 400px}.dvw .dvhr .ib[title="Message riders"]{margin-left:auto;flex:0 0 170px}.dvw .dvhr .ib[title="Delivery team"]{flex:0 0 130px}}' +
+      '.dvw .dvhr .rgb,.dvw .dvhr .rgb .pw,.dvw .dvhr .rgb .dn{display:flex;width:100%;align-items:center;gap:10px;margin:0}' +
+      '.dvw .dvhr .rgb .dn{border:0;background:none;box-shadow:none;padding:0}' +
+      '.dvw .dvhr .rgb .dnb{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--bd);background:var(--cd);display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+      '.dvw .dvhr .rgb .dpb{flex:1;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);justify-content:flex-start;gap:10px;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(29,42,34,.06)}' +
+      '.dvw .dvhr .rgb .dpb span{flex:1;text-align:left}' +
+      '.nzdu .dvs1 b{color:var(--tx);font-weight:700}.nzdu .dvs2{font-weight:400}.nzdu .nzdm{font-weight:400}.dvsl>.nzdu{align-self:stretch}.nzdu .nzdm{color:var(--tx);font-weight:400}.nzdu .dvs2{color:var(--mu)}' +
+      /* earlier days warning */
+      '.dvw .nzla{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px 18px;border-radius:22px;background:rgba(214,160,40,.14);border:1px solid rgba(214,160,40,.34);margin:0 0 14px}' +
+      '.nzla .nzlt{display:flex;gap:12px;align-items:flex-start}.nzla b{font-size:16px}.nzla .mu{margin-top:2px;font-size:14px}' +
+      '.nzla .nzli{width:38px;height:38px;border-radius:50%;background:var(--cd);display:flex;align-items:center;justify-content:center;color:var(--wn);flex:none}' +
+      '.nzla>button{min-height:48px;width:100%;border-radius:999px}' +
+      /* progress card */
+      '.dvw .dvn b{font-size:34px}.dvw .dvbar{height:12px}' +
+      /* section titles in plain words */
+      '.dvw .dvt{text-transform:none;letter-spacing:0;font-size:17px;font-weight:800;color:var(--tx)}.dvw .dvcount{display:none}' +
+      /* stops without a rider */
+      '.dvw .dvun{margin-top:0}.dvw .dvun .dvuh{flex-direction:column;align-items:stretch;gap:12px}.dvw .dvun .dvuh>div:first-child b{font-size:17px}' +
+      '.dvw .dvun .dvuh .pw button{width:100%;min-height:48px;border-radius:999px}' +
+      '@media (min-width:640px){.dvw .dvun .dvuh .pw button{width:auto}}' +
+      '.nzav{width:40px;height:40px;border-radius:50%;background:var(--ac);color:var(--gt,var(--pr));display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}.nzav.s{width:30px;height:30px;font-size:13px;color:#fff}' +
+      '.nzdu .dvs1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nzdu .dvs1 b{font-size:16px}.nzdu .dvs2{margin-top:2px}.nzdu .nzdm{font-size:14px;margin-top:2px}' +
+      '.nzdt{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--ac);color:var(--mu);white-space:nowrap}' +
+      '.nzdu .nzdr{display:flex;align-items:center;gap:2px;flex:none}' +
+      '.nzdu .dvb.pri{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd);border-radius:999px;min-height:40px;padding:0 12px 0 14px}' +
+      '.dvw .pop button.pi,.dvw .pop a.pi{justify-content:flex-start;gap:10px;min-height:46px;font-weight:600}.dvw .pop .pi .nzfl{flex:1;text-align:left}.dvw .pop{min-width:270px}.dvw .pop .pd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:700}' +
+      /* empty state and rider list */
+      '.nzde{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 20px;background:var(--cd);border:1px solid var(--bd);border-radius:22px}' +
+      '.nzde .nzdi{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--gt,var(--pr));display:flex;align-items:center;justify-content:center}.nzde b{font-size:18px}.nzde .mu{max-width:280px;line-height:1.45}.nzde button{min-height:48px;border-radius:999px;padding:0 22px}' +
+      '.nzdrl{padding:16px 18px 6px}.nzdrl .dvt{margin:0 0 6px}.nzdr1{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}.nzdr1>div:nth-child(2){flex:1;min-width:0}.nzdr1 b{font-size:16px}' +
+      /* two columns on wide screens */
+      '.nzdg{display:block}.nzdc{display:flex;flex-direction:column;gap:14px;min-width:0}.nzdg>.nzdc+.nzdc{margin-top:14px}' +
+      '@media (min-width:640px){.nzdg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}.nzdg>.nzdc+.nzdc{margin-top:0}.nzdg.e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
+      '@media (min-width:1100px){.nzdg{grid-template-columns:340px minmax(0,1fr)}.nzdg.e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
+      '.nzdc .dvun,.nzdc .dva,.nzdc .dvrd{margin:0}.nzdc .dvrc{margin-bottom:12px}.nzdc .dvrd .dvt{margin:0 4px 10px}' +
+      /* Delivery team popup */
+      '.nzch{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1.5px solid var(--bd);border-radius:999px;background:var(--cd);color:var(--tx);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}' +
+      '.nzch[disabled]{opacity:.45;cursor:not-allowed}.nzch.dg{color:var(--wn)}.nzch.pr{background:var(--pr);color:var(--pt);border-color:transparent}' +
+      '.nztr{padding:14px 0;border-top:1px solid var(--bd)}.nztr .nzth{display:flex;align-items:center;gap:12px}.nztr .nzth b{font-size:16px}.nztr .nzth .mu{font-size:14px}.nztr .nzch-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.nztr .nzno{font-size:12px;color:var(--mu);margin-top:8px}' +
+      '.nztr .nzed{display:flex;flex-direction:column;gap:10px}.nztr .nzed input{margin:0}' +
+      '#md .nzsv{width:100%;min-height:56px;font-size:16px;font-weight:800;border-radius:999px;justify-content:center}' +
+      '#md .nzad{border-top:1px solid var(--bd);padding-top:14px;margin-top:4px;display:flex;flex-direction:column;gap:10px}#md .nzad .nzar{display:flex;gap:10px}#md .nzad .nzar input{flex:1;min-width:0;margin:0}';
+    document.head.appendChild(st);
+    var SENDI = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 11l7 3 3 7z"/><path d="M10 14l11-11"/></svg>';
+    var ini = function (n) { return esc(String(n || 'R').trim().charAt(0).toUpperCase()); };
+    var isTodayDv = function () { try { return inR('del', today()) && R('del').m === 'day'; } catch (e) { return false; } };
+
+    // one stop that has no rider: avatar, name + day, area, meal, Assign menu
+    var ods = dvStop;
+    dvStop = function (o) {
+      var h = ods.apply(this, arguments);
+      try {
+        if (o.sid || !open(o)) return h;
+        var c = cust(o.cid), where = [c.area, c.addr].filter(Boolean)[0] || 'No address';
+        var am = h.match(/<div class="pw"><button class="dvb pri"[\s\S]*?<\/div><\/div>/);
+        var asg = am ? am[0] : '';
+        asg = asg.replace('>Assign</button>', '>Assign' + ic('chd', 15) + '</button>')
+          .replace(/(<div class="pop pr" id="ra-[^"]*" hidden>)/, '$1<div class="pd" style="border-top:0;margin-top:0">Give this stop to</div>')
+          .replace(/(<button class="pi" onclick="assignTo\('[^']*','([^']*)'\)">)([^<]*)<\/button>/g, function (m0, a, id, nm) {
+            var col = ''; try { col = rCol(id); } catch (e) {}
+            return a + '<span class="nzav s" style="background:' + col + '">' + ini(nm) + '</span><span class="nzfl">' + nm + '</span></button>';
+          });
+        var day = '';
+        try { if (R('del').m !== 'day') day = '<span class="nzdt">' + esc(new Date(o.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</span>'; } catch (e) {}
+        var notes = h.match(/<div class="dvsn[\s\S]*?<\/div>/g);
+        return '<div class="dvs nzdu"><span class="nzav">' + ini(c.name) + '</span><div class="dvsb"><div class="dvs1"><b>' + esc(c.name) + '</b>' + day + '</div><div class="mu dvs2">' + esc(where) + '</div><div class="nzdm">' + esc(o.items) + '</div>' + (notes ? notes.join('') : '') + '</div><div class="nzdr">' + asg + dvMenu(o) + '</div></div>';
+      } catch (e) { return h; }
+    };
+
+    // stop menu: icons and short WhatsApp names
+    var odm = dvMenu;
+    dvMenu = function (o) {
+      var h = odm.apply(this, arguments);
+      try {
+        h = h.replace('>Mark out for delivery</button>', '>' + ic('truck', 16) + 'Mark out for delivery</button>')
+          .replace('>Mark delivered</button>', '>' + ic('check', 16) + 'Mark delivered</button>')
+          .replace('>Mark as delayed…</button>', '>' + ic('clock', 16) + 'Mark as delayed…</button>')
+          .replace('>WhatsApp: getting ready</a>', '>' + ic('chat', 16) + 'Getting ready</a>')
+          .replace('>WhatsApp: out for delivery</a>', '>' + ic('chat', 16) + 'Out for delivery</a>')
+          .replace(/(<button class="pi[^"]*" onclick="assignTo\([^)]*\)">)([^<]*)(<svg[\s\S]*?<\/svg>)?<\/button>/g, function (m0, a, nm, chk) { return a + ic('users', 16) + '<span class="nzfl">' + nm + '</span>' + (chk || '') + '</button>'; });
+      } catch (e) {}
+      return h;
+    };
+
+    // rider card: shorter WhatsApp item
+    var odr = dvRider;
+    dvRider = function () {
+      var h = odr.apply(this, arguments);
+      try { h = h.replace(/(<button class="pi ii"[^>]*>)<svg[\s\S]*?<\/svg>Send rider link on WhatsApp/, '$1' + SENDI + 'Send on WhatsApp'); } catch (e) {}
+      return h;
+    };
+
+    // the page
+    var odv = delivery;
+    delivery = function () {
+      var h = odv.apply(this, arguments);
+      try {
+        var t = document.createElement('template'); t.innerHTML = h;
+        var w = t.content.querySelector('.dvw'); if (!w) return h;
+        var kids = function () { return Array.prototype.slice.call(w.children); };
+        var find = function (sel) { return kids().filter(function (k) { return k.matches(sel); })[0] || null; };
+        var today1 = isTodayDv();
+        var sub = w.querySelector('.dvh .mu');
+        if (sub && /^No stops/.test(sub.textContent) && today1) sub.textContent = sub.textContent.replace('No stops', 'No stops today');
+        // earlier-days warning
+        var bn = find('.bnr');
+        if (bn) {
+          var nb = bn.querySelector('b'), n = nb ? Number(nb.textContent) || 0 : 0;
+          var nw = document.createElement('div'); nw.className = 'bnr nzla';
+          nw.innerHTML = '<div class="nzlt"><span class="nzli">' + ic('alert', 19) + '</span><div><b>' + n + (n === 1 ? ' order' : ' orders') + ' not delivered earlier</b><div class="mu">' + (n === 1 ? 'It is' : 'They are') + ' still open from earlier days.</div></div></div><button onclick="showLate()">Review orders</button>';
+          bn.replaceWith(nw); bn = nw;
+        }
+        // "Needs a rider"
+        var uh = w.querySelector('.dvun .dvuh > div');
+        if (uh) { var cnt = (w.querySelectorAll('.dvun .nzdu').length) || 0; uh.innerHTML = '<b>Needs a rider</b><div class="mu">' + (cnt === 1 ? '1 stop is' : cnt + ' stops are') + ' not given to anyone yet.</div>'; }
+        // the plain "Needs your attention" title only when there are alerts
+        var dvaS = find('section.dva');
+        if (dvaS && !dvaS.querySelector('.lbas')) { var ht = dvaS.querySelector('.dvt'); if (ht) ht.remove(); }
+        else if (dvaS) { var ht2 = dvaS.querySelector('.dvt'); if (ht2) ht2.firstChild.textContent = 'Needs your attention'; }
+        // empty state
+        var emp = find('.empty'), tot = w.querySelector('.dvp') ? 1 : 0;
+        if (emp) {
+          var e2 = document.createElement('div'); e2.className = 'nzde';
+          e2.innerHTML = '<span class="nzdi">' + ic('truck', 26) + '</span><b>' + (today1 ? 'No deliveries today' : 'No deliveries in this period') + '</b><div class="mu">' + (today1 ? 'Plan today’s meal to create stops for your riders.' : 'Nothing is planned in these days.') + '</div><button onclick="openPlan(today())">Plan Today</button>';
+          emp.replaceWith(e2); emp = e2;
+        }
+        var rd = find('section.dvrd');
+        if (!rd && !tot && S.d.length) {
+          rd = document.createElement('section'); rd.className = 'dvrd'; rd.setAttribute('aria-label', 'Riders');
+          rd.innerHTML = '<div class="card nzdrl"><h2 class="dvt">Riders</h2>' + S.d.map(function (d) {
+            var col = ''; try { col = rCol(d.id); } catch (e) {}
+            return '<div class="nzdr1"><span class="nzav" style="background:' + col + ';color:#fff">' + ini(d.name) + '</span><div><b>' + esc(d.name) + '</b><div class="mu">No stops today</div></div><div class="pw"><button class="ib" aria-label="More for ' + esc(d.name) + '" onclick="tgp(\'rm-' + d.id + '\')">' + ic('more', 18) + '</button><div class="pop pr" id="rm-' + d.id + '" hidden>' +
+              (d.phone ? '<button class="pi ii" onclick="sendRoute(\'' + d.id + '\')">' + SENDI + 'Send on WhatsApp</button>' : '') +
+              '<button class="pi ii" onclick="openTeam(\'' + d.id + '\')">' + ic('edit', 16) + 'Edit rider</button><button class="pi ii" onclick="openMsg(\'' + d.id + '\')">' + ic('chat', 16) + 'Send a message</button></div></div></div>';
+          }).join('') + '</div>';
+          if (emp) emp.before(rd); else w.appendChild(rd);
+        }
+        // two columns (not on the live-map layout)
+        if (!w.classList.contains('has-map')) {
+          var hd = find('.dvh'), pg = find('.dvp'), at = find('section.dva'), bn2 = find('.bnr'), rd2 = find('section.dvrd'), em2 = find('.nzde');
+          var used = [hd, pg, at, bn2, rd2, em2], rest = kids().filter(function (k) { return used.indexOf(k) < 0; });
+          var g = document.createElement('div'), c1 = document.createElement('div'), c2 = document.createElement('div');
+          c1.className = 'nzdc'; c2.className = 'nzdc';
+          if (pg) { g.className = 'nzdg'; c1.appendChild(pg); [at, rd2].forEach(function (x) { if (x) c2.appendChild(x); }); }
+          else { g.className = 'nzdg e'; [bn2, rd2].forEach(function (x) { if (x) c1.appendChild(x); }); if (em2) c2.appendChild(em2); }
+          rest.forEach(function (x) { c2.appendChild(x); });
+          if (pg && bn2) w.insertBefore(bn2, hd.nextSibling);
+          g.appendChild(c1); if (c2.children.length) g.appendChild(c2);
+          w.appendChild(g);
+        }
+        return t.innerHTML;
+      } catch (e) { return h; }
+    };
+
+    // breadcrumb says "Delivery" like the page title
+    var orr = render;
+    render = function () {
+      var r = orr.apply(this, arguments);
+      try { if (tab === 'delivery') { var cb = document.querySelector('.crumbs b[aria-current]'); if (cb && cb.textContent === 'Delivery Management') cb.textContent = 'Delivery'; } } catch (e) {}
+      return r;
+    };
+
+    // Delivery team popup
+    openTeam = function (eid) {
+      tEi = eid || '';
+      var m = $('#md'), used = function (id) { return S.o.some(function (o) { return o.sid === id; }); };
+      var row = function (d) {
+        var col = ''; try { col = rCol(d.id); } catch (e) {}
+        var av = '<span class="nzav" style="background:' + col + ';color:#fff;width:44px;height:44px;font-size:17px">' + ini(d.name) + '</span>';
+        if (d.id === tEi) {
+          return '<div class="nztr"><div class="nzth">' + av + '<b>Edit ' + esc(d.name) + '</b></div><div class="nzed" style="margin-top:10px"><input class="mn" id="tnn" value="' + esc(d.name) + '" aria-label="Name"><input class="mn" id="tpp" type="tel" value="' + esc(d.phone || '') + '" placeholder="Phone" aria-label="Phone">' +
+            '<div style="display:flex;gap:8px"><button class="nzch pr" onclick="tSave(\'' + d.id + '\')">Save</button><button class="nzch" onclick="openTeam()">Cancel</button></div>' + rstL(d) + '</div></div>';
+        }
+        var op = S.o.filter(function (o) { return o.sid === d.id && open(o); }).length, dt = '';
+        try { dt = dutyTxt(d).replace(/^ · /, ''); } catch (e) {}
+        var u = used(d.id), tel = String(d.phone || '').replace(/[^\d+]/g, '');
+        return '<div class="nztr"><div class="nzth">' + av + '<div style="flex:1;min-width:0"><b>' + esc(d.name) + '</b><div class="mu">' + esc(d.phone || 'No phone') + ' · ' + op + ' open ' + (op === 1 ? 'stop' : 'stops') + '</div>' + (dt ? '<div class="mu" style="font-size:13px">' + dt + '</div>' : '') + '</div></div>' +
+          '<div class="nzch-row">' + (d.phone ? '<a class="nzch" href="tel:' + tel + '">' + ic('phone', 16) + 'Call</a>' : '') +
+          '<button class="nzch" onclick="sendRoute(\'' + d.id + '\')">' + SENDI + 'Send link</button>' +
+          '<button class="nzch" onclick="openTeam(\'' + d.id + '\')">' + ic('edit', 16) + 'Edit</button>' +
+          '<button class="nzch dg" ' + (u ? 'disabled' : '') + ' onclick="tDel(\'' + d.id + '\')">' + ic('trash', 16) + 'Remove</button></div>' +
+          (u ? '<div class="nzno">Has orders, so it cannot be removed.</div>' : '') + '</div>';
+      };
+      m.innerHTML = '<div class="mdc" style="max-width:540px"><h2 id="mdt">Delivery team</h2><div class="mu">The people you can assign orders to.</div><div style="margin-top:10px">' + (S.d.map(row).join('') || '<div class="mu" style="padding:10px 0">No delivery people yet.</div>') + '</div>' +
+        '<div class="nzad"><b style="font-size:15px">Add a rider</b><div class="nzar"><input class="mn" id="tan" placeholder="Name" aria-label="New name"><input class="mn" id="tap" type="tel" placeholder="Phone" aria-label="New phone"></div><div><button class="nzch pr" onclick="tAdd()">' + ic('plus', 16) + 'Add rider</button></div></div>' +
+        '<p class="err" id="merr"></p><div class="row" style="justify-content:stretch"><button class="nzsv" onclick="closeMd()">Save</button></div></div>';
+      m.hidden = false; if (tEi) { var f = $('#tnn'); if (f) { f.focus(); f.select(); } }
+    };
+
+    // Message riders popup
+    var oms = openMsg;
+    openMsg = function (id) {
+      oms.apply(this, arguments);
+      try {
+        var m = $('#md'), h = m.innerHTML;
+        h = h.replace('Goes to every rider who is on duty or has stops today.', 'Goes to every rider who is on duty or has stops today. They get it as a phone alert.')
+          .replace('<div class="chs"', '<div class="mu" style="margin-top:10px">Quick messages</div><div class="chs"')
+          .replace(/(<button id="nzmg" onclick="sendMsg\('([^']*)'\)">)[\s\S]*?Send<\/button>/, function (a, b, i) { return b + SENDI + (i ? 'Send' : 'Send to riders') + '</button>'; });
+        m.innerHTML = h;
+      } catch (e) {}
+    };
+
+    // Mark as delayed popup: shows where the stop is
+    var odl = openDelay;
+    openDelay = function (id) {
+      odl.apply(this, arguments);
+      try {
+        var o = S.o.find(function (x) { return x.id === id; }), c = o && cust(o.cid), m = $('#md');
+        var where = c && ([c.area, c.addr].filter(Boolean)[0]);
+        if (where) m.innerHTML = m.innerHTML.replace('<div class="mu">' + esc(c.name) + '</div>', '<div class="mu">' + esc(c.name) + ' · ' + esc(where) + '</div>');
+      } catch (e) {}
+    };
+  })();
 })();
