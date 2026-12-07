@@ -1180,4 +1180,339 @@
     // the "receipt" and "x" icons, if the app does not have them yet
     try { if (typeof P === 'object') { if (!P.receipt) P.receipt = '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'; if (!P.x) P.x = '<path d="M6 6l12 12M18 6L6 18"/>'; } } catch (e) {}
   })();
+  // ---------- Settings: Import from Excel (old orders of one customer) ----------
+  (function () {
+    if (typeof settingsV !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent =
+      '.nzim{max-width:720px;margin:0 auto}.nzim .nzimb{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--pr);font:inherit;font-weight:700;min-height:40px;padding:0;cursor:pointer}' +
+      '.nzim h1{margin:4px 0 4px}.nzim .card{margin:0 0 14px;padding:16px 18px}' +
+      '.nzim .nzimh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.nzim .nzimh b{font-size:17px}' +
+      '.nzim .nzimi{width:40px;height:40px;border-radius:50%;background:var(--ac);color:var(--pr);display:flex;align-items:center;justify-content:center;flex:none}' +
+      '.nzim .nzimc{margin-left:auto;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--pr);white-space:nowrap}.nzim .nzimc.w{background:rgba(214,160,40,.18);color:var(--wn)}' +
+      '.nzim .nzimr{display:flex;gap:10px;margin-top:12px}.nzim .nzimr button{flex:1;min-height:48px;border-radius:999px;font-weight:700}' +
+      '.nzim .nzimr button.off{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd)}' +
+      '.nzim .nzimw{margin-top:12px;padding:14px;border-radius:16px;background:rgba(214,160,40,.14);border:1px solid rgba(214,160,40,.34)}.nzim .nzimw .nzimr{margin-top:10px}' +
+      '.nzim select,.nzim input[type=date]{width:100%;min-height:48px;border-radius:999px;margin-top:10px;padding:0 16px}' +
+      'html.crm .nzim table{width:100%;min-width:0;border-collapse:collapse;font-size:14px;margin-top:6px}html.crm .nzim th{background:none;text-align:left;font-size:12px;text-transform:none;letter-spacing:0;color:var(--mu);font-weight:700;padding:6px 0;border-top:0;border-bottom:1px solid var(--bd)}' +
+      'html.crm .nzim tbody tr:hover{background:none}html.crm .nzim td{padding:12px 0;border-bottom:1px solid var(--bd);vertical-align:top;white-space:normal}.nzim th:nth-child(n+2),.nzim td:nth-child(n+2){text-align:right}.nzim td:last-child{font-weight:800}' +
+      '.nzim .nzimt{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(214,160,40,.18);color:var(--wn)}.nzim .nzimt.s{background:var(--ac);color:var(--mu)}' +
+      '.nzim .nzimtot{display:flex;justify-content:space-between;margin-top:12px;font-weight:800;font-size:16px}' +
+      '.nzim .nzimgo{width:100%;min-height:56px;border-radius:999px;font-size:16px;font-weight:800;justify-content:center}' +
+      '.nzim .nzimn{text-align:center;color:var(--mu);font-size:14px;margin:10px 0 24px}' +
+      '.nzim .nzime{color:var(--wn);font-weight:600;margin:8px 0 0}';
+    document.head.appendChild(st);
+    var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    function pDate(v) {
+      v = String(v == null ? '' : v).trim(); if (!v) return '';
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+      m = /^(\d{1,2})[-\/. ]([A-Za-z]{3})[A-Za-z]*[-\/. ,]*(\d{2,4})$/.exec(v);
+      if (m && MON[m[2].toLowerCase()]) { var y = +m[3]; if (y < 100) y += 2000; return y + '-' + p2(MON[m[2].toLowerCase()]) + '-' + p2(+m[1]); }
+      m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/.exec(v);
+      if (m) { var y2 = +m[3]; if (y2 < 100) y2 += 2000; return y2 + '-' + p2(+m[2]) + '-' + p2(+m[1]); }
+      return '';
+    }
+    var num = function (v) { var n = Number(String(v == null ? '' : v).replace(/[₹,\s]/g, '')); return isFinite(n) ? n : 0; };
+    var fdt = function (d) { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+    var fsh = function (d) { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+    var norm = function (n) { return String(n || '').toLowerCase().replace(/\s+(sir|madam|mam|anna|akka)$/i, '').replace(/[^a-z0-9]/g, ''); };
+    var XL = null;
+    function loadX() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (XL) return XL;
+      XL = new Promise(function (res, rej) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.onload = function () { window.XLSX ? res(window.XLSX) : rej(new Error('x')); };
+        s.onerror = function () { XL = null; rej(new Error('net')); };
+        document.head.appendChild(s);
+      });
+      return XL;
+    }
+    function parse(rows) {
+      var hi = -1, i, j;
+      for (i = 0; i < Math.min(rows.length, 15); i++) {
+        var cells = (rows[i] || []).map(function (c) { return String(c == null ? '' : c).trim().toLowerCase(); });
+        if (cells.some(function (c) { return /^date/.test(c); }) && cells.some(function (c) { return /meal/.test(c); })) { hi = i; break; }
+      }
+      if (hi < 0) return { err: 'I could not find the "Date" and "Meal Price" columns in this file.' };
+      var H = rows[hi].map(function (c) { return String(c == null ? '' : c).trim().toLowerCase(); });
+      var col = function (re) { for (var k = 0; k < H.length; k++) if (re.test(H[k])) return k; return -1; };
+      var cD = col(/^date/), cN = col(/customer|^name/), cM = col(/meal/), cK = col(/drink/), cT = col(/total/);
+      var out = [], fileTotal = null;
+      for (i = hi + 1; i < rows.length; i++) {
+        var r = rows[i] || [], d = pDate(r[cD]);
+        if (!d) {
+          var txt = r.map(function (c) { return String(c == null ? '' : c); }).join(' ');
+          if (/total/i.test(txt)) { for (j = r.length - 1; j >= 0; j--) { var t = num(r[j]); if (t) { fileTotal = t; break; } } }
+          continue;
+        }
+        var meal = cM >= 0 ? num(r[cM]) : 0, drink = cK >= 0 ? num(r[cK]) : 0, tot = cT >= 0 && String(r[cT] || '').trim() !== '' ? num(r[cT]) : meal + drink;
+        if (!meal && !drink && !tot) continue;
+        out.push({ date: d, meal: meal, drink: drink, tot: tot, name: cN >= 0 ? String(r[cN] || '').trim() : '' });
+      }
+      if (!out.length) return { err: 'I found the columns but no orders with a date.' };
+      var title = ''; for (i = 0; i < hi; i++) { var tt = (rows[i] || []).filter(function (c) { return String(c || '').trim(); })[0]; if (tt) { title = String(tt).trim(); break; } }
+      return { rows: out, fileTotal: fileTotal, title: title };
+    }
+    function mainName(rows, title) {
+      var cnt = {}, best = '', bn = 0;
+      rows.forEach(function (r) { if (r.name) { cnt[r.name] = (cnt[r.name] || 0) + 1; if (cnt[r.name] > bn) { bn = cnt[r.name]; best = r.name; } } });
+      return best || String(title || '').replace(/\s+(sir|madam)$/i, '').replace(/\w\S*/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); });
+    }
+    function findMatch(name) {
+      var k = norm(name); if (!k) return '';
+      var c = S.c.filter(function (x) { return norm(x.name) === k; })[0] || S.c.filter(function (x) { var y = norm(x.name); return y && (y.indexOf(k) === 0 || k.indexOf(y) === 0); })[0];
+      return c ? c.id : '';
+    }
+    window.nzImp = null;
+    function usable() {
+      var I = window.nzImp, cid = I.cmode === 'match' ? I.cmatch : '';
+      var own = {}; if (cid) S.o.forEach(function (o) { if (o.cid === cid) own[o.date] = 1; });
+      return I.rows.map(function (r) {
+        var diff = !!r.name && norm(r.name) !== norm(I.main), st = 'ok';
+        if (diff && !I.same) st = 'skip'; else if (own[r.date]) st = 'dup';
+        return { r: r, diff: diff, st: st };
+      });
+    }
+    window.nzImpPick = function (inp, from) {
+      var f = inp.files && inp.files[0], e = document.getElementById('nzime'); if (!f) return;
+      if (e) e.textContent = 'Reading the file…';
+      loadX().then(function (X) {
+        return new Promise(function (res, rej) {
+          var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(new Error('read')); }; fr.readAsArrayBuffer(f);
+        }).then(function (buf) {
+          var wb = X.read(buf, { type: 'array', cellDates: true, dateNF: 'yyyy-mm-dd' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var rows = X.utils.sheet_to_json(ws, { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' });
+          var P = parse(rows);
+          if (P.err) { if (e) e.textContent = P.err; inp.value = ''; return; }
+          var main = mainName(P.rows, P.title), mid = findMatch(main);
+          window.nzImp = { from: from || '', file: f.name, rows: P.rows, fileTotal: P.fileTotal, main: main, cmode: mid ? 'match' : 'new', cmatch: mid, same: true, paid: true, pdate: P.rows.map(function (r) { return r.date; }).sort().pop() };
+          tab = 'settings'; render(); window.scrollTo(0, 0);
+        });
+      }).catch(function (er) {
+        if (e) e.textContent = er && er.message === 'net' ? 'Could not load the Excel reader. Check your internet and try again.' : 'I could not read this file. Please save it as .xlsx and try again.';
+        inp.value = '';
+      });
+    };
+    window.nzImpSet = function (k, v) { var I = window.nzImp; if (!I) return; I[k] = v; if (k === 'cmode' && v === 'match' && !I.cmatch && S.c.length) I.cmatch = (S.c[0] || {}).id || ''; render(); };
+    window.nzImpBack = function () { var fr = window.nzImp && window.nzImp.from; window.nzImp = null; if (fr === 'add') { tab = 'customers'; cv.v = 'add'; } render(); window.scrollTo(0, 0); };
+    window.nzImpGo = function () {
+      var I = window.nzImp; if (!I) return;
+      var U = usable().filter(function (u) { return u.st === 'ok'; });
+      if (!U.length) return;
+      var cid = I.cmode === 'match' ? I.cmatch : '';
+      if (I.cmode === 'match' && !cid) return;
+      var total = U.reduce(function (a, u) { return a + u.r.tot; }, 0), pd = I.paid ? (document.getElementById('nzimd') ? document.getElementById('nzimd').value : '') || I.pdate : '';
+      var name = I.main, lastId = '';
+      window.nzImp = null;
+      act(U.length + (U.length === 1 ? ' order' : ' orders') + ' imported', function () {
+        var c = cid ? cby(cid) : null;
+        if (!c) {
+          c = { id: uid(), num: 'C' + String(++S.seq).padStart(3, '0'), name: name, phone: '', email: '', addr: '', addrs: [], kind: 'Customer', pay: 'Postpaid', note: 'Added from an Excel import', st: 'Active', log: [], hol: [], hist: [] };
+          lg(c, 'Customer added from Excel'); S.c.unshift(c);
+        }
+        lastId = c.id;
+        U.slice().sort(function (a, b) { return String(b.r.date).localeCompare(String(a.r.date)); }).forEach(function (u) {
+          var items = [u.r.meal ? 'Salad: Meal' : '', u.r.drink ? 'Drink: Drink' : ''].filter(Boolean).join(' + ') || 'Order';
+          var o = { id: uid(), cid: c.id, items: items, date: u.r.date, amt: u.r.tot, status: 'Delivered', sid: '', pl: '' };
+          if (u.r.meal) o.mpr = u.r.meal; if (u.r.drink) o.dpr = u.r.drink;
+          S.o.unshift(o);
+        });
+        lg(c, U.length + (U.length === 1 ? ' old order' : ' old orders') + ' imported from Excel (' + inr(total) + ')');
+        if (pd) S.t.unshift({ id: uid(), type: 'Income', k: 'Customer payment', meth: 'Cash', n: 'Imported from Excel', amt: total, date: pd, cid: c.id, cat: 'Payment from ' + c.name + ' (Cash, imported from Excel)' });
+      });
+      try { if (lastId) { tab = 'customers'; openP(lastId); } } catch (e) {}
+    };
+    function page() {
+      var I = window.nzImp, U = usable(), ok = U.filter(function (u) { return u.st === 'ok'; });
+      var dts = I.rows.map(function (r) { return r.date; }).sort(), tot = ok.reduce(function (a, u) { return a + u.r.tot; }, 0);
+      var sum = I.rows.reduce(function (a, r) { return a + r.tot; }, 0), match = I.fileTotal == null ? null : Math.abs(I.fileTotal - sum) < 0.5;
+      var rng = dts.length ? (dts[0] === dts[dts.length - 1] ? fsh(dts[0]) : fsh(dts[0]) + ' – ' + fsh(dts[dts.length - 1]) + ' ' + dts[dts.length - 1].slice(0, 4)) : '';
+      var chip = '<span class="nzimc' + (match === false ? ' w' : '') + '">' + (match === false ? 'File total ' + inr(I.fileTotal) + ' · rows ' + inr(sum) : '✓ ' + inr(sum)) + '</span>';
+      var found = I.cmode === 'match' && I.cmatch ? cby(I.cmatch) : null, ex = findMatch(I.main), exc = ex ? cby(ex) : null;
+      var cust = '<div class="card"><div class="nzimh"><span class="nzimi">' + ic('users', 20) + '</span><b>Customer</b></div>' +
+        '<div>' + (exc ? 'We found <b>' + esc(exc.name) + '</b> in your customers.' : '“' + esc(I.main) + '” isn’t in your customers yet.') + '</div>' +
+        '<div class="nzimr"><button class="' + (I.cmode === 'new' ? '' : 'off') + '" onclick="nzImpSet(\'cmode\',\'new\')">' + (I.cmode === 'new' ? ic('check', 16) + ' ' : '') + 'Add as new</button><button class="' + (I.cmode === 'match' ? '' : 'off') + '" onclick="nzImpSet(\'cmode\',\'match\')">' + (I.cmode === 'match' ? ic('check', 16) + ' ' : '') + (exc ? 'Use existing' : 'Match to existing') + '</button></div>' +
+        (I.cmode === 'match' ? '<select aria-label="Choose customer" onchange="nzImpSet(\'cmatch\',this.value)"><option value="">Choose a customer…</option>' + S.c.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }).map(function (c) { return '<option value="' + c.id + '"' + (c.id === I.cmatch ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>' : '');
+      var diffs = U.filter(function (u) { return u.diff; });
+      if (diffs.length) {
+        var names = {}; diffs.forEach(function (u) { names[u.r.name] = 1; });
+        cust += '<div class="nzimw">' + (diffs.length === 1 ? 'The row on ' + fdt(diffs[0].r.date) : diffs.length + ' rows') + ' says <b>“' + Object.keys(names).map(esc).join('”, “') + '”</b>. Is that the same person?' +
+          '<div class="nzimr"><button class="' + (I.same ? '' : 'off') + '" onclick="nzImpSet(\'same\',true)">' + (I.same ? ic('check', 16) + ' ' : '') + 'Yes, same</button><button class="' + (I.same ? 'off' : '') + '" onclick="nzImpSet(\'same\',false)">' + (I.same ? '' : ic('check', 16) + ' ') + 'No</button></div></div>';
+      }
+      cust += '</div>';
+      var anyDrink = I.rows.some(function (r) { return r.drink; });
+      var mm = I.rows.filter(function (r) { return r.meal; })[0], dd = I.rows.filter(function (r) { return r.drink; })[0];
+      var table = '<div class="card"><div class="nzimh"><span class="nzimi">' + ic('check', 20) + '</span><div><b>Orders found</b><div class="mu" style="font-size:13px">The “Day” column isn’t needed, so it’s skipped.</div></div></div><table><thead><tr><th>Date</th><th>Meal</th>' + (anyDrink ? '<th>Drink</th>' : '') + '<th>Total</th></tr></thead><tbody>' +
+        U.map(function (u) {
+          var tag = u.st === 'dup' ? '<span class="nzimt s">Already in your CRM</span>' : u.st === 'skip' ? '<span class="nzimt s">Skipped</span>' : (u.diff ? '<span class="nzimt">' + esc(u.r.name) + '</span>' : '');
+          return '<tr style="' + (u.st !== 'ok' ? 'opacity:.5' : '') + '"><td>' + fdt(u.r.date) + (tag ? '<br>' + tag : '') + '</td><td>' + (u.r.meal ? inr(u.r.meal) : '—') + '</td>' + (anyDrink ? '<td>' + (u.r.drink ? inr(u.r.drink) : '—') + '</td>' : '') + '<td>' + inr(u.r.tot) + '</td></tr>';
+        }).join('') + '</tbody></table><div class="nzimtot"><span>Total</span><span>' + inr(tot) + '</span></div><div class="mu" style="font-size:13px;margin-top:6px">Old prices are kept' + (mm ? ' (' + inr(mm.meal) + ' meal' + (dd ? ', ' + inr(dd.drink) + ' drink' : '') + ')' : '') + '. Today’s price is not used for these.</div></div>';
+      var pay = ok.length ? '<div class="card"><div class="nzimh"><span class="nzimi">' + ic('wallet', 20) + '</span><b>Has ' + esc(I.main) + ' paid this ' + inr(tot) + '?</b></div>' +
+        '<div class="nzimr" style="margin-top:0"><button class="' + (I.paid ? '' : 'off') + '" onclick="nzImpSet(\'paid\',true)">' + (I.paid ? ic('check', 16) + ' ' : '') + 'Already paid</button><button class="' + (I.paid ? 'off' : '') + '" onclick="nzImpSet(\'paid\',false)">' + (I.paid ? '' : ic('check', 16) + ' ') + 'Still owes</button></div>' +
+        (I.paid ? '<label for="nzimd" style="margin-top:12px;display:block">Payment date</label><input id="nzimd" type="date" value="' + I.pdate + '" onchange="nzImp.pdate=this.value"><div class="mu" style="font-size:13px;margin-top:6px">It is saved as a Cash payment.</div>' : '') + '</div>' : '';
+      var blocked = !ok.length || (I.cmode === 'match' && !I.cmatch);
+      var btn = '<button class="nzimgo" ' + (blocked ? 'disabled' : '') + ' onclick="nzImpGo()">' + ic('check', 18) + ' ' + (ok.length ? 'Add ' + ok.length + (ok.length === 1 ? ' order' : ' orders') : 'Nothing new to add') + '</button><div class="nzimn">Nothing you already have is changed.</div>';
+      return '<div class="nzim"><button class="nzimb" onclick="nzImpBack()">' + ic('chev', 16).replace('<svg', '<svg style="transform:rotate(180deg)"') + (I.from === 'add' ? 'Add customer' : 'Settings') + '</button><h1>Import from Excel</h1><div class="mu" style="margin-bottom:14px">Check everything before it’s added.</div>' +
+        '<div class="card"><div class="nzimh" style="margin:0"><span class="nzimi">' + ic('copy', 20) + '</span><div style="min-width:0"><b style="word-break:break-all">' + esc(I.file) + '</b><div class="mu" style="font-size:13px">' + I.rows.length + (I.rows.length === 1 ? ' order' : ' orders') + ' · ' + rng + '</div></div>' + chip + '</div></div>' + cust + table + pay + btn + '</div>';
+    }
+    function card(from) {
+      var add = from === 'add';
+      return '<div class="card" id="nzimcard"><div class="fsh">' + ic('plus', 18) + '<b>' + (add ? 'Have an old Excel sheet?' : 'Import from Excel') + '</b></div><div class="mu" style="margin:0 0 10px">' + (add ? 'Skip typing. Import a customer and their old orders from Excel. You check everything first.' : 'Add old orders from an Excel sheet. You check everything first, and nothing you already have is changed.') + '</div>' +
+        '<div class="row"><button' + (add ? ' class="s"' : '') + ' onclick="document.getElementById(\'nzimf\').click()">Import from Excel</button></div><input id="nzimf" type="file" accept=".xlsx,.xls,.csv" hidden onchange="nzImpPick(this' + (add ? ",'add'" : '') + ')"><p class="mu" id="nzime" style="margin:8px 0 0"></p></div>';
+    }
+    if (typeof addV === 'function') {
+      var a0 = addV;
+      addV = function () {
+        var h = a0.apply(this, arguments);
+        try { return h.replace('<div class="card fcard">', card('add') + '<div class="card fcard">'); } catch (e) { return h; }
+      };
+    }
+    var o0 = settingsV;
+    settingsV = function () {
+      if (window.nzImp) { try { return page(); } catch (e) { window.nzImp = null; } }
+      var h = o0.apply(this, arguments);
+      try { return h.replace('<div class="setg"><div class="stack">', '<div class="setg"><div class="stack">' + card()); } catch (e) { return h; }
+    };
+  })();
+  /* ===== Customer calendar: edit any day (meal, delivery, payments) ===== */
+  (function () {
+    if (typeof mcInfo !== 'function' || typeof openPay !== 'function' || typeof mcCard !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent = '#md .nzcd{max-width:520px;max-height:92vh;overflow:auto}#md .nzcd h2{margin:0}' +
+      '.nzcd .nzcdh{display:flex;align-items:center;gap:8px;margin:6px 0 0;flex-wrap:wrap}.nzcd .nzcdc{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ac);color:var(--pr)}' +
+      '.nzcd .nzcds{border-top:1px solid var(--bd);padding-top:14px;margin-top:14px}.nzcd .nzcds>b{display:block;font-size:15px;margin-bottom:6px}' +
+      '.nzcd .nzcdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nzcd label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}' +
+      '.nzcd input,.nzcd select{width:100%;min-height:46px;border-radius:14px;box-sizing:border-box}' +
+      '.nzcd .nzcdt{display:flex;justify-content:space-between;font-weight:800;margin-top:10px}' +
+      '.nzcd .nzcdp{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}.nzcd .nzcdp>div{flex:1;min-width:0}' +
+      '.nzcd .nzcdw{width:100%;min-height:46px;margin-top:10px;border-radius:999px}' +
+      '.nzcd .nzcdx{color:var(--wn);font-weight:700;background:none;border:0;min-height:44px;padding:0;cursor:pointer;margin-top:6px}' +
+      '.nzcd .nzcdf{display:flex;gap:10px;margin-top:18px}.nzcd .nzcdf button{flex:1;min-height:52px;border-radius:999px;font-weight:800}' +
+      '.nzcd .nzcdb{margin-top:8px}.nzcd .nzcdb+.nzcdb{border-top:1px dashed var(--bd);padding-top:8px;margin-top:14px}' +
+      '.mci .cpa button:not(.s){margin-right:8px}';
+    document.head.appendChild(st);
+
+    var LB = { 'New': 'Planned', 'Preparing': 'Preparing', 'Out for delivery': 'Out for delivery', 'Delivered': 'Delivered', 'Delayed': 'Delayed', 'Rejected': 'Cancelled' };
+    var D = null, delArm = '';
+    function split(it) {
+      var s = String(it || ''), free = s.indexOf(FREE_TAG) >= 0; s = s.replace(FREE_TAG, '');
+      var dm = /(?:^|\+\s*)Drink:\s*(.*)$/.exec(s), mm = /^Salad:\s*(.*?)\s*(?:\+\s*Drink:.*)?$/.exec(s);
+      if (!dm && !mm) return { raw: true, m: s, d: '', free: free };
+      return { raw: false, m: mm ? mm[1] : '', d: dm ? dm[1] : '', free: free };
+    }
+    function nm(x) { return Number(x) > 0 ? Number(x) : 0; }
+    function block(o, c, k) {
+      var id = o ? o.id : 'new', p = o ? split(o.items) : { raw: false, m: '', d: '', free: false };
+      var mp = o ? (o.mpr != null ? o.mpr : (o.dpr != null ? Math.max(0, (o.amt || 0) - o.dpr) : (o.amt || 0))) : (c.pm || ''), dp = o ? (o.dpr != null ? o.dpr : 0) : (c.pd || '');
+      var stt = o ? o.status : (k < today() ? 'Delivered' : 'New');
+      var items = p.raw ? '<label>Meal</label><input class="nzcd-m" value="' + esc(p.m) + '">' : '<label>Meal name</label><input class="nzcd-m" value="' + esc(p.m) + '" placeholder="e.g. Veg bowl"><label>Drink name (optional)</label><input class="nzcd-d" value="' + esc(p.d) + '" placeholder="e.g. Lemon juice">';
+      var rid = o ? o.sid : '';
+      return '<div class="nzcdb" data-o="' + esc(id) + '">' + items +
+        '<div class="nzcdg"><div><label>Meal price (₹)</label><input class="nzcd-mp" type="number" inputmode="decimal" min="0" value="' + esc(mp) + '" oninput="nzCdT(this)"></div><div><label>Drink price (₹)</label><input class="nzcd-dp" type="number" inputmode="decimal" min="0" value="' + (dp === 0 ? '' : esc(dp)) + '" oninput="nzCdT(this)"></div></div>' +
+        '<div class="nzcdt"><span>Total for this day</span><span class="nzcd-tt">' + inr(nm(mp) + nm(dp)) + '</span></div>' +
+        '<div class="nzcdg"><div><label>Status</label><select class="nzcd-s">' + ST.map(function (x) { return '<option value="' + x + '"' + (x === stt ? ' selected' : '') + '>' + LB[x] + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>Delivery person</label><select class="nzcd-r"><option value="">Not assigned</option>' + S.d.map(function (d) { return '<option value="' + d.id + '"' + (d.id === rid ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></div></div>' +
+        (o ? '<label>Day of this meal</label><input class="nzcd-dt" type="date" value="' + esc(o.date) + '"><div class="mu" style="font-size:12px;margin-top:4px">Change the day to move this meal.</div>' +
+          '<button class="nzcdx" onclick="nzDayDel(\'' + o.id + '\')">' + (delArm === o.id ? 'Tap again to delete this meal' : 'Delete this meal') + '</button>' : '') + '</div>';
+    }
+    function draw() {
+      var c = cby(D.cid); if (!c) return closeMd();
+      var k = D.k, os = S.o.filter(function (o) { return o.cid === c.id && o.date === k; }), hol = (c.hol || []).indexOf(k) >= 0;
+      var ps = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income' && t.date === k; });
+      var body = os.length ? os.map(function (o) { return block(o, c, k); }).join('') : (D.add ? block(null, c, k) : '<div class="mu" style="margin:2px 0 8px">No meal on this day.</div><button class="s nzcdw" onclick="nzDayAdd()">' + ic('plus', 16) + ' Add a meal on this day</button>');
+      var pay = ps.map(function (x) { return '<div class="nzcdp"><div><b>' + inr(x.amt) + '</b><div class="mu" style="font-size:13px">' + esc(x.meth || 'Payment') + (x.n ? ' · ' + esc(x.n) : '') + '</div></div><button class="ib" aria-label="Edit payment" onclick="nzDayPay(\'e\',\'' + x.id + '\')">' + ic('edit', 18) + '</button><button class="ib nzdel" aria-label="Delete payment" onclick="nzDayPay(\'d\',\'' + x.id + '\')">' + ic('trash', 18) + '</button></div>'; }).join('');
+      var chip = os.length ? '<span class="nzcdc">' + LB[os[0].status] + '</span>' : hol ? '<span class="nzcdc">Skip day</span>' : '';
+      $('#md').innerHTML = '<div class="mdc nzcd" role="dialog" aria-labelledby="mdt"><h2 id="mdt">' + esc(cpD(k)) + '</h2><div class="nzcdh"><span class="mu">' + esc(c.name) + '</span>' + chip + '</div>' +
+        '<div class="nzcds" style="border:0;padding:0;margin-top:8px"><b>Meal and delivery</b>' + body + '</div>' +
+        '<div class="nzcds"><b>Payments on this day</b>' + (pay || '<div class="mu">No payment on this day.</div>') + '<button class="s nzcdw" onclick="nzDayPay(\'n\')">' + ic('plus', 16) + ' Record a payment for this day</button></div>' +
+        '<div class="nzcds"><b>Skip day</b><div class="mu" style="font-size:13px">A skip day means no delivery and no charge.</div><button class="s nzcdw" onclick="nzDayHol()">' + (hol ? 'Remove skip day' : 'Mark as skip day') + '</button></div>' +
+        '<div class="nzcdf"><button class="s" onclick="closeMd()">Cancel</button><button onclick="nzDaySave()">Save changes</button></div></div>';
+      $('#md').hidden = false;
+    }
+    window.nzDayEdit = function (cid, k) { D = { cid: cid, k: k, add: false }; delArm = ''; draw(); };
+    window.nzDayAdd = function () { D.add = true; draw(); };
+    window.nzCdT = function (el) {
+      var b = el.closest('.nzcdb'); if (!b) return;
+      var t = b.querySelector('.nzcd-tt'); if (t) t.textContent = inr(nm(b.querySelector('.nzcd-mp').value) + nm(b.querySelector('.nzcd-dp').value));
+    };
+    /* read every meal block on the sheet; returns {err} or {list} */
+    function read() {
+      var list = [], bad = '';
+      document.querySelectorAll('#md .nzcdb').forEach(function (b) {
+        var q = function (s) { var e = b.querySelector(s); return e ? e.value : ''; };
+        var mp = q('.nzcd-mp'), dp = q('.nzcd-dp');
+        if ((mp !== '' && !(Number(mp) >= 0)) || (dp !== '' && !(Number(dp) >= 0))) bad = 'Prices must be 0 or more.';
+        list.push({ id: b.getAttribute('data-o'), m: q('.nzcd-m').trim(), d: q('.nzcd-d').trim(), hasD: !!b.querySelector('.nzcd-d'), mp: nm(mp), dp: nm(dp), s: q('.nzcd-s'), r: q('.nzcd-r'), dt: q('.nzcd-dt') });
+      });
+      return bad ? { err: bad } : { list: list };
+    }
+    /* apply the sheet to the data; no render. returns a short text of what changed, or '' */
+    function apply(R, c, k) {
+      var did = [], moved = '';
+      R.list.forEach(function (v) {
+        if (v.id === 'new') {
+          if (!v.m && !v.d && !v.mp && !v.dp) return;
+          var it = v.hasD ? [v.m ? 'Salad: ' + v.m : '', v.d ? 'Drink: ' + v.d : ''].filter(Boolean).join(' + ') : v.m;
+          var o = { id: uid(), cid: c.id, items: it || 'Meal', date: k, amt: v.mp + v.dp, mpr: v.mp, dpr: v.dp, status: v.s, sid: v.r, pl: '' };
+          o.sat = timeNow(); o.satAt = new Date().toISOString();
+          S.o.unshift(o); did.push('meal added'); return;
+        }
+        var o2 = S.o.find(function (x) { return x.id === v.id; }); if (!o2) return;
+        var p = split(o2.items), it2 = v.hasD ? [v.m ? 'Salad: ' + v.m : '', v.d ? 'Drink: ' + v.d : ''].filter(Boolean).join(' + ') : v.m;
+        if (p.free) it2 += FREE_TAG;
+        if (it2 && it2 !== o2.items) { o2.items = it2; did.push('meal'); }
+        if (v.mp !== nm(o2.mpr != null ? o2.mpr : o2.amt) || v.dp !== nm(o2.dpr) || v.mp + v.dp !== nm(o2.amt)) { o2.mpr = v.mp; o2.dpr = v.dp; o2.amt = v.mp + v.dp; did.push('price'); }
+        if ((v.r || '') !== (o2.sid || '')) { o2.sid = v.r; did.push('delivery person'); }
+        if (v.s && v.s !== o2.status) {
+          o2.status = v.s; o2.sat = timeNow(); o2.satAt = new Date().toISOString();
+          if (v.s !== 'Delivered') { delete o2.dat; delete o2.ddist; } else { delete o2.ret; }
+          did.push('status');
+        }
+        if (v.dt && v.dt !== o2.date) { o2.date = v.dt; moved = v.dt; did.push('day'); }
+      });
+      if (did.length) lg(c, 'Day ' + k + ' edited: ' + did.join(', '));
+      return { did: did, moved: moved };
+    }
+    window.nzDaySave = function () {
+      var c = cby(D.cid), k = D.k, R = read(); if (!c) return;
+      if (R.err) { toast(R.err); return; }
+      var mv = '';
+      closeMd();
+      act('Day updated', function () { var r = apply(R, c, k); mv = r.moved; });
+      if (mv) { mcSl[c.id] = mv; mcMo[c.id] = mv.slice(0, 7); render(); }
+    };
+    window.nzDayDel = function (id) {
+      if (delArm !== id) { delArm = id; draw(); return; }
+      var c = cby(D.cid); delArm = '';
+      closeMd();
+      act('Meal deleted', function () { S.o = S.o.filter(function (o) { return o.id !== id; }); if (c) lg(c, 'Meal deleted on ' + D.k); });
+    };
+    window.nzDayPay = function (w, id) {
+      var c = cby(D.cid), k = D.k, R = read(); if (!c) return;
+      if (R.err) { toast(R.err); return; }
+      var r = apply(R, c, k); if (r.did.length) { save(); render(); }
+      if (w === 'd') { closeMd(); delM(id); return; }
+      if (w === 'e') { openPay(id); return; }
+      openPay(''); var d = document.getElementById('pdt'); if (d) d.value = k;
+    };
+    window.nzDayHol = function () {
+      var c = cby(D.cid), k = D.k, R = read(); if (!c) return;
+      if (R.err) { toast(R.err); return; }
+      apply(R, c, k); closeMd(); toggH(k);
+    };
+    var i0 = mcInfo;
+    mcInfo = function (c, k) {
+      var h = i0.apply(this, arguments);
+      try { return h.replace('<div class="cpa">', '<div class="cpa"><button onclick="nzDayEdit(\'' + c.id + '\',\'' + k + '\')">' + ic('edit', 16) + 'Edit this day</button>'); } catch (e) { return h; }
+    };
+    var m0 = mcCard;
+    mcCard = function (c) {
+      var h = m0.apply(this, arguments);
+      try { return h.replace('Tap a day to see what happened.', 'Tap any day to see it or change it.'); } catch (e) { return h; }
+    };
+  })();
 })();
