@@ -262,6 +262,17 @@
       '.nzrg .nzpl2{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.nzrg .nzpl2 b{font-size:14px;font-weight:800}.nzrg .nzpl2 small{font-size:12px;color:var(--mu)}' +
       '.nzrf{display:block;margin:0 0 14px}.nzrf button.pt{border-radius:999px;min-height:48px;padding:0 16px;font-weight:500;box-shadow:var(--shc);width:300px;justify-content:flex-start}.nzrf button.pt b{font-weight:800}.nzrf button.pt svg:last-child{margin-left:auto}.nzrf .pop{width:280px}' +
       '.g4.nzrp{grid-template-columns:repeat(3,minmax(0,1fr))}.nzrp .stat.t3{order:-1;grid-column:1/-1}.nzrp .stat.t3 b{font-size:32px}' +
+      '.nzrb .sbar{height:12px;border-radius:999px;background:var(--bd);overflow:hidden}.nzrb .sbar i:first-child{background:var(--pr)!important}.nzrb-exp .sbar i:first-child{background:var(--wn)!important}.nzrb .fl{font-size:15px}' +
+      '.nzosh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.nzot3{font-size:13px;font-weight:700;color:var(--mu)}' +
+      '.nzo3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}.nzot2{border:0;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:none}.nzot2 span{font-size:13px;font-weight:600;color:var(--mu)}.nzot2 b{font-size:28px;line-height:1.1}.nzot2 small{font-size:12px;color:var(--mu)}' +
+      '.nzot2.p{background:#FBF1D2}.nzot2.d{background:#DDF3E6}.nzot2.c{background:#E8ECE9}' +
+      '.nzosw{margin:0 0 22px}.nzosb{display:flex;gap:3px;height:8px}.nzosb i{display:block;border-radius:2px;min-width:0}.nzosb i:first-child{border-radius:4px 2px 2px 4px}.nzosb i:last-child{border-radius:2px 4px 4px 2px}.nzosb i:only-child{border-radius:4px}.nzosb i[style*="flex:0"]{display:none}.nzosb .p{background:#E0A100}.nzosb .d{background:var(--pr)}.nzosb .c{background:#C4C9C6}' +
+      '@media (max-width:559px){.nzo3{gap:8px}.nzot2{padding:12px}.nzot2 b{font-size:24px}.nzot2 small{display:none}.nzosh{flex-direction:column;gap:0}}' +
+      '.nzrr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.nzrr .nzrf{margin:0;order:-1}.nzrr .nzrf button.pt{width:210px}' +
+      '.nzrp .stat.t3{background:linear-gradient(135deg,#064E3B,#0B6B4F);border-color:transparent;color:#fff}.nzrp .stat.t3 span,.nzrp .stat.t3 .dl,.nzrp .stat.t3 .nzvs{color:rgba(255,255,255,.85)!important}.nzrp .stat.t3 b{color:#fff}' +
+      '.nzrc2>div{display:flex;flex-direction:column}.nzrc2>div>.card{flex:1}.nzot{float:right;font-size:12px;font-weight:700;color:var(--wn);text-transform:none;letter-spacing:0}' +
+      '@media (min-width:900px){.g4.nzrp{grid-template-columns:repeat(4,minmax(0,1fr))}.nzrp .stat.t3{grid-column:auto;order:1}.nzrp .stat.t4{order:2}.nzrp .stat.t2{order:3}.nzrp .stat.t1{order:4}}' +
+      '@media (max-width:559px){.ph.nzrh{flex-direction:column;align-items:stretch;gap:10px}.ph.nzrh>div{width:100%;flex:none}.nzrr{flex-direction:column;align-items:stretch;gap:10px}.nzrr .nzrf{order:0}.nzrr .nzrf button.pt,.nzrr .nzrf .pop{width:100%}}' +
       '.nzvp{display:none}.nzrc2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start}' +
       '@media (min-width:1280px){.nzrc2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
       '@media (max-width:559px){.ph.nzrh{flex-wrap:wrap}.nzrh>div:first-child{flex:1 1 100%}.nzrg .dn{width:100%}.nzvp{display:inline!important}.nzrf button.pt{width:100%}.nzrh .rgb{width:100%}.nzrp .stat b{font-size:20px}.nzrp .stat{padding:12px}.nzrp .stat.t3 b{font-size:30px}.nzvs{display:none}.g4.nzrp{gap:8px}}' +
@@ -575,7 +586,7 @@
         rg = rg.replace('<div class="rgb">', '<div class="rgb nzrg">').replace('<span>' + lbl + '</span>', '<span class="nzpl2"><b>' + lbl + '</b>' + (rng ? '<small>' + rng + '</small>' : '') + '</span>');
         // title row: title left, picker right
         var title = head.replace('<div style="margin-bottom:6px">', '<div>');
-        var top = '<div class="ph nzrh">' + title + rg + '</div>';
+        var top = '';
         // filter instead of tabs
         var cur = VIEWS.filter(function (v) { return v[0] === rtab; })[0] || VIEWS[0];
         var filt = '<div class="pw nzrf"><button class="pt" aria-label="Report view" onclick="tgp(\'pp-rt\')">' + ic('filter', 16) + '<span>Filter: <b>' + cur[1] + '</b></span>' + ic('chd', 14) + '</button>' +
@@ -588,7 +599,24 @@
           var a = body.indexOf('<h2>Income and expenses over time</h2>'), c = body.indexOf('<h2>Outstanding payments</h2>');
           if (a > 0 && c > a) body = body.slice(0, a) + '<div class="nzrc2"><div>' + body.slice(a, c) + '</div><div>' + body.slice(c) + '</div></div>';
         }
-        return top + filt + body;
+        if (rtab === 'ord') {
+          var OO = S.o.filter(function (o) { return inR('rep', o.date); });
+          var nP = OO.filter(open).length, nD = OO.filter(function (o) { return o.status === 'Delivered'; }).length, nC = OO.filter(function (o) { return o.status === 'Rejected'; }).length, nT = OO.length;
+          var pc = function (n) { return nT ? Math.round(n / nT * 100) + '%' : '0%'; };
+          var tile = function (cls, lb, n) { return '<div class="nzot2 ' + cls + '"><span>' + lb + '</span><b>' + n + '</b><small>' + (n ? pc(n) + ' of orders' : 'None') + '</small></div>'; };
+          var days = [];
+          OO.forEach(function (o) { if (days.indexOf(o.date) < 0) days.push(o.date); });
+          days.sort().reverse();
+          var rows = days.slice(0, 31).map(function (d) { var o = OO.filter(function (x) { return x.date === d; }); return '<tr><td>' + fd(d) + '</td><td>' + o.length + '</td><td>' + o.filter(function (x) { return x.status === 'Delivered'; }).length + '</td><td>' + o.filter(open).length + '</td><td>' + o.filter(function (x) { return x.status === 'Rejected'; }).length + '</td></tr>'; }).join('');
+          body = '<div class="nzosh"><h2>Order status</h2><span class="nzot3">' + nT + (nT === 1 ? ' order' : ' orders') + ' in this period</span></div>' +
+            '<div class="nzo3">' + tile('p', 'Pending', nP) + tile('d', 'Delivered', nD) + tile('c', 'Cancelled', nC) + '</div>' +
+            (nT ? '<div class="nzosw"><div class="nzosb" aria-hidden="true">' + [['p', nP], ['d', nD], ['c', nC]].filter(function (x) { return x[1] > 0; }).map(function (x) { return '<i class="' + x[0] + '" style="flex:' + x[1] + '"></i>'; }).join('') + '</div></div>' : '') +
+            '<h2>Day by day</h2><div class="card" style="padding:0"><div class="tw"><table style="min-width:480px"><thead><tr><th>Date</th><th>Orders</th><th>Delivered</th><th>Pending</th><th>Cancelled</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="empty">No orders in this period.</td></tr>') + '</tbody></table></div></div>';
+        }
+        top = '<div class="ph nzrh">' + title + '<div class="nzrr">' + rg + filt + '</div></div>';
+        var odc = S.c.filter(function (c) { return cst(c).due > 0; }), odt = odc.reduce(function (n, c) { return n + cst(c).due; }, 0);
+        if (odc.length) body = body.replace('<h2>Outstanding payments</h2>', '<h2>Outstanding payments<span class="nzot">' + inr(odt) + ' from ' + odc.length + (odc.length === 1 ? ' customer' : ' customers') + '</span></h2>');
+        return top + '<div class="nzrb nzrb-' + rtab + '">' + body + '</div>';
       } catch (e) { return h; }
     };
   })();
