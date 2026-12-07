@@ -2033,4 +2033,67 @@
       '.ordxc .sw input{height:48px;min-height:48px;box-sizing:border-box}';
     document.head.appendChild(st);
   })();
+  /* ===== Settings: sections (list on the left on tablet and laptop, full pages on phone) ===== */
+  (function () {
+    if (typeof settingsV !== 'function' || typeof go !== 'function' || typeof render !== 'function') return;
+    var SECS = [
+      ['biz', 'Business', 'Name, phone, UPI ID, goal and address', ['Business details']],
+      ['menu', 'Menu and team', 'Meals, drinks, riders and weekly menu', ['Menu and delivery team']],
+      ['msg', 'Messages', 'WhatsApp messages sent to customers', ['WhatsApp messages']],
+      ['bell', 'Notifications', 'Alerts and reminder times', ['Phone notifications']],
+      ['data', 'Data and backup', 'Excel import, backup and restore', ['Import from Excel', 'Backup as text']],
+      ['acct', 'Account', 'Password, log out, day and night mode', ['Admin account', 'Day and night mode']]
+    ];
+    var IC = {
+      biz: '<path d="M4 9l1-4h14l1 4"/><path d="M5 9v10h14V9"/><path d="M10 19v-5h4v5"/>',
+      menu: '<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
+      msg: '<path d="M4 5h16v11H9l-5 4z"/>',
+      bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/>',
+      data: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',
+      acct: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/>'
+    };
+    function sv(k, n) { return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
+    var CH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    var BK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+    var st = document.createElement('style');
+    st.textContent =
+      '.nzq{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}' +
+      '.nzq .nzql{background:var(--card,#fff);border:1px solid var(--bd);border-radius:20px;padding:6px 14px}' +
+      '.nzq .nzqi{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--bd);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer;border-radius:0}' +
+      '.nzq .nzqi:last-child{border-bottom:0}' +
+      '.nzq .nzqi .nzqc{width:40px;height:40px;border-radius:50%;background:var(--ac);color:var(--pr);display:flex;align-items:center;justify-content:center;flex:none}' +
+      '.nzq .nzqi .nzqt{flex:1;min-width:0}.nzq .nzqi .nzqt b{display:block;font-size:16px}.nzq .nzqi .nzqt span{display:block;font-size:13px;color:var(--mu,#56645b);overflow-wrap:anywhere}' +
+      '.nzq .nzqi>svg{color:var(--mu,#56645b);flex:none}' +
+      '.nzq .nzqp{min-width:0}.nzq .nzqp .nzqh{display:flex;align-items:center;gap:8px;margin:0 0 12px}.nzq .nzqp .nzqh h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--tx)}' +
+      '.nzq .nzqb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--card,#fff);color:var(--tx);cursor:pointer;padding:0;flex:none}' +
+      '.nzq .nzqp .card{margin:0 0 14px}' +
+      '@media (max-width:899px){.nzq:not(.open) .nzqp{display:none}.nzq.open .nzql{display:none}}' +
+      '@media (min-width:900px){.nzq{grid-template-columns:300px minmax(0,1fr);gap:20px}.nzq .nzqb{display:none}.nzq .nzql{position:sticky;top:16px}' +
+      '.nzq .nzqi{padding:8px 10px;border:0;border-radius:14px;min-height:56px}.nzq .nzqi>svg{display:none}.nzq .nzqi.on{background:var(--ac)}.nzq .nzqi.on .nzqt b{color:var(--pr)}.nzq .nzqi .nzqt span{display:none}.nzq .nzql{padding:8px}}';
+    document.head.appendChild(st);
+    window.nzSetGo = function (k) { window.nzSet = k; render(); window.scrollTo(0, 0); };
+    var og = go;
+    go = function (t) { if (t === 'settings') window.nzSet = null; return og.apply(this, arguments); };
+    var o0 = settingsV;
+    settingsV = function () {
+      var h = o0.apply(this, arguments);
+      try {
+        if (h.indexOf('class="setg"') < 0) return h;
+        var d = document.createElement('div'); d.innerHTML = h;
+        var cards = [].slice.call(d.querySelectorAll('.setg .card'));
+        var used = {}, cur = window.nzSet || 'biz', list = '', body = '', sec;
+        function head(c) { var b = c.querySelector('b'); return b ? b.textContent.trim() : ''; }
+        SECS.forEach(function (s) {
+          list += '<button class="nzqi' + (s[0] === cur ? ' on' : '') + '" onclick="nzSetGo(\'' + s[0] + '\')"><span class="nzqc">' + sv(s[0], 20) + '</span><span class="nzqt"><b>' + s[1] + '</b><span>' + s[2] + '</span></span>' + CH + '</button>';
+          if (s[0] === cur) sec = s;
+        });
+        var inner = '';
+        cards.forEach(function (c, i) { if (sec[3].indexOf(head(c)) >= 0) { inner += c.outerHTML; used[i] = 1; } });
+        if (cur === 'data') cards.forEach(function (c, i) { var t = head(c); if (!used[i] && SECS.every(function (s) { return s[3].indexOf(t) < 0; })) { inner += c.outerHTML; used[i] = 1; } });
+        var ph = d.querySelector('.ph');
+        return (ph ? ph.outerHTML : '<h1>Settings</h1>') +
+          '<div class="nzq' + (window.nzSet ? ' open' : '') + '"><div class="nzql">' + list + '</div><div class="nzqp"><div class="nzqh"><button class="nzqb" aria-label="Back to Settings" onclick="nzSetGo(null)">' + BK + '</button><h2>' + sec[1] + '</h2></div>' + inner + '</div></div>';
+      } catch (e) { return h; }
+    };
+  })();
 })();
