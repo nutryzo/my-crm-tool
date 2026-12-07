@@ -1558,7 +1558,7 @@
         if (payArm !== id) { payArm = id; draw(); return; }
         payArm = ''; var sh = window.nzPayShare(c, k, id), x = S.t.find(function (t) { return t.id === id; }); if (!x || !(sh > 0)) { draw(); return; }
         closeMd();
-        act('Payment for this day removed', function () { window.nzPayTick = (window.nzPayTick || 0) + 1; x.amt = Math.round(((Number(x.amt) || 0) - sh) * 100) / 100; if (x.amt <= 0.01) S.t = S.t.filter(function (t) { return t.id !== id; }); S.t.forEach(function (t) { if (t.cid === c.id && t.type === 'Income' && !window.nzPayDay(t) && String(t.cat || '').indexOf('[skip:' + k + ']') < 0) t.cat = String(t.cat || '') + ' [skip:' + k + ']'; }); lg(c, 'Removed ' + inr(sh) + ' of a payment for ' + k); });
+        act('Payment for this day removed', function () { window.nzPayTick = (window.nzPayTick || 0) + 1; x.amt = Math.round(((Number(x.amt) || 0) - sh) * 100) / 100; if (x.amt <= 0.01) S.t = S.t.filter(function (t) { return t.id !== id; }); S.t.forEach(function (t) { if (t.cid !== c.id) return; if (t.id === id && window.nzPayDay(t) === k) t.cat = String(t.cat || '').replace(/\s*\[for:\d{4}-\d\d-\d\d\]/, ''); if (String(t.cat || '').indexOf('[skip:' + k + ']') < 0) t.cat = String(t.cat || '') + ' [skip:' + k + ']'; }); lg(c, 'Removed ' + inr(sh) + ' of a payment for ' + k); });
         return;
       }
       if (w === 's') {
