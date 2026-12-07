@@ -1569,4 +1569,90 @@
       try { return h.replace('Tap a day to see what happened.', 'Tap any day to see it or change it.'); } catch (e) { return h; }
     };
   })();
+  /* ===== Meal calendar: paid and not paid days ===== */
+  (function () {
+    if (typeof mcDay !== 'function' || typeof mcCard !== 'function' || typeof mcInfo !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent = '.crm .mcd.dl.pd{background:#065F46;color:#fff}' +
+      '.crm .mcd.dl.up{background:#F6EBCC;color:#8A6100;border-color:#E7C97A}' +
+      '.crm .mcd.pp{background:#D6EDE3;color:#065F46}' +
+      '.crm .mcd.pt{background-image:radial-gradient(circle at calc(100% - 8px) 8px,#C77DB5 4px,#fff 4.4px,#fff 5.8px,transparent 6.2px)}' +
+      '.mcs.pd{background:#065F46;border-color:#065F46}.mcs.up{background:#F6EBCC;border-color:#E7C97A}.mcs.pp{background:#D6EDE3;border-color:#9FD3B0}.mcs.pt{background:#6B2E5F;border-color:#6B2E5F;border-radius:50%}' +
+      '.mcsum2{font-size:13px;margin-top:4px;color:var(--mu)}.mcsum2 b{color:var(--tx)}.mcsum2 .w{color:#A86A00;font-weight:700}' +
+      ':root.crm[data-theme="dark"] .mcd.dl.pd{background:#1F7A58;color:#fff}:root.crm[data-theme="dark"] .mcd.dl.up{background:#3A2A12;color:#F4C27A;border-color:#6b5224}:root.crm[data-theme="dark"] .mcd.pp{background:#173323;color:#86D7A5}' +
+      '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .mcd.dl.pd{background:#1F7A58;color:#fff}html.crm:not([data-theme="light"]) .mcd.dl.up{background:#3A2A12;color:#F4C27A;border-color:#6b5224}html.crm:not([data-theme="light"]) .mcd.pp{background:#173323;color:#86D7A5}}';
+    document.head.appendChild(st);
+
+    var cache = null;
+    /* Payments are used for the oldest meals first. Anything left over covers the coming plan days. */
+    function pmap(c) {
+      if (cache && cache.id === c.id) return cache.m;
+      var T = today(), paid = S.t.filter(function (t) { return t.cid === c.id; }).reduce(function (a, t) { return a + (Number(t.amt) || 0); }, 0);
+      var os = S.o.filter(function (o) { return o.cid === c.id && o.status !== 'Rejected'; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); });
+      var rem = paid, d = {}, last = '', cred = {};
+      os.forEach(function (o) {
+        var need = Number(o.amt) || 0, take = Math.min(rem, need); rem -= take;
+        var full = take >= need - 0.01, e = d[o.date];
+        if (!e) e = d[o.date] = { paid: true, part: 0, need: 0 };
+        e.paid = e.paid && full; e.part += take; e.need += need;
+      });
+      Object.keys(d).forEach(function (k) { if (d[k].paid && k > last) last = k; });
+      var end = c.kind === 'Trial' ? '' : planEnd(c);
+      if (end && rem > 0 && c.sdate) {
+        var p = c2Price(c), H = new Set(c.hol || []), k = T > c.sdate ? T : c.sdate;
+        for (var i = 0; i < 400 && k <= end && rem >= p - 0.01; i++, k = addDay(k, 1)) {
+          if (H.has(k) || d[k]) continue;
+          cred[k] = 1; rem -= p; if (k > last) last = k;
+        }
+      }
+      var unpaid = Object.keys(d).filter(function (k) { return !d[k].paid; }).length;
+      var m = { d: d, cred: cred, last: last, paid: paid, unpaid: unpaid };
+      cache = { id: c.id, m: m }; setTimeout(function () { cache = null; }, 0);
+      return m;
+    }
+    var d0 = mcDay;
+    mcDay = function (c, k) {
+      var r = d0.apply(this, arguments);
+      try {
+        var P = pmap(c), q = P.d[k], cl = r[0], lb = r[1], pt = k === P.last && P.last ? ' pt' : '';
+        if (cl === 'dl' && q) return q.paid ? ['dl pd' + pt, 'Delivered, paid' + (pt ? ', paid till this day' : '')] : ['dl up' + pt, q.part > 0 ? 'Delivered, part paid' : 'Delivered, not paid'];
+        if (cl === 'pl' && q && q.paid) return ['pl pp' + pt, lb + ', paid' + (pt ? ', paid till this day' : '')];
+        if (cl === 'fu' && P.cred[k]) return ['fu pp' + pt, 'Plan day, paid' + (pt ? ', paid till this day' : '')];
+        if (pt) return [cl + pt, lb + (lb ? ', ' : '') + 'paid till this day'];
+      } catch (e) {}
+      return r;
+    };
+    var m0 = mcCard;
+    mcCard = function (c) {
+      var h = m0.apply(this, arguments);
+      try {
+        var P = pmap(c), T = today(), ym = (typeof mcMo !== 'undefined' && mcMo[c.id]) || T.slice(0, 7), due = cst(c).due;
+        var ks = Object.keys(P.d).filter(function (k) { return k.slice(0, 7) === ym; });
+        var dl = S.o.filter(function (o) { return o.cid === c.id && o.date.slice(0, 7) === ym && o.status === 'Delivered'; }).length;
+        var up = ks.filter(function (k) { return !P.d[k].paid && S.o.some(function (o) { return o.cid === c.id && o.date === k && o.status === 'Delivered'; }); }).length;
+        var sk = (c.hol || []).filter(function (x) { return x.slice(0, 7) === ym && !S.o.some(function (o) { return o.cid === c.id && o.date === x; }); }).length;
+        var line1 = [dl ? dl + ' delivered' : '', up ? '<span style="color:#A86A00">' + up + ' not paid</span>' : '', sk ? sk + ' skipped' : ''].filter(Boolean).join(' · ') || 'No meals this month yet';
+        var line2 = (P.last ? 'Paid till <b>' + esc(cpD(P.last)) + '</b>' : 'Nothing paid ahead') + (due > 0 ? ' · <span class="w">' + inr(due) + ' to collect</span>' : ' · <b>All paid up</b>');
+        h = h.replace(/<div class="mcsum">[\s\S]*?<\/div>/, '<div class="mcsum">' + line1 + '</div><div class="mcsum2">' + line2 + '</div>');
+        var lg = [['dl pd', 'Delivered · paid'], ['dl up', 'Delivered · not paid'], ['pp', 'Paid · still to come'], ['pl', 'Planned'], ['fu', 'Plan day'], ['sk', 'Skip day'], ['rt', 'Returned'], ['pt', 'Paid till'], ['en', 'Last day']];
+        h = h.replace(/<div class="mcl">[\s\S]*?<\/div>/, '<div class="mcl">' + lg.map(function (x) { return '<span><i class="mcs ' + x[0] + '"></i>' + x[1] + '</span>'; }).join('') + '</div>');
+      } catch (e) {}
+      return h;
+    };
+    var i1 = mcInfo;
+    mcInfo = function (c, k) {
+      var h = i1.apply(this, arguments);
+      try {
+        var P = pmap(c), q = P.d[k], line = '', btn = '';
+        if (q && q.need > 0) {
+          if (q.paid) line = '<div class="mu" style="color:var(--gt,var(--pr));font-weight:700">Paid ' + inr(q.need) + '</div>';
+          else { line = '<div class="mu" style="color:#A86A00;font-weight:700">' + (q.part > 0 ? 'Part paid · ' + inr(q.part) + ' of ' + inr(q.need) : 'Not paid · ' + inr(q.need)) + '</div>'; btn = '<button class="s" onclick="openPay(\'\')">' + ic('plus', 16) + 'Record payment</button>'; }
+        } else if (P.cred[k]) line = '<div class="mu" style="color:var(--gt,var(--pr));font-weight:700">Paid in advance</div>';
+        if (k === P.last && P.last) line += '<div class="mu">Last day covered by what was paid.</div>';
+        h = h.replace('<div class="cpa">', line + '<div class="cpa">');
+        if (btn) h = h.replace(/(<div class="cpa">)/, '$1' + btn);
+      } catch (e) {}
+      return h;
+    };
+  })();
 })();
