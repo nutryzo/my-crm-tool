@@ -706,4 +706,62 @@
       } catch (e) { return orig.apply(this, arguments); }
     };
   })();
+  /* ---- Plan meals: quick start, selectable meal rows, summary side card / bar ---- */
+  (function () {
+    if (typeof planV !== 'function' || typeof calc !== 'function') return;
+    var CHK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E\")";
+    var CHAT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.8z"/><path d="M9.2 8.8c.2 2.2 2.2 4.2 4.4 4.4l1.2-1.2-1.8-1-.8.6c-.8-.4-1.4-1-1.8-1.8l.6-.8-1-1.8z"/></svg>';
+    var st = document.createElement('style');
+    st.textContent =
+      '.nzpd{display:flex;align-items:center;gap:8px;padding:10px 6px 0;font-size:14px}' +
+      '.nzpt{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--ac);color:var(--gt)}.nzpt.w{background:rgba(214,160,40,.18);color:var(--wn)}' +
+      '.nzqs{margin-top:14px;padding:14px 16px;border-radius:22px;background:rgba(214,160,40,.12);border:1px solid rgba(214,160,40,.32)}.nzqs b{font-size:15px}.nzqs .mu{margin-top:2px}.nzqs .row{margin:12px 0 0}.nzqs .row button{flex:1;white-space:nowrap;padding:0 10px}' +
+      '.pw .seg{display:flex;padding:4px;border-radius:999px!important;background:var(--cd)!important;border:1.5px solid var(--bd)!important;max-width:100%}' +
+      '.pw .seg button{flex:1;justify-content:center;border-radius:999px!important;min-height:40px}' +
+      '@media (min-width:860px){.pw .seg{max-width:460px}}' +
+      '.tg{display:flex!important;flex-direction:column;gap:10px}.tg .tw{overflow:visible}' +
+      'button.tl2{flex-direction:row!important;align-items:center!important;gap:12px!important;min-height:60px;padding:0 16px;border-radius:20px!important;border:1.5px solid var(--bd)}' +
+      'button.tl2::before{content:"";width:24px;height:24px;border-radius:50%;border:2px solid var(--mu);box-sizing:border-box;flex:none}' +
+      'button.tl2.on::before{border-color:transparent;background:var(--pr) ' + CHK + ' center/14px no-repeat}' +
+      'button.tl2 b{flex:1;font-size:15px;font-weight:700}button.tl2 .mu{font-size:15px;font-weight:700;opacity:1}' +
+      '.tl2 .tick{display:none}button.tl2.on{border:2px solid var(--pr)!important;box-shadow:none!important}' +
+      'button.tl2.add{justify-content:center!important;min-height:56px;border:1.5px dashed var(--bd)!important}button.tl2.add::before{display:none}' +
+      '.nzpm{display:block}.nzpa{display:contents}.nzpa .nzsm{display:none}' +
+      '.nzpa .pbar b.tt.nzmu{font-size:20px;color:var(--mu)}' +
+      '@media (min-width:860px){.nzpm{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}' +
+      '.nzpa{display:block;position:sticky;top:16px;margin-top:24px;background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:18px}' +
+      '.nzpa .nzsm{display:block}.nzsm>b{font-size:15px}.nzsm div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}.nzsm div span{color:var(--mu)}' +
+      '.nzpa .pbar{position:static;flex-direction:column;align-items:stretch;border:0;background:none;box-shadow:none;padding:14px 0 0}' +
+      '.nzpa .pbar .row{flex-direction:column;align-items:stretch}.nzpa .pbar .row button{width:100%}}';
+    document.head.appendChild(st);
+    var orig = planV;
+    planV = function () {
+      var h = orig.apply(this, arguments);
+      try {
+        if (pn.v === 'list' || pn.v === 'week') return h;
+        var c = calc(), ready = !!(c.sl || c.dk), applied = pn.st === 'Applied';
+        // header: only "All plans" stays; the status moves under the date
+        h = h.replace(/<div style="display:flex;gap:8px"><button class="s" onclick="dupPrev\(\)">Copy previous plan<\/button><button class="s" onclick="showWeek\(\)">Weekly menu<\/button>(<button class="s" onclick="showPlans\(\)">All plans<\/button>)<\/div>/, '$1');
+        h = h.replace(/(<h1 style="margin:0">Plan meals<\/h1>)<span class="badge[^"]*">[^<]*<\/span>/, '$1');
+        // full date + status under the day pills, then the quick-start card
+        var dt = new Date(pn.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        var tg = applied ? ['Applied', ''] : pn.st === 'Draft' ? ['Draft', ''] : ready ? ['Not saved', 'w'] : ['Not planned', 'w'];
+        var line = '<div class="nzpd"><b>' + esc(dt) + '</b><span class="nzpt ' + tg[1] + '">' + tg[0] + '</span></div>';
+        var qs = ready || applied ? '' : '<div class="nzqs"><b>Nothing planned for this day yet</b><div class="mu">Start from a plan you already have.</div><div class="row"><button class="s" onclick="dupPrev()">Copy previous plan</button><button class="s" onclick="showWeek()">Weekly menu</button></div></div>';
+        h = h.replace('aria-label="Plan date" onchange="pickD(this.value)"></div>', function (m) { return m + line + qs; });
+        // two columns on wide screens: steps on the left, summary on the right
+        var a = h.indexOf('<div class="stp"><i>1</i>'), z = h.lastIndexOf('<div class="pbar">');
+        if (a > 0 && z > a) {
+          var dayS = new Date(pn.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+          var sm = '<div class="nzsm"><b>Summary</b><div><span>Day</span><b>' + esc(dayS) + '</b></div><div><span>Salad meal</span><b>' + (c.sl ? esc(c.sl.name) : '—') + '</b></div><div><span>Drink</span><b>' + (c.dk ? esc(c.dk.name) + ' · ' + c.dcs.length : 'None') + '</b></div><div><span>Eligible customers</span><b>' + c.el.length + '</b></div></div>';
+          var bar = h.slice(z);
+          if (!ready && !applied) bar = bar.replace(/<b class="tt">[^<]*<\/b><div class="mu">No meal<\/div>/, '<b class="tt nzmu">No meal yet</b><div class="mu">Choose a salad meal to continue</div>');
+          h = h.slice(0, a) + '<div class="nzpm"><div class="nzpx">' + h.slice(a, z) + '</div><aside class="nzpa">' + sm + bar + '</aside></div>';
+        }
+        // kitchen: chat icon on the WhatsApp button
+        h = h.replace(/(<a class="btn s"[^>]*wa\.me[^>]*>)<svg[\s\S]*?<\/svg>(Share on WhatsApp)/, '$1' + CHAT + '$2');
+      } catch (e) { return h; }
+      return h;
+    };
+  })();
 })();
