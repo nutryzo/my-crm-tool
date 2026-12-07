@@ -982,6 +982,7 @@
       try { if (tab === 'delivery') { var cb = document.querySelector('.crumbs b[aria-current]'); if (cb && cb.textContent === 'Delivery Management') cb.textContent = 'Delivery'; } } catch (e) {}
       try {
         var dv = document.querySelector('.dvw'); if (dv) dv.classList.toggle('nznor', !S.d.length);
+        var ox = document.querySelector('.ordx'); if (ox) ox.classList.toggle('nzoe', !S.o.length);
         if (!S.d.length) [].slice.call(document.querySelectorAll('.nzd-qa')).forEach(function (q) { if (/Message riders/.test(q.textContent)) { q.setAttribute('onclick', 'openTeam()'); var tn = q.lastChild; if (tn && tn.nodeType === 3) tn.textContent = 'Add a rider'; } });
       } catch (e) {}
       return r;
@@ -1150,7 +1151,7 @@
         if (em && em.querySelector('button[onclick^="openPlan"]')) {
           var today1 = isT();
           em.className = 'nzde'; em.removeAttribute('style');
-          em.innerHTML = '<span class="nzdi">' + ic('receipt', 26) + '</span><b>' + (today1 ? 'No orders today' : 'No orders in this period') + '</b><div class="mu">Orders appear here when you apply a daily meal plan.</div><button onclick="openPlan(today())">Plan Today</button>';
+          em.innerHTML = '<span class="nzdi">' + ic('receipt', 26) + '</span><b>' + (today1 ? 'No orders today' : 'No orders in this period') + '</b><div class="mu">' + (!S.c.length ? 'Add a customer first, then plan today’s meal.' : 'Orders appear here when you apply a daily meal plan.') + '</div>' + (!S.c.length ? '<button onclick="nzd.add()">Add a customer</button><button class="s" onclick="openPlan(today())">Plan today’s meal</button>' : '<button onclick="openPlan(today())">Plan today’s meal</button>');
         }
         return t.innerHTML;
       } catch (e) { return h; }
@@ -1999,7 +2000,9 @@
     st.textContent = '@media (min-width:560px){.nzd:not(.nzd-full){max-width:none}}' +
       '.dvw.nznor .dvhr .ib[title="Message riders"]{display:none}.dvw.nznor .dvhr .ib[title="Delivery team"]{display:none}' +
       '@media (min-width:640px){.nzdg.e{grid-template-columns:minmax(0,1fr)}.nzdg.e>.nzdc:empty{display:none}.nzdg.e>.nzdc{max-width:none;margin:0;width:100%}}' +
-      '.nzde .s{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd)}';
+      '.nzde .s{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd)}' +
+      '.ordx.nzoe .ordxr>.pw{display:none}@media (max-width:1099px){.ordx.nzoe .ordxr{width:100%}.ordx.nzoe .ordxr>button{width:100%;justify-content:center}}.nzde .mu{max-width:none}.ordx.nzoe .ordxs{display:none}.ordx.nzoe .ordxg{grid-template-columns:minmax(0,1fr)}.ordx.nzoe .ordxg>div{width:100%}' +
+      '.ordxc .sw input{height:48px;min-height:48px;box-sizing:border-box}';
     document.head.appendChild(st);
   })();
 })();
