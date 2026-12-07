@@ -1394,6 +1394,7 @@
       '.nzcd .nzcdf{display:flex;gap:10px;margin-top:18px}.nzcd .nzcdf button{flex:1;min-height:52px;border-radius:999px;font-weight:800}' +
       '.nzcd .nzcdb{margin-top:8px}.nzcd .nzcdb+.nzcdb{border-top:1px dashed var(--bd);padding-top:8px;margin-top:14px}' +
       '.nzcd .nzcdk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600}.nzcd .nzcdk input{width:22px;min-height:22px;height:22px;flex:none}.nzcd .nzcdn{margin-top:8px;font-size:13px;color:var(--mu)}' +
+      '.nzcd .nzdw{display:flex;gap:5px;margin-top:10px}.nzcd .nzdw button{flex:1;min-width:0;min-height:44px;padding:0;border-radius:999px;font-size:13px;font-weight:700;background:var(--cd);color:var(--tx);border:1.5px solid var(--bd)}.nzcd .nzdw button.on{background:var(--ac);border-color:var(--pr);color:var(--pr);font-weight:800}' +
       '.mci .cpa button:not(.s){margin-right:8px}';
     document.head.appendChild(st);
 
@@ -1429,13 +1430,13 @@
       var chip = os.length ? '<span class="nzcdc">' + LB[os[0].status] + '</span>' : hol ? '<span class="nzcdc">Skip day</span>' : '';
       $('#md').innerHTML = '<div class="mdc nzcd" role="dialog" aria-labelledby="mdt"><h2 id="mdt">' + esc(cpD(k)) + '</h2><div class="nzcdh"><span class="mu">' + esc(c.name) + '</span>' + chip + '</div>' +
         '<div class="nzcds" style="border:0;padding:0;margin-top:8px"><b>Meal and delivery</b>' + body + '</div>' +
-        ((os.length || D.add) ? '<div class="nzcds"><b>Apply to more days</b><div class="mu" style="font-size:13px">Pick a start and an end date. The meal above is added to every day in between.</div><div class="nzcdg"><div><label for="nzcdf">From</label><input id="nzcdf" type="date" value="' + k + '" oninput="nzCdN()"></div><div><label for="nzcdt">To</label><input id="nzcdt" type="date" value="' + k + '" oninput="nzCdN()"></div></div><label class="nzcdk"><input id="nzcdr" type="checkbox"> Also replace meals that already exist</label><div class="nzcdn" id="nzcdn">Only this day.</div></div>' : '') +
+        ((os.length || D.add) ? '<div class="nzcds"><b>Apply to more days</b><div class="mu" style="font-size:13px">Pick a start and an end date, then the days of the week. The meal above is added to the ticked days in between.</div><div class="nzcdg"><div><label for="nzcdf">From</label><input id="nzcdf" type="date" value="' + k + '" oninput="nzCdN()"></div><div><label for="nzcdt">To</label><input id="nzcdt" type="date" value="' + k + '" oninput="nzCdN()"></div></div>' + dwHtml('a') + '<label class="nzcdk"><input id="nzcdr" type="checkbox"> Also replace meals that already exist</label><div class="nzcdn" id="nzcdn">Only this day.</div></div>' : '') +
         '<div class="nzcds"><b>Payments on this day</b>' + (pay || '<div class="mu">No payment on this day.</div>') + '<button class="s nzcdw" onclick="nzDayPay(\'n\')">' + ic('plus', 16) + ' Record a payment for this day</button></div>' +
-        '<div class="nzcds"><b>Skip day</b><div class="mu" style="font-size:13px">A skip day means no delivery and no charge.</div><div class="nzcdg" style="margin-top:6px"><div><label for="nzcdf2">From</label><input id="nzcdf2" type="date" value="' + k + '"></div><div><label for="nzcdt2">To</label><input id="nzcdt2" type="date" value="' + k + '"></div></div><button class="s nzcdw" onclick="nzDayHol()">' + (hol ? 'Remove skip day' : 'Mark as skip day') + '</button></div>' +
+        '<div class="nzcds"><b>Skip day</b><div class="mu" style="font-size:13px">A skip day means no delivery and no charge.</div><div class="nzcdg" style="margin-top:6px"><div><label for="nzcdf2">From</label><input id="nzcdf2" type="date" value="' + k + '"></div><div><label for="nzcdt2">To</label><input id="nzcdt2" type="date" value="' + k + '"></div></div>' + dwHtml('h') + '<button class="s nzcdw" onclick="nzDayHol()">' + (hol ? 'Remove skip day' : 'Mark as skip day') + '</button></div>' +
         '<div class="nzcdf"><button class="s" onclick="closeMd()">Cancel</button><button onclick="nzDaySave()">Save changes</button></div></div>';
       $('#md').hidden = false;
     }
-    window.nzDayEdit = function (cid, k) { D = { cid: cid, k: k, add: false }; delArm = ''; draw(); };
+    window.nzDayEdit = function (cid, k) { D = { cid: cid, k: k, add: false }; delArm = ''; DW.a = [1, 1, 1, 1, 1, 1, 0]; DW.h = [1, 1, 1, 1, 1, 1, 0]; draw(); };
     window.nzDayAdd = function () { D.add = true; draw(); };
     window.nzCdT = function (el) {
       var b = el.closest('.nzcdb'); if (!b) return;
@@ -1479,6 +1480,11 @@
       if (did.length) lg(c, 'Day ' + k + ' edited: ' + did.join(', '));
       return { did: did, moved: moved };
     }
+    var DWN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], DW = { a: [1, 1, 1, 1, 1, 1, 0], h: [1, 1, 1, 1, 1, 1, 0] };
+    function dwi(d) { return (new Date(d + 'T00:00:00').getDay() + 6) % 7; }
+    function dwHtml(g) { return '<div class="nzdw" role="group" aria-label="Days of the week">' + DWN.map(function (n, i) { return '<button type="button" class="' + (DW[g][i] ? 'on' : '') + '" aria-pressed="' + (DW[g][i] ? 'true' : 'false') + '" onclick="nzDw(\'' + g + '\',' + i + ',this)">' + n + '</button>'; }).join('') + '</div>'; }
+    window.nzDw = function (g, i, b) { DW[g][i] = DW[g][i] ? 0 : 1; b.classList.toggle('on', !!DW[g][i]); b.setAttribute('aria-pressed', DW[g][i] ? 'true' : 'false'); if (g === 'a') window.nzCdN(); };
+    function pick(L, g, k) { return L.filter(function (d) { return DW[g][dwi(d)] || d === k; }); }
     function rng(a, b) {
       var L = []; if (!a || !b || a > b) return L;
       for (var d = a, n = 0; d <= b && n < 120; d = addDay(d, 1), n++) L.push(d);
@@ -1488,7 +1494,7 @@
     window.nzCdN = function () {
       var r = rv(), e = document.getElementById('nzcdn'); if (!r || !e) return;
       if (r[0] && r[1] && r[0] > r[1]) { e.textContent = 'The end date must be after the start date.'; return; }
-      var n = rng(r[0], r[1]).length;
+      var n = pick(rng(r[0], r[1]), 'a', D.k).length;
       e.textContent = n > 1 ? n + ' days (' + cpD(r[0]) + ' to ' + cpD(r[1]) + ')' : 'Only this day.';
     };
     /* put the first meal on the sheet onto another day */
@@ -1515,7 +1521,7 @@
       var r = rv(), days = [], rep = !!(document.getElementById('nzcdr') || {}).checked;
       if (r) {
         if (r[0] && r[1] && r[0] > r[1]) { toast('The end date must be after the start date.'); return; }
-        days = rng(r[0], r[1]).filter(function (d) { return d !== k; });
+        days = pick(rng(r[0], r[1]), 'a', k).filter(function (d) { return d !== k; });
         if (days.length > 90) { toast('Please pick 90 days or fewer at a time.'); return; }
       }
       var mv = '', tpl = R.list[0];
@@ -1572,7 +1578,7 @@
       if (R.err) { toast(R.err); return; }
       var f = (document.getElementById('nzcdf2') || {}).value || k, t = (document.getElementById('nzcdt2') || {}).value || k;
       if (f > t) { toast('The end date must be after the start date.'); return; }
-      var days = rng(f, t); if (days.length > 90) { toast('Please pick 90 days or fewer at a time.'); return; }
+      var days = pick(rng(f, t), 'h', k); if (days.length > 90) { toast('Please pick 90 days or fewer at a time.'); return; }
       if (days.length < 2 && f === k) { apply(R, c, k); closeMd(); toggH(k); return; }
       var on = (c.hol || []).indexOf(k) < 0; apply(R, c, k); closeMd();
       act(on ? days.length + ' skip days marked' : 'Skip days removed', function () {
