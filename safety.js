@@ -1816,9 +1816,11 @@
       '.nzpc{font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--mu);white-space:nowrap}.nzpc.g{background:#D6EDE3;color:#065F46}.nzpc.w{background:#F6EBCC;color:#8A6100}' +
       ':root.crm[data-theme="dark"] .nzpc.g{background:#173323;color:#86D7A5}:root.crm[data-theme="dark"] .nzpc.w{background:#3A2A12;color:#F4C27A}' +
       '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzpc.g{background:#173323;color:#86D7A5}html.crm:not([data-theme="light"]) .nzpc.w{background:#3A2A12;color:#F4C27A}}' +
-      '.nzph .ca{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin-top:16px;max-width:620px}' +
-      '.nzph .ca>button:first-child{flex:1 1 0;min-width:0;padding:0 8px;white-space:nowrap;min-height:52px;border-radius:999px;font-weight:800;justify-content:center}.nzph .ca .ib,.nzph .ca .pw>.ib{width:40px!important;min-width:40px!important;height:40px;min-height:40px;padding:0!important;margin:0!important;flex:none}.nzph .ca .pw{flex:none}' +
+      '.nzph .ca{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin-top:16px}' +
+      '.nzph .ca>button:first-child{flex:1 1 0;min-width:0;padding:0 8px;white-space:nowrap;min-height:52px;border-radius:999px;font-weight:800;justify-content:center}.nzph .ca .ib,.nzph .ca .pw>.ib{width:44px!important;min-width:44px!important;height:44px;min-height:44px;padding:0!important;margin:0!important;flex:none;border-radius:50%!important;background:var(--cd)!important;border:1.5px solid var(--bd)!important;display:inline-flex;align-items:center;justify-content:center}.nzph .ca .ib:hover{background:var(--ac)!important}@media (max-width:480px){.nzph .ca{gap:6px}.nzph .ca .ib,.nzph .ca .pw>.ib{width:40px!important;min-width:40px!important;height:40px;min-height:40px}.nzph .ca>button:first-child{font-size:14px;gap:4px;padding:0 6px}}.nzph .ca .pw{flex:none}' +
       '.nzph .ca.nzdue>button:first-child{background:#7A5600;border-color:#7A5600;color:#fff}' +
+      '.nzph .ca:not(.nzdue)>button:first-child{background:#065F46;border-color:#065F46;color:#fff}' +
+      '.nzph .nzph-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}.nzph .nzph-s>div{min-width:0}.nzph .nzph-s b{display:block;font-size:18px;font-weight:800;line-height:1.2}.nzph .nzph-s span{display:block;font-size:12px;color:var(--mu);margin-top:2px}' +
       'html.crm .tabs.nzpt{display:flex;flex-wrap:nowrap;gap:2px;overflow:visible;border:0;padding:6px;margin:0 0 14px;border-radius:999px;background:var(--cd);box-shadow:0 6px 18px rgba(29,42,34,.07)}' +
       'html.crm .nzpt .tab,html.crm .nzpt .pw>.tab{min-width:0;margin:0;flex:none;min-height:44px;padding:0 12px;font-size:14px;border-radius:999px;border:0;background:transparent;color:var(--mu);font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:none}' +
       'html.crm .nzpt .tab.on{background:linear-gradient(150deg,#022c22,#065f46);color:#fff}html.crm .nzpt .tab.on .cn{background:rgba(255,255,255,.2);color:#fff}' +
@@ -1841,6 +1843,8 @@
           (c.sdate ? '<span class="nzpc">Since ' + esc(new Date(c.sdate + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + '</span>' : '');
         var nh = document.createElement('div'); nh.className = 'card nzph';
         nh.innerHTML = '<div class="nzph-t">' + av.outerHTML + '<div class="nzph-i"><div class="nzph-n">' + esc(c.name) + '</div><div class="nzph-m">' + esc([c.num || '', c.phone || 'No phone', c.area || ''].filter(Boolean).join(' · ')) + '</div><div class="nzph-c">' + chips + '</div></div></div>';
+        var mo = S.o.filter(function (o) { return o.cid === c.id; }), bl = mo.filter(function (o) { return o.status !== 'Rejected'; }).reduce(function (x, o) { return x + (Number(o.amt) || 0); }, 0);
+        nh.insertAdjacentHTML('beforeend', '<div class="nzph-s"><div><b>' + mo.length + '</b><span>Total orders</span></div><div><b>' + inr(bl) + '</b><span>Total billed</span></div><div><b>' + inr(s.paid) + '</b><span>Total paid</span></div></div>');
         if (s.due > 0) ca.classList.add('nzdue');
         nh.appendChild(ca);
         hd.replaceWith(nh);
