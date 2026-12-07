@@ -1033,4 +1033,151 @@
       } catch (e) {}
     };
   })();
+  // ---------- Orders page: tidy controls, order cards, Show list on wide screens ----------
+  (function () {
+    if (typeof orders !== 'function' || typeof ordBody !== 'function' || typeof drawO !== 'function') return;
+    var st = document.createElement('style');
+    st.textContent =
+      '.ordx .ordxh{margin:0 0 14px}.ordx .ordxh h1{margin:0 0 4px}' +
+      '.ordxc{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}' +
+      '.ordxc .rgb,.ordxc .rgb .pw,.ordxc .rgb .dn{display:flex;width:100%;align-items:center;gap:10px;margin:0}' +
+      '.ordxc .rgb .dn{border:0;background:none;box-shadow:none;padding:0}' +
+      '.ordxc .rgb .dnb{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--bd);background:var(--cd);display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+      '.ordxc .rgb .dpb{flex:1;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);justify-content:flex-start;gap:10px;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(29,42,34,.06)}' +
+      '.ordxc .rgb .dpb span{flex:1;text-align:left}' +
+      '.ordxc .sw{width:100%;min-width:0;margin:0;flex:none;height:48px;min-height:48px;border-radius:999px;box-sizing:border-box}' +
+      '.ordxr{display:flex;gap:10px;position:relative}.ordxr>.pw{flex:1.35;min-width:0}' +
+      '.ordxr>.pw>.pt{width:100%;min-height:48px;box-sizing:border-box;padding:0 16px;border-radius:999px;border:1.5px solid var(--bd);background:var(--cd);box-shadow:none;font-weight:700;justify-content:flex-start;gap:8px;color:var(--tx);white-space:nowrap;text-align:left;font-size:14px}.ordxr>.pw>.pt svg:last-child{margin-left:auto}' +
+      '.ordxr>button{flex:0 0 auto;min-height:48px;border-radius:999px;white-space:nowrap;padding:0 16px}#pp-of .pi{justify-content:space-between!important}' +
+      '#pp-of{left:0;right:auto}' +
+      '.ordx .pop{min-width:270px}.ordx .pop button.pi,.ordx .pop a.pi{justify-content:flex-start;gap:10px;min-height:46px;font-weight:600}.ordx .pop .pi .nzfl{flex:1;text-align:left}.ordx .pop .pd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:700}' +
+      '.ordxs{display:none}' +
+      '.ordxb{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:22px;background:rgba(214,160,40,.14);border:1px solid rgba(214,160,40,.34);margin:0 0 12px}' +
+      '.ordxb .ordxt{display:flex;gap:12px;align-items:center}.ordxb b{font-size:16px}.ordxb .mu{font-size:14px;margin-top:2px}' +
+      '.ordxb .ordxi{width:38px;height:38px;border-radius:50%;background:var(--cd);display:flex;align-items:center;justify-content:center;color:var(--wn);flex:none}' +
+      '.ordxb .pw,.ordxb .pw>button{width:100%}.ordxb .pw>button{min-height:48px;border-radius:999px}' +
+      '.ordxrows{display:flex;flex-direction:column;gap:12px}' +
+      '.ordxrows .orow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:16px 16px 12px;margin:0;border-radius:22px}' +
+      '.ordxrows .orow .av{width:44px;height:44px;grid-row:1;grid-column:1}.ordxrows .orow .ob{grid-column:2;min-width:0}.ordxrows .orow .ob b{font-size:16px}.ordxrows .orow .op{grid-column:3;font-size:16px;font-weight:800}' +
+      '.ordxm{grid-column:1/4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ordxm .od{display:inline!important;font-size:13px}.ordxm .od.warn{font-weight:700;color:var(--wn)}' +
+      '.ordxa{grid-column:1/3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ordxe{grid-column:3;justify-self:end;align-self:center}' +
+      '.ordx .orow .b2{min-height:40px;border-radius:999px;padding:0 14px;font-weight:600;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);display:inline-flex;align-items:center;gap:6px}' +
+      '.ordx .orow .b2.ok{background:var(--pr);color:var(--pt);border-color:transparent;font-weight:800}' +
+      '@media (min-width:640px){' +
+      '.ordxc{flex-direction:row;flex-wrap:wrap;align-items:center}.ordxc .rgb{flex:0 0 380px;width:380px}.ordxc .sw{flex:1 1 240px;width:auto}' +
+      '.ordxr{flex:1 1 100%;justify-content:space-between}.ordxr>.pw{flex:0 0 280px}.ordxr>button{flex:0 0 auto;padding:0 22px}' +
+      '.ordxb{flex-direction:row;align-items:center;justify-content:space-between;padding:14px 18px}.ordxb .pw,.ordxb .pw>button{width:auto}.ordxb .pw>button{padding:0 20px}' +
+      '.ordxrows{gap:0;background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:4px 20px;box-shadow:var(--shc,0 6px 18px rgba(29,42,34,.05))}' +
+      'html.crm .ordxrows .orow{border:0;border-top:1px solid var(--bd);border-radius:0;box-shadow:none;background:none;padding:16px 0 12px}html.crm .ordxrows .orow:first-child{border-top:0}}' +
+      '@media (min-width:1100px){' +
+      'html.crm .ordxrows .orow{display:flex;align-items:center;gap:14px;padding:14px 0}' +
+      '.ordxrows .orow .ob{flex:1}.ordxrows .orow .op{width:64px;text-align:right}.ordxm{width:122px;flex:none;flex-direction:column;align-items:flex-start;gap:4px}.ordxa{width:auto;min-width:168px;flex:none;flex-wrap:nowrap;justify-content:flex-end}.ordxe{flex:none}' +
+      '.ordxc{flex-wrap:nowrap}.ordxr{display:contents}.ordxr>.pw{display:none}.ordxr>button{order:3;flex:0 0 auto}' +
+      '.ordxg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}.ordxs{display:block}}' +
+      '.ordxs .ordxsc{padding:12px;display:flex;flex-direction:column;gap:2px}.ordxs .ordxsh{font-size:13px;font-weight:700;color:var(--mu);padding:6px 14px}' +
+      '.ordxs button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:14px;border:0;background:none;color:var(--tx);font:inherit;font-size:15px;font-weight:600;width:100%;text-align:left;cursor:pointer}' +
+      '.ordxs button span{flex:1}.ordxs button b{color:var(--mu)}.ordxs button.on{background:var(--ac);color:var(--pr);font-weight:800}.ordxs button.on b{color:var(--pr)}' +
+      '.ordx .empty{background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:26px 20px;text-align:center}';
+    document.head.appendChild(st);
+    var isT = function () { try { return R('ord').m === 'day' && inR('ord', today()); } catch (e) { return false; } };
+    var ini = function (n) { return esc(String(n || 'R').trim().charAt(0).toUpperCase()); };
+    var col = function (id) { try { return rCol(id); } catch (e) { return ''; } };
+    function side() {
+      var sc = ovScope();
+      return '<div class="card ordxsc"><div class="ordxsh">Show</div>' + OV.map(function (v) {
+        return '<button class="' + (ov === v[0] ? 'on' : '') + '" onclick="ov=\'' + v[0] + '\';drawO()"><span>' + v[1] + '</span><b>' + sc.filter(ovF[v[0]]).length + '</b></button>';
+      }).join('') + '</div>';
+    }
+    var ob0 = ordBody;
+    ordBody = function () {
+      var h = ob0.apply(this, arguments);
+      try {
+        var t = document.createElement('template'); t.innerHTML = h;
+        var f = t.content;
+        // banner: orders without a rider
+        var bn = f.querySelector('.bnr');
+        if (bn) {
+          var nb = bn.querySelector('b'), n = nb ? Number(nb.textContent) || 0 : 0, pw = bn.querySelector('.pw');
+          var nw = document.createElement('div'); nw.className = 'ordxb';
+          nw.innerHTML = '<div class="ordxt"><span class="ordxi">' + ic('truck', 19) + '</span><div><b>' + n + (n === 1 ? ' order needs' : ' orders need') + ' a rider</b><div class="mu">Give ' + (n === 1 ? 'it to someone so it can' : 'them to someone so they can') + ' go out.</div></div></div>' + (pw ? pw.outerHTML : '');
+          bn.replaceWith(nw);
+        }
+        // order cards
+        var rows = [].slice.call(f.querySelectorAll('.orow'));
+        if (rows.length) {
+          var box = document.createElement('div'); box.className = 'ordxrows';
+          rows[0].before(box);
+          rows.forEach(function (r) {
+            var kids = [].slice.call(r.children), by = function (c) { return kids.filter(function (k) { return k.classList.contains(c); })[0]; };
+            var av = by('av'), ob = by('ob'), op = by('op'), sp = by('sp'), od = by('od');
+            var rest = kids.filter(function (k) { return [av, ob, op, sp, od].indexOf(k) < 0; });
+            var mv = rest.length ? rest[rest.length - 1] : null, acts = rest.slice(0, -1);
+            var m = document.createElement('div'); m.className = 'ordxm';
+            if (sp) m.appendChild(sp); if (od) m.appendChild(od);
+            var a = document.createElement('div'); a.className = 'ordxa'; acts.forEach(function (x) { a.appendChild(x); });
+            var e = document.createElement('div'); e.className = 'ordxe'; if (mv) e.appendChild(mv);
+            r.textContent = '';
+            [av, ob, op, m, a, e].forEach(function (x) { if (x) r.appendChild(x); });
+            box.appendChild(r);
+          });
+          // assign menu: avatars
+          [].slice.call(box.querySelectorAll('.pop[id^="ra-"]')).forEach(function (p) {
+            [].slice.call(p.querySelectorAll('button.pi')).forEach(function (b) {
+              var mm = /assignTo\('[^']*','([^']*)'\)/.exec(b.getAttribute('onclick') || ''), nm = b.textContent;
+              if (mm) b.innerHTML = '<span class="nzav s" style="background:' + col(mm[1]) + '">' + ini(nm) + '</span><span class="nzfl">' + esc(nm) + '</span>';
+            });
+            p.insertAdjacentHTML('afterbegin', '<div class="pd" style="border-top:0;margin-top:0">Give this order to</div>');
+          });
+          // row menu: icons and short names
+          [].slice.call(box.querySelectorAll('.pop[id^="rm-"]')).forEach(function (p) {
+            var x = p.innerHTML;
+            x = x.replace('>WhatsApp: getting ready</a>', '>' + ic('chat', 16) + 'Getting ready</a>')
+              .replace('>WhatsApp: out for delivery</a>', '>' + ic('chat', 16) + 'Out for delivery</a>')
+              .replace('>Mark as delayed</button>', '>' + ic('clock', 16) + 'Mark as delayed…</button>')
+              .replace('>Cancel order</button>', '>' + ic('x', 16) + 'Cancel order</button>')
+              .replace('>Delete order</button>', '>' + ic('trash', 16) + 'Delete order</button>')
+              .replace(/(<button class="pi (?:on)?" onclick="assignTo\([^)]*\)">)([^<]*)(<svg[\s\S]*?<\/svg>)?<\/button>/g, function (m0, a0, nm, chk) { return a0 + ic('users', 16) + '<span class="nzfl">' + nm + '</span>' + (chk || '') + '</button>'; });
+            p.innerHTML = x;
+          });
+        }
+        // nothing today
+        var em = f.querySelector('.empty');
+        if (em && em.querySelector('button[onclick^="openPlan"]')) {
+          var today1 = isT();
+          em.className = 'nzde'; em.removeAttribute('style');
+          em.innerHTML = '<span class="nzdi">' + ic('receipt', 26) + '</span><b>' + (today1 ? 'No orders today' : 'No orders in this period') + '</b><div class="mu">Orders appear here when you apply a daily meal plan.</div><button onclick="openPlan(today())">Plan Today</button>';
+        }
+        return t.innerHTML;
+      } catch (e) { return h; }
+    };
+    var oo = orders;
+    orders = function () {
+      var h = oo.apply(this, arguments);
+      try {
+        var t = document.createElement('template'); t.innerHTML = h;
+        var f = t.content, top = f.querySelector('.top'), otb = f.querySelector('.otb'), ol = f.querySelector('#ol');
+        if (!top || !otb || !ol) return h;
+        var plan = top.querySelector('button'), sw = otb.querySelector('.sw'), fl = otb.querySelector('#nzof'), rg = otb.querySelector('.rgb');
+        if (!plan || !sw || !rg) return h;
+        var n = ovScope().length, sub = (n ? n + (n === 1 ? ' order' : ' orders') : 'No orders') + (isT() ? ' today' : '');
+        var w = document.createElement('div'); w.className = 'ordx';
+        w.innerHTML = '<div class="ordxh"><h1>Orders</h1><div class="mu">' + sub + '</div></div><div class="ordxc"><div class="ordxr"></div></div><div class="ordxg"><div class="ordxs" id="ordxs">' + side() + '</div></div>';
+        var c = w.querySelector('.ordxc'), r = w.querySelector('.ordxr');
+        c.insertBefore(rg, r); c.insertBefore(sw, r);
+        if (fl) r.appendChild(fl); r.appendChild(plan);
+        w.querySelector('.ordxg').appendChild(ol);
+        var out = document.createElement('div'); out.appendChild(w);
+        top.remove(); otb.remove();
+        f.appendChild(w);
+        return t.innerHTML;
+      } catch (e) { return h; }
+    };
+    var od0 = drawO;
+    drawO = function () {
+      od0.apply(this, arguments);
+      try { var s = document.getElementById('ordxs'); if (s) s.innerHTML = side(); } catch (e) {}
+    };
+    // the "receipt" and "x" icons, if the app does not have them yet
+    try { if (typeof P === 'object') { if (!P.receipt) P.receipt = '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'; if (!P.x) P.x = '<path d="M6 6l12 12M18 6L6 18"/>'; } } catch (e) {}
+  })();
 })();
