@@ -2236,4 +2236,57 @@
       'html.crm:not([data-theme="light"]) .nzrb .card>.mu:first-child .sw2:nth-of-type(1){background:linear-gradient(180deg,#3BB284,#1A4A39)!important}html.crm:not([data-theme="light"]) .nzrb .card>.mu:first-child .sw2:nth-of-type(2){background:linear-gradient(180deg,#E8AE48,#4A3714)!important}}';
     document.head.appendChild(st);
   })();
+  /* ===== Minimal motion: page change, chart bars, dialogs, menus, press feedback, sync bar. All off when the device asks for reduced motion ===== */
+  (function () {
+    var css = '@media (prefers-reduced-motion:no-preference){' +
+      '@keyframes nzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
+      '@keyframes nzfade{from{opacity:0}to{opacity:1}}' +
+      '@keyframes nzpop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}' +
+      '@keyframes nzmenu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}' +
+      '@keyframes nzgrow{from{transform:scaleY(.04);opacity:.4}to{transform:none;opacity:1}}' +
+      '@keyframes nzslide{0%{left:-35%}100%{left:100%}}' +
+      '#app.nzmv>*{animation:nzin .26s cubic-bezier(.2,.7,.2,1) backwards}' +
+      '#app.nzmv>*:nth-child(2){animation-delay:.04s}#app.nzmv>*:nth-child(3){animation-delay:.08s}#app.nzmv>*:nth-child(4){animation-delay:.12s}#app.nzmv>*:nth-child(5){animation-delay:.16s}#app.nzmv>*:nth-child(n+6){animation-delay:.2s}' +
+      '#app.nzmv .nzcb .ri,#app.nzmv .nzcb .re{transform-origin:50% 100%;animation:nzgrow .55s cubic-bezier(.2,.7,.2,1) backwards}' +
+      '#app.nzmv .nzcb .rb:nth-child(1) i{animation-delay:0.13s}#app.nzmv .nzcb .rb:nth-child(2) i{animation-delay:0.18s}#app.nzmv .nzcb .rb:nth-child(3) i{animation-delay:0.23s}#app.nzmv .nzcb .rb:nth-child(4) i{animation-delay:0.28s}#app.nzmv .nzcb .rb:nth-child(5) i{animation-delay:0.33s}#app.nzmv .nzcb .rb:nth-child(6) i{animation-delay:0.38s}#app.nzmv .nzcb .rb:nth-child(7) i{animation-delay:0.43s}#app.nzmv .nzcb .rb:nth-child(8) i{animation-delay:0.48s}#app.nzmv .nzcb .rb:nth-child(9) i{animation-delay:0.53s}#app.nzmv .nzcb .rb:nth-child(10) i{animation-delay:0.58s}#app.nzmv .nzcb .rb:nth-child(11) i{animation-delay:0.63s}#app.nzmv .nzcb .rb:nth-child(12) i{animation-delay:0.68s}' +
+      '.mdb:not([hidden]){animation:nzfade .18s ease}.mdb:not([hidden])>*{animation:nzpop .24s cubic-bezier(.2,.8,.2,1)}' +
+      '.pop:not([hidden]){animation:nzmenu .15s ease-out}' +
+      'html.crm button:not(:disabled):active,html.crm .btn:active{transform:scale(.97)}' +
+      '#nzsyb i{animation:nzslide 1s ease-in-out infinite}' +
+      '}' +
+      '#nzsyb{position:fixed;left:0;right:0;top:0;height:2px;z-index:9999;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}html.nz-sync #nzsyb{opacity:1}' +
+      '#nzsyb i{position:absolute;top:0;bottom:0;left:-35%;width:35%;background:linear-gradient(90deg,transparent,#2a8a66,transparent)}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    // one soft fade-and-rise each time you open a page or switch a Reports view or Settings section
+    var last = '';
+    if (typeof render === 'function') {
+      var oR = render;
+      render = function () {
+        var k = (typeof tab !== 'undefined' ? tab : '') + '|' + (typeof rtab !== 'undefined' ? rtab : '') + '|' + (window.nzSet || '');
+        var changed = k !== last; last = k;
+        var r = oR.apply(this, arguments);
+        if (changed) { var a = document.getElementById('app'); if (a) { a.classList.remove('nzmv'); void a.offsetWidth; a.classList.add('nzmv'); } }
+        return r;
+      };
+    }
+
+    // thin green line at the top while data is being saved or loaded
+    var bar = document.createElement('div');
+    bar.id = 'nzsyb'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>';
+    document.body.appendChild(bar);
+    var busy = 0;
+    function mark() { document.documentElement.classList.toggle('nz-sync', busy > 0); }
+    ['push', 'pull', 'runSync'].forEach(function (nm) {
+      var f = window[nm];
+      if (typeof f !== 'function') return;
+      window[nm] = function () {
+        var r = f.apply(this, arguments);
+        if (r && typeof r.then === 'function') { busy++; mark(); var d = function () { busy = Math.max(0, busy - 1); mark(); }; r.then(d, d); }
+        return r;
+      };
+    });
+  })();
 })();
