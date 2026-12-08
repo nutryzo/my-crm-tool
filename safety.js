@@ -300,7 +300,7 @@
       '.nzcard.nzsel .nzk{display:flex}.nzcard.nzsel .nzac{display:none}' +
       '.nzpl,.nzar,.nzpy,.nzac .nzc,.nzco{display:none!important}' +
       '.nzs2{display:block}' +
-      '.nzbulk{position:fixed;left:12px;right:12px;bottom:92px;z-index:40;box-shadow:0 12px 30px rgba(2,44,34,.35);margin:0;border-radius:20px}' +
+      '.nzbulk{position:fixed;left:12px;right:12px;bottom:92px;z-index:40;box-shadow:0 12px 30px rgba(2,44,34,.35);margin:0;border-radius:20px;gap:6px;padding:10px 12px}.nzbulk button{padding:0 11px!important;font-size:12.5px}.nzbulk button svg{display:none}' +
       '}' +
       /* tablet */
       '@media (min-width:560px){' +
@@ -684,13 +684,33 @@
       nzDraw(P.list, P.sel).then(function (cvs) {
         var urls = cvs.map(function (c) { return c.toDataURL('image/jpeg', .86); });
         var rows = nzRows(P.list), tot = rows.reduce(function (a, r) { return a + r.due; }, 0);
-        NZP = { urls: urls, w: cvs[0].width, h: cvs[0].height, sel: P.sel };
-        m.innerHTML = '<div class="mdc nzdq"><h2 id="mdt">Download customers</h2><div class="mu">Check the details below. The PDF will look exactly like this.</div>' +
+        NZP = { cvs: cvs, urls: urls, w: cvs[0].width, h: cvs[0].height, sel: P.sel };
+        m.innerHTML = '<div class="mdc nzdq"><h2 id="mdt">Download customers</h2><div class="mu">Check the details below. The PDF and image will look exactly like this.</div>' +
           '<div class="nzdqi"><b>' + P.list.length + (P.sel ? ' selected ' : ' ') + (P.list.length === 1 ? 'customer' : 'customers') + '</b><span>Total due ' + inr(tot) + '</span><span>' + urls.length + (urls.length === 1 ? ' page' : ' pages') + '</span></div>' +
           '<div class="nzdqv">' + urls.map(function (u, i) { return '<img src="' + u + '" alt="PDF page ' + (i + 1) + ' of ' + urls.length + '">'; }).join('') + '</div>' +
           '<div class="row"><button onclick="nzPdfSave()">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> Download PDF</button>' +
+          '<button class="s" onclick="nzImgSave()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg> Image</button>' +
           '<button class="s" onclick="nzCsv()">Excel file</button><button class="s" onclick="closeMd()">Close</button></div></div>';
       }).catch(function () { m.innerHTML = '<div class="mdc"><h2 id="mdt">Could not make the PDF</h2><div class="mu">Please try again.</div><div class="row"><button class="s" onclick="closeMd()">Close</button></div></div>'; });
+    };
+    function nzGet(blob, name) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }
+    // Image: one picture when it is up to 6 pages (easy to send on WhatsApp), otherwise one picture per page
+    window.nzImgSave = function () {
+      if (!NZP || !NZP.cvs) return;
+      var cv = NZP.cvs, d = new Date().toLocaleDateString('en-CA'), base = 'Nutryzo-' + (NZP.sel ? 'Selected-Customers-' : 'Customers-') + d;
+      if (cv.length <= 6) {
+        var big = document.createElement('canvas'); big.width = cv[0].width; big.height = cv[0].height * cv.length;
+        var g = big.getContext('2d'); cv.forEach(function (c, i) { g.drawImage(c, 0, i * c.height); });
+        big.toBlob(function (b) { nzGet(b, base + '.png'); closeMd(); toast('Saved ' + base + '.png'); }, 'image/png');
+      } else {
+        cv.forEach(function (c, i) { setTimeout(function () { c.toBlob(function (b) { nzGet(b, base + '-page-' + (i + 1) + '.png'); }, 'image/png'); }, i * 500); });
+        closeMd(); toast('Saved ' + cv.length + ' images, one for each page.');
+      }
     };
     window.nzPdfSave = function () {
       if (!NZP) return;
