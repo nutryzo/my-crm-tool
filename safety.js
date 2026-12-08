@@ -2181,4 +2181,59 @@
       '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzrp .stat.t3{background:#12352a}html.crm:not([data-theme="light"]) .nzrp .stat.t4{background:#1b3550}html.crm:not([data-theme="light"]) .nzrp .stat.t2{background:#3a2f12}html.crm:not([data-theme="light"]) .nzrp .stat.t1{background:#2f2545}}';
     document.head.appendChild(st);
   })();
+  /* ===== Reports chart: rounded gradient bars, light grid lines, dashed striped bar for the period still in progress ===== */
+  (function () {
+    if (typeof trend !== 'function') return;
+    trend = function (k, L) {
+      var b = rgB(k), ds = S.t.map(function (x) { return x.date; }).concat(S.o.map(function (o) { return o.date; })).sort(), T = today();
+      var s = b && b[0] !== '0000-01-01' ? b[0] : (ds[0] || T), e = b && b[1] !== '9999-12-31' ? b[1] : T;
+      if (e < s) e = s;
+      var n = Math.round((new Date(e + 'T00:00:00') - new Date(s + 'T00:00:00')) / 864e5) + 1, u = n <= 31 ? 'd' : n <= 180 ? 'w' : 'm';
+      var mon = function (d) { return addDay(d, -((new Date(d + 'T00:00:00').getDay() + 6) % 7)); };
+      var key = function (d) { return u === 'd' ? d : u === 'w' ? mon(d) : d.slice(0, 7); };
+      var keys = [], seen = {}, cur = s;
+      while (cur <= e) { var kk = key(cur); if (!seen[kk]) { seen[kk] = 1; keys.push(kk); } cur = addDay(cur, 1); }
+      var m = {};
+      keys.forEach(function (kk) { m[kk] = { i: 0, e: 0 }; });
+      L.forEach(function (x) { var kk = key(x.date); if (m[kk]) { if (x.type === 'Income') m[kk].i += x.amt; else m[kk].e += x.amt; } });
+      var lab = function (kk) { return u === 'd' ? (n <= 7 ? new Date(kk + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' }) : kk.slice(8)) : u === 'w' ? fs(kk) : new Date(kk + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }); };
+      var mx = Math.max.apply(null, [1].concat(keys.map(function (kk) { return Math.max(m[kk].i, m[kk].e); })));
+      if (!L.length) return '<div class="mu" style="padding:20px 0">No income or expenses in this period.</div>';
+      var nowK = key(T), hasNow = keys.length > 1 && keys.indexOf(nowK) > -1;
+      var size = keys.length <= 7 ? 'nzc-l' : keys.length <= 16 ? 'nzc-m' : 'nzc-s';
+      var H = 132;
+      return '<div class="rch nzcb ' + size + '">' + keys.map(function (kk) {
+        var v = m[kk], now = hasNow && kk === nowK;
+        return '<div class="rb' + (now ? ' nzc-now' : '') + '" title="' + lab(kk) + ': income ' + inr(v.i) + ', expenses ' + inr(v.e) + (now ? ' (still in progress)' : '') + '">' +
+          '<div class="rbs"><i class="ri" style="height:' + (v.i ? Math.max(14, v.i / mx * H) : 0) + 'px"></i><i class="re" style="height:' + (v.e ? Math.max(14, v.e / mx * H) : 0) + 'px"></i></div><span>' + lab(kk) + '</span></div>';
+      }).join('') + '</div>' + (hasNow ? '<div class="nzc-note"><i></i>Dashed bar: this ' + (u === 'd' ? 'day' : u === 'w' ? 'week' : 'month') + ' is still in progress</div>' : '');
+    };
+    var st = document.createElement('style');
+    st.textContent =
+      'html.crm .rch.nzcb{gap:0;padding:0 0 2px;min-height:0;align-items:flex-start}' +
+      'html.crm .nzcb .rb{flex:1 0 auto;min-width:0;gap:8px;align-items:stretch}' +
+      'html.crm .nzcb .rbs{height:132px;justify-content:center;gap:4px;padding:0 6px;box-sizing:content-box;border-bottom:1px solid var(--bd);background:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/100% 33px repeat-y;opacity:1}' +
+      'html.crm .nzcb .rb span{text-align:center}' +
+      'html.crm .nzcb .ri,html.crm .nzcb .re{border-radius:999px;box-sizing:border-box;opacity:1;width:var(--nzw,10px)}' +
+      'html.crm .nzcb.nzc-l{--nzw:22px}html.crm .nzcb.nzc-m{--nzw:13px}html.crm .nzcb.nzc-s{--nzw:8px}html.crm .nzcb.nzc-s .rbs{gap:2px;padding:0 3px}html.crm .nzcb.nzc-s .rb{min-width:22px}' +
+      '@media (max-width:520px){html.crm .nzcb.nzc-l{--nzw:15px}html.crm .nzcb.nzc-l .rbs{gap:3px;padding:0 3px}html.crm .nzcb.nzc-l .rb{min-width:0}html.crm .nzcb.nzc-m{--nzw:9px}html.crm .nzcb.nzc-m .rbs{gap:2px;padding:0 2px}html.crm .nzcb.nzc-m .rb{min-width:0}}' +
+      'html.crm .nzcb.nzc-m .rb{min-width:34px}html.crm .nzcb.nzc-l .rb{min-width:44px}' +
+      'html.crm .nzcb .ri{background:linear-gradient(180deg,#03382B 0%,#05523B 55%,#A5D2BC 100%)}' +
+      'html.crm .nzcb .re{background:linear-gradient(180deg,#7A4B08 0%,#C88A1C 55%,#F2DCA5 100%)}' +
+      'html.crm .nzcb .nzc-now .ri{background:repeating-linear-gradient(135deg,rgba(5,82,59,.22) 0 5px,rgba(5,82,59,.07) 5px 10px);border:1.5px dashed #05523B}' +
+      'html.crm .nzcb .nzc-now .re{background:repeating-linear-gradient(135deg,rgba(200,138,28,.28) 0 5px,rgba(200,138,28,.08) 5px 10px);border:1.5px dashed #B07A18}' +
+      '.nzc-note{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mu)}.nzc-note i{width:18px;height:12px;border-radius:999px;border:1.5px dashed #05523B;background:repeating-linear-gradient(135deg,rgba(5,82,59,.22) 0 4px,rgba(5,82,59,.07) 4px 8px)}' +
+      'html.crm .nzrb .card>.mu:first-child .sw2:nth-of-type(1){background:linear-gradient(180deg,#03382B,#A5D2BC)!important}' +
+      'html.crm .nzrb .card>.mu:first-child .sw2:nth-of-type(2){background:linear-gradient(180deg,#7A4B08,#F2DCA5)!important;opacity:1!important}' +
+      'html.crm[data-theme="dark"] .nzcb .ri{background:linear-gradient(180deg,#3BB284 0%,#2A8A66 50%,#1A4A39 100%)}' +
+      'html.crm[data-theme="dark"] .nzcb .re{background:linear-gradient(180deg,#E8AE48 0%,#B98228 50%,#4A3714 100%)}' +
+      'html.crm[data-theme="dark"] .nzcb .nzc-now .ri{background:repeating-linear-gradient(135deg,rgba(59,178,132,.3) 0 5px,rgba(59,178,132,.1) 5px 10px);border-color:#3BB284}' +
+      'html.crm[data-theme="dark"] .nzcb .nzc-now .re{background:repeating-linear-gradient(135deg,rgba(232,174,72,.3) 0 5px,rgba(232,174,72,.1) 5px 10px);border-color:#E8AE48}' +
+      'html.crm[data-theme="dark"] .nzc-note i{border-color:#3BB284}' +
+      'html.crm[data-theme="dark"] .nzrb .card>.mu:first-child .sw2:nth-of-type(1){background:linear-gradient(180deg,#3BB284,#1A4A39)!important}html.crm[data-theme="dark"] .nzrb .card>.mu:first-child .sw2:nth-of-type(2){background:linear-gradient(180deg,#E8AE48,#4A3714)!important}' +
+      '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .nzcb .ri{background:linear-gradient(180deg,#3BB284 0%,#2A8A66 50%,#1A4A39 100%)}html.crm:not([data-theme="light"]) .nzcb .re{background:linear-gradient(180deg,#E8AE48 0%,#B98228 50%,#4A3714 100%)}' +
+      'html.crm:not([data-theme="light"]) .nzcb .nzc-now .ri{background:repeating-linear-gradient(135deg,rgba(59,178,132,.3) 0 5px,rgba(59,178,132,.1) 5px 10px);border-color:#3BB284}html.crm:not([data-theme="light"]) .nzcb .nzc-now .re{background:repeating-linear-gradient(135deg,rgba(232,174,72,.3) 0 5px,rgba(232,174,72,.1) 5px 10px);border-color:#E8AE48}' +
+      'html.crm:not([data-theme="light"]) .nzrb .card>.mu:first-child .sw2:nth-of-type(1){background:linear-gradient(180deg,#3BB284,#1A4A39)!important}html.crm:not([data-theme="light"]) .nzrb .card>.mu:first-child .sw2:nth-of-type(2){background:linear-gradient(180deg,#E8AE48,#4A3714)!important}}';
+    document.head.appendChild(st);
+  })();
 })();
