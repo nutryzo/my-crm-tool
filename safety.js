@@ -3024,16 +3024,24 @@
     }, true);
     sync();
   })();
-  /* ===== Reports cards = Finance cards (white card, thin colour bar on top, bold figure) ===== */
+  /* ===== Reports cards = Finance cards: light coloured cards, same text sizes ===== */
   (function () {
     var st = document.createElement('style');
+    var C = {
+      g: ['#D6EDE3', '#12352a'], b: ['#E3EFFB', '#1b3550'], y: ['#FBF1D2', '#3a2f12'], p: ['#EEE6F5', '#2f2545']
+    };
+    function bg(sel, k) {
+      return 'html.crm ' + sel + '{background:' + C[k][0] + '!important;border-color:transparent!important;box-shadow:none!important}' +
+        'html.crm[data-theme="dark"] ' + sel + '{background:' + C[k][1] + '!important}' +
+        '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) ' + sel + '{background:' + C[k][1] + '!important}}';
+    }
     st.textContent =
-      'html.crm .nzrp .stat{background:var(--cd)!important;border:1px solid var(--bd)!important;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left}' +
-      'html.crm .nzrp .stat.t3{box-shadow:inset 0 3px 0 #4fb98a,var(--shc)!important}html.crm .nzrp .stat.t4{box-shadow:inset 0 3px 0 #4fb98a,var(--shc)!important}' +
-      'html.crm .nzrp .stat.t2{box-shadow:inset 0 3px 0 #e6b25c,var(--shc)!important}html.crm .nzrp .stat.t1{box-shadow:inset 0 3px 0 #8b7be0,var(--shc)!important}' +
+      bg('.nzrp .stat.t3', 'g') + bg('.nzrp .stat.t4', 'b') + bg('.nzrp .stat.t2', 'y') + bg('.nzrp .stat.t1', 'p') +
+      bg('.nzf3 .nzkc:nth-child(1)', 'g') + bg('.nzf3 .nzkc:nth-child(2)', 'b') + bg('.nzf3 .nzkc:nth-child(3)', 'y') +
+      'html.crm .nzrp .stat{border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left}' +
       'html.crm .nzrp .stat>span:first-child{color:var(--mu);font-size:14px;font-weight:500}' +
-      'html.crm .nzrp .stat b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}' +
-      'html.crm .nzrp .stat.t3 b{font-size:30px}' +
+      'html.crm .nzrp .stat b,html.crm .nzkc .hero{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}' +
+      '@media (max-width:759px){html.crm .card:has(> .fh .hero){background:#D6EDE3!important;border-color:transparent!important;box-shadow:none!important}html.crm[data-theme="dark"] .card:has(> .fh .hero){background:#12352a!important}}' +
       '@media (max-width:559px){html.crm .nzrp .stat{padding:14px 16px}html.crm .nzrp .stat b{font-size:22px}html.crm .nzrp .stat.t3 b{font-size:30px}}';
     document.head.appendChild(st);
   })();
