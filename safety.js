@@ -2984,6 +2984,35 @@
         if (l[i].getAttribute('data-nzf') !== f) l[i].setAttribute('data-nzf', f);
       }
     }
+    /* 3. Plain-text dates that are printed as 2026-10-09 */
+    var ISO = /(\d{4})-(\d{2})-(\d{2})/g;
+    function fixText(root) {
+      try {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+        while ((n = w.nextNode())) {
+          var pn = n.parentNode && n.parentNode.nodeName;
+          if (pn === 'SCRIPT' || pn === 'STYLE' || pn === 'TEXTAREA' || pn === 'OPTION') continue;
+          if (n.nodeValue.length > 9 && n.nodeValue.search(ISO) > -1) list.push(n);
+        }
+        list.forEach(function (t) {
+          t.nodeValue = t.nodeValue.replace(ISO, function (m, y, mo, d) {
+            return +mo >= 1 && +mo <= 12 ? d + '/' + MON[+mo - 1] + '/' + y : m;
+          });
+        });
+      } catch (e) { }
+    }
+    try {
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var a = ms[i].addedNodes;
+          for (var j = 0; j < a.length; j++) {
+            if (a[j].nodeType === 1) fixText(a[j]);
+            else if (a[j].nodeType === 3 && a[j].parentNode) fixText(a[j].parentNode);
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) { }
+    fixText(document.body);
     var q = 0;
     function later() { if (q) return; q = requestAnimationFrame(function () { q = 0; try { sync(); } catch (e) { } }); }
     try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
