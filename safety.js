@@ -285,7 +285,7 @@
       '.nzft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid var(--bd)}' +
       '.nzbulk{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,#022c22 0%,#054a37 55%,#065f46 100%);color:#fff}' +
       '.nzbulk .nzsp{flex:1}.nzbulk button{min-height:38px;border-radius:999px;font-size:13px;font-weight:600;padding:0 16px;width:auto}' +
-      '.nzbulk .nzbi2 svg{display:none}.nzbulk .w{background:#fff;color:#141414;border:0}.nzbulk .g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}' +
+      '.nzbulk .nzbi2 span{display:none}.nzbulk .nzbi2{width:40px;min-height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}.nzcard:has(.nzbulk) .nzdl{display:none}.nzbulk .w{background:#fff;color:#141414;border:0}.nzbulk .g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}' +
       '.nzpph{display:inline-flex}' +
       '.nzt .tag{white-space:nowrap}.nzpin{display:none}.nzbulk b,.nzbulk span{white-space:nowrap}.nzbulk button{padding:0 12px!important}' +
       '.nzhd .nzar,.nzhd .nzpy{font-size:12px}' +
@@ -437,8 +437,8 @@
         S.c.forEach(function (c) { if (sel[c.id]) { var d = cst(c).due; if (d > 0) { owe += d; if (c.phone) canRem++; } } });
         bulk = '<div class="nzbulk"><div style="display:flex;flex-direction:column;line-height:1.25"><b style="font-size:14px">' + nsel + ' selected</b>' + (owe ? '<span style="font-size:12px;opacity:.85">owe ' + inr(owe) + '</span>' : '') + '</div><span class="nzsp"></span>' +
           (canRem ? '<button class="w" onclick="nzRem()">' + ic('send', 16) + ' Reminder</button>' : '') +
-          '<button class="g nzbi2" aria-label="Download selected customers" onclick="nzPdf()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button>' +
-          '<button class="g nzbi2" aria-label="Clear selection" onclick="nzClr()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Clear</span></button></div>';
+          '<button class="g nzbi2" aria-label="Download selected customers" title="Download selected customers" onclick="nzPdf()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button>' +
+          '<button class="g nzbi2" aria-label="Clear selection" title="Clear selection" onclick="nzClr()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Clear</span></button></div>';
       }
       var hd = '<div class="nzhd"><div class="nzk"><button class="nzbx ' + (allOn ? 'on' : '') + '" aria-label="Select all" onclick="nzAll()">' + (allOn ? ic('check', 14) : '') + '</button></div>' +
         '<div><button onclick="cvs=\'name\';render()">Name ' + ic('chd', 13) + '</button></div><div class="nzar">Area</div><div class="nzpl">Plan</div><div class="nzpy">Payment</div>' +
@@ -855,7 +855,7 @@
       }).join('');
       var dts = NZS.per === 'custom' ? '<div class="nzsdt"><div><label for="nzsf">From</label><input id="nzsf" type="date" value="' + esc(NZS.fr) + '" onchange="nzStDate()"></div><div><label for="nzst">To</label><input id="nzst" type="date" value="' + esc(NZS.to) + '" onchange="nzStDate()"></div></div>' : '';
       m.innerHTML = '<div class="mdc nzdq"><h2 id="mdt">Download statement</h2><div class="mu">' + esc(NZS.c.name || '') + ' · pick how far back to go</div>' +
-        '<div class="nzsch" role="group" aria-label="Period">' + chips + '</div>' + '<div class="nzsel"><label for="nzsp">Period</label><select id="nzsp" onchange="nzStPer(this.value)">' + [['month', 'This month'], ['last', 'Last month'], ['3m', 'Last 3 months'], ['all', 'All time'], ['custom', 'Pick dates']].map(function (p) { return '<option value="' + p[0] + '"' + (NZS.per === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div>' + dts +
+        '<div class="nzsel"><label for="nzsp">' + ic('filter', 16) + ' Period</label><select id="nzsp" onchange="nzStPer(this.value)">' + [['month', 'This month'], ['last', 'Last month'], ['3m', 'Last 3 months'], ['all', 'All time'], ['custom', 'Pick dates']].map(function (p) { return '<option value="' + p[0] + '"' + (NZS.per === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div>' + dts +
         '<div class="nzdqi"><b>' + D.nDel + (D.nDel === 1 ? ' meal' : ' meals') + ' delivered</b><span>Outstanding ' + inr(D.out) + '</span><span>' + n + (n === 1 ? ' page' : ' pages') + '</span></div>' +
         '<div class="nzdqv"><img src="' + u[pg] + '" alt="Statement page ' + (pg + 1) + ' of ' + n + '"></div>' +
         '<div class="nzspn"><button class="s" aria-label="Previous page" onclick="nzStPg(-1)"' + (pg === 0 ? ' disabled' : '') + '>‹</button><span>Page ' + (pg + 1) + ' of ' + n + '</span><button class="s" aria-label="Next page" onclick="nzStPg(1)"' + (pg >= n - 1 ? ' disabled' : '') + '>›</button></div>' +
@@ -954,7 +954,7 @@
         '.nzdqi{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:12px 0 10px;font-size:14px;color:var(--mu)}.nzdqi b{color:var(--tx);font-size:15px}' +
         '.nzdqv{max-height:min(54vh,560px);overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:14px}' +
         '.nzsch{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.nzchip{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd);border-radius:999px;min-height:44px;padding:8px 14px;font-weight:500}.nzchip.on{background:var(--pr);color:var(--pt);border-color:var(--pr)}' +
-        '.nzsel{display:none}@media (max-width:559px){.nzsch{display:none}.nzsel{display:block;margin:12px 0}.nzsel select{min-height:48px}}' +
+        '.nzsch{display:none}.nzsel{display:block;margin:12px 0}.nzsel label{display:flex;align-items:center;gap:6px;font-weight:600}.nzsel select{min-height:46px}' +
         '.nzsdt{display:flex;gap:10px;margin:0 0 10px}.nzsdt>div{flex:1}.nzspn{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;font-size:14px;color:var(--mu)}.nzspn button{width:44px;min-height:44px;padding:0;border-radius:50%}.nzspn button:disabled{opacity:.4}' +
         '.nzdqv img{display:block;width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.14)}.nzdqv img+img{margin-top:12px}';
       document.head.appendChild(st);
@@ -1095,9 +1095,9 @@
       '.nzfn .card.fl{flex-wrap:nowrap;gap:10px}.nzfn .card.fl>span{flex:1;min-width:0}.nzfn .card.fl>button{flex:none;min-height:40px}' +
       '.nzfn .top>div:last-child button{min-height:46px;padding:0 20px}' +
       '.nzf3{display:none}.nzf-old{display:block}' +
-      '.nzk{flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 3px 0 var(--kc),var(--shc)}' +
-      'html .nzf3 .nzk.card{box-shadow:inset 0 3px 0 var(--kc),var(--shc);text-align:left;align-items:flex-start}' +
-      '.nzk .hero{font-size:30px;font-weight:800;letter-spacing:-.02em}.nzfn .card.fl .tag{white-space:nowrap}' +
+      '.nzkc{flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 3px 0 var(--kc),var(--shc)}' +
+      'html .nzf3 .nzkc.card{box-shadow:inset 0 3px 0 var(--kc),var(--shc);text-align:left;align-items:flex-start}' +
+      '.nzkc .hero{font-size:30px;font-weight:800;letter-spacing:-.02em}.nzfn .card.fl .tag{white-space:nowrap}' +
       '@media (min-width:560px){.nzf3{display:flex;gap:16px;margin-top:14px}.nzf-old{display:none}}' +
       '@media (max-width:559px){.nzfn .top{flex-wrap:wrap}.nzfn .top>div:last-child{width:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}.nzfn .nzrg .dn .dpb{padding:0 10px 0 6px;gap:8px}}';
     document.head.appendChild(st);
@@ -1127,7 +1127,7 @@
           var exp = /<span class="mu">Expenses<\/span><b[^>]*>([^<]*)<\/b>/.exec(old);
           if (lab && hero && inc && exp) {
             var k = function (l, v, sub, col, style) {
-              return '<div class="card nzk" style="--kc:' + col + '"><span class="mu">' + l + '</span><b class="hero" style="' + style + '">' + v + '</b><span class="mu">' + sub + '</span></div>';
+              return '<div class="card nzkc" style="--kc:' + col + '"><span class="mu">' + l + '</span><b class="hero" style="' + style + '">' + v + '</b><span class="mu">' + sub + '</span></div>';
             };
             var three = '<div class="nzf3">' +
               k(lab, hero[2], hero[4] || 'This period', lab === 'Loss' ? '#8b7be0' : '#4fb98a', hero[1]) +
