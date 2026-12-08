@@ -858,7 +858,7 @@ function profV(c){
 function menuV(c){return `<div class="card"><div class="row" style="margin:0"><button class="s" onclick="cv.v='edit';cv.menu=false;render()">Edit</button><button class="s" onclick="cv.tab='addresses';cv.menu=false;render()">Manage addresses</button><a class="btn s" href="tel:${String(c.phone).replace(/[^\d+]/g,'')}">Call</a><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${wa(c.phone)}">WhatsApp</a><button class="s" onclick="cv.tab='activity';cv.menu=false;render()">Add note</button><button class="d" onclick="arch()">${c.st==='Archived'?'Restore':'Archive'}</button></div><hr class="mhr"><div class="row" style="margin:0"><button class="d" onclick="openDel('${c.id}')">${ic('trash',18)}Delete customer</button></div></div>`}
 function arch(){const c=cby(cv.id);c.st=c.st==='Archived'?'Active':'Archived';lg(c,c.st==='Archived'?'Customer archived':'Customer restored');cv.menu=false;save();render()}
 function tabV(c,os,ps){
- const paid=ps.reduce((a,p)=>a+p.amt,0),bill=os.filter(o=>o.status!=='Rejected').reduce((a,o)=>a+o.amt,0),due=Math.max(0,bill-paid),T=cv.tab;
+ const paid=ps.reduce((a,p)=>a+p.amt,0),bill=os.filter(o=>o.status!=='Rejected'||/^CX:charged/.test(o.dlr||'')).reduce((a,o)=>a+o.amt,0),due=Math.max(0,bill-paid),T=cv.tab;
  if(T==='overview')return `<div class="grid"><div class="stat t1"><span>Total orders</span><b>${os.length}</b></div><div class="stat t2"><span>Delivered</span><b>${os.filter(o=>o.status==='Delivered').length}</b></div><div class="stat t4"><span>Paid</span><b>${inr(paid)}</b></div><div class="stat t3"><span>Outstanding</span><b>${inr(due)}</b></div></div>
  <div class="card" style="margin-top:10px"><b>Contact</b><div>${esc(c.phone)}${c.email?' · '+esc(c.email):''}</div><div class="mu">${esc(c.addr||'No address')}</div>${c.lat!=null?`<div><a href="${mapU({lat:c.lat,lng:c.lng})}" target="_blank" rel="noopener">View location in Google Maps</a></div>`:''}${c.note?`<div class="mu">${esc(c.note)}</div>`:''}${c.dins?`<div><b>Delivery instructions:</b> ${esc(c.dins)}</div>`:''}<div class="mu">Payment: ${c.pay}</div></div>
  <div class="row" style="margin:0 0 10px"><button onclick="cv.v='sched';cv.sel='';render()">Delivery schedule</button></div>
@@ -952,7 +952,7 @@ function planV(){
  <h2>Menu</h2><div class="card"><b>Salad meals</b>${m.s.map(x=>mi('s',x)).join('')||'<div class="mu">None yet.</div>'}<div style="height:10px"></div><b>Drinks</b>${m.d.map(x=>mi('d',x)).join('')||'<div class="mu">None yet.</div>'}</div>`;
 }
 const fd=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'-';
-const cst=c=>{const os=S.o.filter(o=>o.cid===c.id),paid=S.t.filter(t=>t.cid===c.id).reduce((a,t)=>a+t.amt,0),bill=os.filter(o=>o.status!=='Rejected').reduce((a,o)=>a+o.amt,0);return{n:os.length,paid,due:Math.max(0,bill-paid)}};
+const cst=c=>{const os=S.o.filter(o=>o.cid===c.id),paid=S.t.filter(t=>t.cid===c.id).reduce((a,t)=>a+t.amt,0),bill=os.filter(o=>o.status!=='Rejected'||/^CX:charged/.test(o.dlr||'')).reduce((a,o)=>a+o.amt,0);return{n:os.length,paid,due:Math.max(0,bill-paid)}};
 function listV(){
  const n=s=>S.c.filter(c=>s==='All'||c.st===s).length,tot=S.c.length||1;
  const w=new Date();w.setDate(w.getDate()-7);const wk=w.toLocaleDateString('en-CA'),nw=S.c.filter(c=>c.reg>=wk).length;
@@ -1002,7 +1002,7 @@ function home(){
   <div class="row"><button onclick="dv.meal=!dv.meal;render()">${dv.meal?'Hide':'View'} Today’s Meal</button><button class="s" onclick="openPlan(today())">Plan Today</button><button class="s" onclick="openPlan(nextD(today()))">Plan Tomorrow</button></div></div>`
   :`<div class="card" style="background:var(--p3)"><div class="top"><b>Today’s meal</b><span class="badge w">Not planned</span></div><div class="mu" style="margin:6px 0">No meal planned for today.</div><div class="row"><button onclick="openPlan(today())">Plan Today’s Meal</button><button class="s" onclick="openPlan(nextD(today()))">Plan Tomorrow</button></div></div>`;
  const yd=new Date();yd.setDate(yd.getDate()-1);const Y=yd.toLocaleDateString('en-CA'),pr=iT-eT,df=pr-(sumT('Income',d=>d===Y)-sumT('Expense',d=>d===Y));
- const ov=tod.filter(o=>o.status!=='Rejected').reduce((a,o)=>a+o.amt,0),pc=ov?Math.min(100,Math.round(iT/ov*100)):0,tt=iT+eT,ents=S.t.filter(x=>x.date===T).slice(0,3);
+ const ov=tod.filter(o=>o.status!=='Rejected'||/^CX:charged/.test(o.dlr||'')).reduce((a,o)=>a+o.amt,0),pc=ov?Math.min(100,Math.round(iT/ov*100)):0,tt=iT+eT,ents=S.t.filter(x=>x.date===T).slice(0,3);
  const money=`<div class="act" style="margin-top:10px"><div class="top"><b>Today’s money</b><button class="lnk" onclick="goF()">Open finance</button></div>
  <div class="mgrid"><div><span class="mu">Income</span><b class="mv" style="color:var(--pr)">${inr(iT)}</b></div><div><span class="mu">Expenses</span><b class="mv">${inr(eT)}</b></div><div><span class="mu">${pr<0?'Loss':'Profit'}</span><b class="mv" style="color:${pr<0?'var(--wn)':'var(--pr)'}">${inr(pr)}</b><span class="mu">${df===0?'Same as yesterday':(df>0?'▲ ':'▼ ')+inr(Math.abs(df))+' vs yesterday'}</span></div></div>
  <div class="sbar" role="img" aria-label="Income compared with expenses">${tt?`<i style="flex:${iT};background:var(--p4)"></i><i style="flex:${eT};background:var(--p1)"></i>`:''}</div>
@@ -1054,7 +1054,7 @@ function home(){
  const un=S.o.filter(o=>o.date===T&&open(o)&&!o.sid).length,out=S.c.reduce((a,c)=>a+cst(c).due,0);
  const iP=sumT('Income',inP),eP=sumT('Expense',inP),pr=iP-eP,tt=iP+eP;
  const yd=new Date();yd.setDate(yd.getDate()-1);const Y=yd.toLocaleDateString('en-CA'),df=pr-(sumT('Income',d=>d===Y)-sumT('Expense',d=>d===Y));
- const ov=ordP.filter(o=>o.status!=='Rejected').reduce((a,o)=>a+o.amt,0),pc=ov?Math.min(100,Math.round(iP/ov*100)):0,ents=S.t.filter(x=>x.date===T).slice(0,3);
+ const ov=ordP.filter(o=>o.status!=='Rejected'||/^CX:charged/.test(o.dlr||'')).reduce((a,o)=>a+o.amt,0),pc=ov?Math.min(100,Math.round(iP/ov*100)):0,ents=S.t.filter(x=>x.date===T).slice(0,3);
  const rw=wd.map((d,k)=>{const os=S.o.filter(o=>o.date===wk[k]);return{t:k===6,l:d.toLocaleDateString('en-IN',{weekday:'short'}).slice(0,3),dn:os.filter(o=>o.status==='Delivered').length,op:os.filter(o=>o.status!=='Delivered').length}}),mx=Math.max(1,...rw.map(r=>r.dn+r.op));
  const chip=(i,l,n,k)=>`<button class="s" style="border:1px solid var(--bd)" onclick="goT(${k})">${ic(i,18)}${l} ${n}</button>`;
  return `<div class="mu">Nutryzo · Admin dashboard</div><h1 class="big" style="margin-bottom:2px">Dashboard</h1><div class="mu" style="margin-bottom:16px">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
@@ -3230,7 +3230,7 @@ function planCard(c){const p=cPlan(c),dl=daysLeft(c);
 
 /* money box */
 function moneyCard(c){const s=cst(c),ps=S.t.filter(t=>t.cid===c.id),paid=s.paid,lp=ps.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at||'').localeCompare(String(a.at||'')))[0];
- const os=S.o.filter(o=>o.cid===c.id&&o.status!=='Rejected'),billed=os.reduce((a,o)=>a+o.amt,0),ahead=Math.max(0,paid-billed);
+ const os=S.o.filter(o=>o.cid===c.id&&(o.status!=='Rejected'||/^CX:charged/.test(o.dlr||''))),billed=os.reduce((a,o)=>a+o.amt,0),ahead=Math.max(0,paid-billed);
  const big=s.due>0?`<div class="cpb x">${inr(s.due)} <span class="cpof">to pay</span></div>`:ahead>0?`<div class="cpb g">${inr(ahead)} <span class="cpof">paid ahead</span></div>`:paid||billed?'<div class="cpb g">All paid</div>':'<div class="cpb">Nothing due</div>';
  const last=lp?`Last payment ${inr(lp.amt)}${lp.meth?' by '+esc(lp.meth):''} on ${isD(lp.date)}`:'No payments yet';
  return `<div class="card cpc"><div class="cph"><span class="cpi">${ic('wallet',18)}</span><b>Money</b></div>${big}<div class="mu">${last}</div><div class="mu cps">Billed ${inr(billed)} · Paid ${inr(paid)}</div>
