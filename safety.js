@@ -285,14 +285,14 @@
       '.nzft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-top:1px solid var(--bd)}' +
       '.nzbulk{display:flex;align-items:center;gap:12px;margin:0 14px 12px;padding:10px 14px;border-radius:16px;background:linear-gradient(120deg,#022c22 0%,#054a37 55%,#065f46 100%);color:#fff}' +
       '.nzbulk .nzsp{flex:1}.nzbulk button{min-height:38px;border-radius:999px;font-size:13px;font-weight:600;padding:0 16px;width:auto}' +
-      '.nzbulk .w{background:#fff;color:#141414;border:0}.nzbulk .g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}' +
+      '.nzbulk .nzbi2 svg{display:none}.nzbulk .w{background:#fff;color:#141414;border:0}.nzbulk .g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}' +
       '.nzpph{display:inline-flex}' +
       '.nzt .tag{white-space:nowrap}.nzpin{display:none}.nzbulk b,.nzbulk span{white-space:nowrap}.nzbulk button{padding:0 12px!important}' +
       '.nzhd .nzar,.nzhd .nzpy{font-size:12px}' +
       /* phone */
       '@media (max-width:559px){' +
       '.nzhd{display:none}' +
-      '.nzbar .pw:first-of-type,.nzbar .pw#nzf{flex:1}.nzbar .pw#nzf .pt{width:100%}.nzsl,.nzdl{display:none!important}.nzbar .pw .pt{min-width:0}' +
+      '.nzbar .pw:first-of-type,.nzbar .pw#nzf{flex:1}.nzbar .pw#nzf .pt{width:100%}.nzsl{display:none!important}.nzdl{width:42px!important;height:42px!important;flex:none}.nzbar .pw .pt{min-width:0}' +
       '.nzrow{grid-template-columns:1fr auto 28px;grid-template-areas:"n du ac" "n st ac";gap:4px 12px;padding:10px 14px;min-height:76px}' +
       '.nzcard.nzsel .nzrow{grid-template-columns:28px 1fr auto 28px;grid-template-areas:"k n du ac" "k n st ac"}' +
       '.nzk{grid-area:k}.nzn{grid-area:n}.nzdu{grid-area:du;justify-self:end;align-self:end}.nzdu.z{display:none}.nzst{grid-area:st;justify-self:end;align-self:start}.nzac{grid-area:ac}' +
@@ -300,7 +300,7 @@
       '.nzcard.nzsel .nzk{display:flex}.nzcard.nzsel .nzac{display:none}' +
       '.nzpl,.nzar,.nzpy,.nzac .nzc,.nzco{display:none!important}' +
       '.nzs2{display:block}' +
-      '.nzbulk{position:fixed;left:12px;right:12px;bottom:92px;z-index:40;box-shadow:0 12px 30px rgba(2,44,34,.35);margin:0;border-radius:20px;gap:6px;padding:10px 12px}.nzbulk button{padding:0 11px!important;font-size:12.5px}.nzbulk button svg{display:none}' +
+      '.nzbulk{position:fixed;left:12px;right:12px;bottom:92px;z-index:40;box-shadow:0 12px 30px rgba(2,44,34,.35);margin:0;border-radius:20px;gap:6px;padding:10px 12px}.nzbulk button{padding:0 11px!important;font-size:12.5px}.nzbulk .w svg{display:none}.nzbulk .nzbi2 span{display:none}.nzbulk .nzbi2 svg{display:block}.nzbulk .nzbi2{width:40px;min-height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}' +
       '}' +
       /* tablet */
       '@media (min-width:560px){' +
@@ -437,8 +437,8 @@
         S.c.forEach(function (c) { if (sel[c.id]) { var d = cst(c).due; if (d > 0) { owe += d; if (c.phone) canRem++; } } });
         bulk = '<div class="nzbulk"><div style="display:flex;flex-direction:column;line-height:1.25"><b style="font-size:14px">' + nsel + ' selected</b>' + (owe ? '<span style="font-size:12px;opacity:.85">owe ' + inr(owe) + '</span>' : '') + '</div><span class="nzsp"></span>' +
           (canRem ? '<button class="w" onclick="nzRem()">' + ic('send', 16) + ' Reminder</button>' : '') +
-          '<button class="g" onclick="nzPdf()">Download</button>' +
-          '<button class="g" onclick="nzClr()">Clear</button></div>';
+          '<button class="g nzbi2" aria-label="Download selected customers" onclick="nzPdf()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button>' +
+          '<button class="g nzbi2" aria-label="Clear selection" onclick="nzClr()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Clear</span></button></div>';
       }
       var hd = '<div class="nzhd"><div class="nzk"><button class="nzbx ' + (allOn ? 'on' : '') + '" aria-label="Select all" onclick="nzAll()">' + (allOn ? ic('check', 14) : '') + '</button></div>' +
         '<div><button onclick="cvs=\'name\';render()">Name ' + ic('chd', 13) + '</button></div><div class="nzar">Area</div><div class="nzpl">Plan</div><div class="nzpy">Payment</div>' +
@@ -2376,7 +2376,7 @@
       '@media (prefers-color-scheme:dark){html.crm:not([data-theme="light"]) .toast{background:#1d3128;border-color:#2d4a3b}}' +
       '.crm .toast button{display:inline-flex;align-items:center;gap:0!important;column-gap:0!important;min-height:40px;padding:0 16px;border-radius:999px;background:#d6ede3;color:#03382b;text-decoration:none;font-weight:800;border:0;white-space:nowrap}' +
       '.crm .toast button span{display:inline;margin:0;padding:0;font-variant-numeric:tabular-nums}' +
-            '.crm .toast .tbar{height:3px;background:#8be0b5;opacity:.9}';
+            '.crm .toast .tbar{height:3px;background:#8be0b5;opacity:.9}.crm .toast{z-index:60}@media (max-width:559px){.crm .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px);width:max-content;white-space:normal;overflow-wrap:anywhere;border-radius:20px;font-size:14px;line-height:1.35}}';
     document.head.appendChild(st);
   })();
   /* ===== Stat cards: no coloured top stroke on any page, only a featured card keeps its colour ===== */
