@@ -2943,4 +2943,58 @@
     var oR = render;
     render = function () { var r = oR.apply(this, arguments); try { fix(); } catch (e) { } return r; };
   })();
+  /* ===== Date format: dd/Mon/yyyy everywhere (08/Dec/2026) ===== */
+  (function () {
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+
+    /* 1. Dates shown as text: any date that has a day and a month name */
+    var orig = Date.prototype.toLocaleDateString;
+    Date.prototype.toLocaleDateString = function (loc, o) {
+      try {
+        if (o && o.day && (o.month === 'short' || o.month === 'long') && !isNaN(this.getTime())) {
+          var t = p2(this.getDate()) + '/' + MON[this.getMonth()];
+          if (o.year) t += '/' + this.getFullYear();
+          if (o.weekday) t = (o.weekday === 'long' ? WDL : WD)[this.getDay()] + ', ' + t;
+          return t;
+        }
+      } catch (e) { }
+      return orig.apply(this, arguments);
+    };
+
+    /* 2. Date boxes (calendar inputs): show dd/Mon/yyyy instead of the browser's own format */
+    var st = document.createElement('style');
+    st.textContent =
+      'input[type=date][data-nzf]::-webkit-datetime-edit{display:none}' +
+      'input[type=date][data-nzf]::before{content:attr(data-nzf);flex:1;text-align:left}' +
+      'input[type=date][data-nzf="dd/Mon/yyyy"]::before{opacity:.5}' +
+      'input[type=date][data-nzf]{cursor:pointer;display:flex;align-items:center}';
+    document.head.appendChild(st);
+
+    function fmt(v) {
+      var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || '');
+      return m ? m[3] + '/' + MON[+m[2] - 1] + '/' + m[1] : 'dd/Mon/yyyy';
+    }
+    function sync() {
+      var l = document.querySelectorAll('input[type=date]');
+      for (var i = 0; i < l.length; i++) {
+        var f = fmt(l[i].value);
+        if (l[i].getAttribute('data-nzf') !== f) l[i].setAttribute('data-nzf', f);
+      }
+    }
+    var q = 0;
+    function later() { if (q) return; q = requestAnimationFrame(function () { q = 0; try { sync(); } catch (e) { } }); }
+    try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    document.addEventListener('input', later, true);
+    document.addEventListener('change', later, true);
+    setInterval(later, 600);
+    /* tap anywhere on the box opens the calendar */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'INPUT' && t.type === 'date' && t.showPicker) { try { t.showPicker(); } catch (x) { } }
+    }, true);
+    sync();
+  })();
 })();
