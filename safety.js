@@ -2753,30 +2753,36 @@
     window.addEventListener('popstate', function () { if (open) { popping = true; md.hidden = true; open = false; popping = false; } });
   })();
 
-  /* ===== Plan meals: choose which customers get the plan, edit every amount, "Previous Plan" ===== */
+  /* ===== Plan meals: choose which customers get the plan, edit every amount, "Previous Plan" =====
+     Works with the Bowls control from bowls.js: it only adds a tick box to each row, never rebuilds the rows. */
   (function () {
     if (typeof calc !== 'function' || typeof loadPn !== 'function' || typeof render !== 'function') return;
     var css =
-      '.nzpk{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--bd)}.nzpk:last-child{border:0}' +
-      '.nzpk .nzpn{flex:1;min-width:0}.nzpk .nzpn b{display:block}.nzpk .nzpn span{font-size:12px}' +
-      '.nzpk.off .nzpn,.nzpk.off .nzpa{opacity:.45}.nzpk .nzbx{width:24px;height:24px;border-radius:8px;flex:none}' +
-      '.nzpa{display:flex;gap:8px;align-items:center}.nzpa label{margin:0;display:block}.nzpa label span{display:block;font-size:11px;margin-bottom:2px}' +
-      '.nzpa label:only-child span{display:none}.nzpa input.pin{width:92px;min-height:40px;border-radius:12px;text-align:right;margin:0}' +
-      '.nzph{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--bd)}.nzph b{flex:1}' +
-      '.nzph button.lnk{white-space:nowrap}';
+      '.prow.nzpr{display:flex;align-items:center;gap:12px;justify-content:flex-start}' +
+      '.prow.nzpr>.nzbx+div{flex:1;min-width:0}.prow.nzpr>.pr2{margin-left:auto}' +
+      '.prow.nzoff>div,.prow.nzoff>.pr2{opacity:.45}' +
+      '.nzpr .nzbx{width:24px;height:24px;border-radius:8px;flex:none}' +
+      '.nzph{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--bd)}.nzph b{flex:1}.nzph button.lnk{white-space:nowrap}' +
+      '.nzph .nzbx{width:24px;height:24px;border-radius:8px;flex:none}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-    // 1. only the ticked customers get the plan: calc() is what Apply, the totals and the kitchen counts all use
+    function qty(id) { var n = Math.round(Number(pn.q && pn.q[id]) || 1); return Math.max(1, n); }
+
+    // 1. only the ticked customers get the plan. Apply, the totals and the kitchen counts all go through calc()
     var oCalc = calc;
     calc = function () {
       var r = oCalc.apply(this, arguments), sk = (typeof pn !== 'undefined' && pn.skip) || [];
       if (!sk.length) return r;
+      var gone = r.el.filter(function (c) { return sk.indexOf(c.id) >= 0; });
+      if (!gone.length) return r;
       var el = r.el.filter(function (c) { return sk.indexOf(c.id) < 0; });
       var dcs = r.dk ? el.filter(function (c) { return pn.dc.indexOf(c.id) >= 0; }) : [];
-      var mr = r.sl ? el.reduce(function (a, c) { return a + pr(c, 'm').p; }, 0) : 0;
-      var dr = dcs.reduce(function (a, c) { return a + pr(c, 'd').p; }, 0);
-      var ds = (r.sl ? el.reduce(function (a, c) { return a + Math.max(0, pn.std - pr(c, 'm').p); }, 0) : 0) + dcs.reduce(function (a, c) { return a + Math.max(0, pn.dstd - pr(c, 'd').p); }, 0);
-      return Object.assign({}, r, { el: el, dcs: dcs, mr: mr, dr: dr, ds: ds });
+      var mr = r.mr, dr = r.dr, ds = r.ds;
+      gone.forEach(function (c) {
+        if (r.sl) { var m = pr(c, 'm').p; mr -= m * qty(c.id); ds -= Math.max(0, pn.std - m); }
+        if (r.dk && pn.dc.indexOf(c.id) >= 0) { var d = pr(c, 'd').p; dr -= d; ds -= Math.max(0, pn.dstd - d); }
+      });
+      return Object.assign({}, r, { el: el, dcs: dcs, mr: Math.round(mr * 100) / 100, dr: dr, ds: ds });
     };
 
     // 2. a saved plan remembers who it went to (p.sc), so reopening it shows the same ticks
@@ -2802,39 +2808,46 @@
       render();
     };
 
-    // 3. after the plan page draws, swap the Prices list for one with ticks and an amount box for everyone
-    function fix() {
-      var app = document.getElementById('app'); if (!app || typeof pn === 'undefined' || pn.v === 'list' || pn.v === 'week') return;
-      var prev = app.querySelector('button[onclick="dupPrev()"]'); if (prev) prev.textContent = 'Previous Plan';
-      var stps = app.querySelectorAll('.stp'), s3 = null;
-      for (var i = 0; i < stps.length; i++) { var n = stps[i].querySelector('i'); if (n && n.textContent.trim() === '3') s3 = stps[i]; }
-      if (!s3) return;
-      var card = s3.nextElementSibling; if (!card || !card.classList.contains('card')) return;
-      var all = eligible(pn.date), sk = pn.skip || [], on = all.filter(function (c) { return sk.indexOf(c.id) < 0; });
-      var sl = S.menu.s.find(function (x) { return x.id === pn.salad; }), dk = S.menu.d.find(function (x) { return x.id === pn.drink; });
-      var nsp = 0;
-      var rows = all.map(function (c) {
-        var sel = sk.indexOf(c.id) < 0, m = sl ? pr(c, 'm') : null, d = dk && pn.dc.indexOf(c.id) >= 0 ? pr(c, 'd') : null;
-        if (sel && ((m && m.t !== 'Standard') || (d && d.t !== 'Standard'))) nsp++;
-        var tag = (m && m.t !== 'Standard') ? ' · ' + m.t : '';
-        var inputs = '';
-        if (m) inputs += '<label><span class="mu">Meal ₹</span><input class="pin" type="number" inputmode="decimal" min="0" aria-label="Meal price for ' + esc(c.name) + '" value="' + m.p + '" onchange="setP(\'m\',\'' + c.id + '\',this.value)"></label>';
-        if (d) inputs += '<label><span class="mu">Drink ₹</span><input class="pin" type="number" inputmode="decimal" min="0" aria-label="Drink price for ' + esc(c.name) + '" value="' + d.p + '" onchange="setP(\'d\',\'' + c.id + '\',this.value)"></label>';
-        return '<div class="nzpk ' + (sel ? '' : 'off') + '"><button class="nzbx ' + (sel ? 'on' : '') + '" aria-label="' + (sel ? 'Remove ' : 'Add ') + esc(c.name) + '" onclick="nzPkTog(\'' + c.id + '\')">' + (sel ? ic('check', 16) : '') + '</button>' +
-          '<div class="nzpn"><b>' + esc(c.name) + '</b><span class="mu">' + esc(c.num || '') + tag + '</span></div><div class="nzpa">' + inputs + '</div></div>';
-      }).join('');
-      var head = '<div class="nzph"><button class="nzbx ' + (on.length === all.length && all.length ? 'on' : '') + '" aria-label="Select all" onclick="nzPkAll(' + (on.length === all.length ? 'false' : 'true') + ')">' + (on.length === all.length && all.length ? ic('check', 16) : '') + '</button><b>' + on.length + ' of ' + all.length + ' selected</b>' +
-        '<button class="lnk" onclick="nzPkAll(true)">Select all</button></div>';
-      card.innerHTML = head + (rows || '<div class="mu">No eligible customers.</div>');
-      var sp = s3.querySelector('span'); if (sp) sp.textContent = 'tick who gets this plan, tap an amount to edit it';
-    }
-
     var oApply = applyPlan;
     applyPlan = function (draft) {
       var c = calc();
       if (!draft && c.sl && !c.dk && !c.el.length) return perr('Tick at least one customer.');
       return oApply.apply(this, arguments);
     };
+
+    function box(on, label, fn) {
+      return '<button class="nzbx ' + (on ? 'on' : '') + '" aria-label="' + label + '" onclick="' + fn + '">' + (on ? ic('check', 16) : '') + '</button>';
+    }
+
+    // 3. after the plan page draws: tick boxes on each Prices row, a Select all row, and the Previous Plan name
+    function fix() {
+      var app = document.getElementById('app'); if (!app || typeof pn === 'undefined' || pn.v === 'list' || pn.v === 'week') return;
+      var prev = app.querySelector('button[onclick="dupPrev()"]'); if (prev) prev.textContent = 'Previous Plan';
+      var stps = app.querySelectorAll('.stp'), s3 = null;
+      for (var i = 0; i < stps.length; i++) { var n = stps[i].querySelector('i'); if (n && n.textContent.trim() === '3') s3 = stps[i]; }
+      if (!s3) return;
+      var card = s3.nextElementSibling; if (!card || !card.classList.contains('card') || card.querySelector('.nzph')) return;
+      var all = eligible(pn.date), sk = pn.skip || [];
+      var rows = {};
+      Array.prototype.forEach.call(card.querySelectorAll('.prow'), function (row) {
+        var inp = row.querySelector('input.pin'), m = inp && /setP\('[md]','([^']+)'/.exec(inp.getAttribute('onchange') || '');
+        if (!m) return;
+        rows[m[1]] = row; row.classList.add('nzpr');
+        row.insertBefore(document.createRange().createContextualFragment(box(true, 'Remove ' + esc(cby(m[1]).name), "nzPkTog('" + m[1] + "')")), row.firstChild);
+      });
+      // customers who are un-ticked have no price row from the page, so draw a dimmed one for them
+      var anchor = card.querySelector('.prow'), host = anchor ? anchor.parentNode : card;
+      all.forEach(function (c) {
+        if (sk.indexOf(c.id) < 0 || rows[c.id]) return;
+        var d = document.createElement('div'); d.className = 'fl prow nzpr nzoff';
+        d.innerHTML = box(false, 'Add ' + esc(c.name), "nzPkTog('" + c.id + "')") + '<div><b>' + esc(c.name) + '</b><div class="mu" style="font-size:12px">' + esc(c.num || '') + ' · not in this plan</div></div>';
+        host.insertBefore(d, host.querySelector('.row') || null);
+      });
+      var on = all.length - sk.filter(function (id) { return all.some(function (c) { return c.id === id; }); }).length;
+      var h = document.createElement('div'); h.className = 'nzph';
+      h.innerHTML = box(on === all.length && all.length > 0, 'Select all', 'nzPkAll(' + (on === all.length ? 'false' : 'true') + ')') + '<b>' + on + ' of ' + all.length + ' selected</b><button class="lnk" onclick="nzPkAll(true)">Select all</button>';
+      card.insertBefore(h, card.firstChild);
+    }
     var oR = render;
     render = function () { var r = oR.apply(this, arguments); try { fix(); } catch (e) { } return r; };
   })();
