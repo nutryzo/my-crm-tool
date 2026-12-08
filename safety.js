@@ -2851,4 +2851,96 @@
     var oR = render;
     render = function () { var r = oR.apply(this, arguments); try { fix(); } catch (e) { } return r; };
   })();
+
+  /* ===== Plan meals: Pick date takes a From and a To date, and one Apply plans every day in between ===== */
+  (function () {
+    if (typeof loadPn !== 'function' || typeof applyPlan !== 'function' || typeof render !== 'function') return;
+    var MAXD = 31;
+    var st = document.createElement('style');
+    st.textContent = '.nzrg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:12px 16px;border-radius:16px;background:var(--p4,#e3f1ea)}.nzrg b{flex:1;min-width:180px}.nzrg button{min-height:40px}' +
+      '.nzrd{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.nzrd label{margin:0}.nzrd input{width:100%;min-height:46px}';
+    document.head.appendChild(st);
+
+    // a range belongs to one planning session; picking Today, Tomorrow or a single date clears it
+    var oLoad = loadPn;
+    loadPn = function () { if (!window.__nzKeep) pn.range = null; return oLoad.apply(this, arguments); };
+
+    function days(r) {
+      var out = [], n = 0, d = r.from;
+      while (d <= r.to && n < MAXD) { out.push(d); d = addDay(d, 1); n++; }
+      return out;
+    }
+    function lab(r) { var n = days(r).length; return fd(r.from) + ' to ' + fd(r.to) + ' · ' + n + (n === 1 ? ' day' : ' days'); }
+
+    window.nzRangeOpen = function () {
+      var m = document.getElementById('md'); if (!m) return;
+      var f = (pn.range && pn.range.from) || pn.date || today(), t = (pn.range && pn.range.to) || f;
+      m.innerHTML = '<div class="mdc" style="max-width:420px"><h2 id="mdt">Pick dates</h2><div class="mu">Choose one day, or a From and a To date to plan several days at once.</div>' +
+        '<div class="nzrd"><label for="nzrf">From<input type="date" id="nzrf" value="' + f + '"></label><label for="nzrt">To<input type="date" id="nzrt" value="' + t + '"></label></div>' +
+        '<p class="err" id="nzrer" role="alert"></p><div class="row"><button class="s" onclick="closeMd()">Cancel</button><button onclick="nzRangeSet()">' + ic('check', 18) + 'Use these dates</button></div></div>';
+      m.hidden = false;
+    };
+    window.nzRangeSet = function () {
+      var f = document.getElementById('nzrf').value, t = document.getElementById('nzrt').value, e = document.getElementById('nzrer');
+      if (!f || !t) { e.textContent = 'Choose both dates.'; return; }
+      if (t < f) { e.textContent = 'The To date must be the same day or after the From date.'; return; }
+      if (days({ from: f, to: t }).length >= MAXD && addDay(f, MAXD - 1) < t) { e.textContent = 'You can plan up to ' + MAXD + ' days at a time.'; return; }
+      closeMd();
+      pickD(f);
+      if (t > f) { pn.range = { from: f, to: t }; render(); }
+    };
+    window.nzRangeClear = function () { pn.range = null; render(); };
+
+    // Apply (or Save draft) once for every day in the range
+    var oApply = applyPlan;
+    function run(draft) {
+      var r = pn.range, ds = days(r), first = ds[0], made = 0, skipped = 0;
+      window.__nzKeep = true;
+      try {
+        ds.forEach(function (d) {
+          pn.date = d;
+          var c = calc();
+          if (!c.sl && !c.dk) return;
+          oApply.call(null, draft);
+          made++;
+        });
+      } finally { window.__nzKeep = false; }
+      pn.date = first;
+      var k = S.o.filter(function (o) { return o.pl && o.pl >= first && o.pl <= ds[ds.length - 1] && o.status !== 'Rejected'; }).length;
+      pn.st = draft ? 'Draft' : 'Applied';
+      pn.msg = (draft ? 'Draft saved' : 'Applied') + ' for ' + made + (made === 1 ? ' day' : ' days') + ' (' + fd(first) + ' to ' + fd(ds[ds.length - 1]) + ')' + (draft ? '. No orders were created yet.' : ': ' + k + ' orders in total.');
+      save(); render(); window.scrollTo(0, 0);
+    }
+    window.nzRangeRun = function (draft) { closeMd(); run(!!draft); };
+    applyPlan = function (draft) {
+      if (!pn.range) return oApply.apply(this, arguments);
+      var c = calc();
+      if (!c.sl && !c.dk) return perr('Choose a salad meal or a drink.');
+      if (c.dk && !pn.dc.length) return perr('Select the customers who get the drink.');
+      if (!draft && c.sl && !c.dk && !c.el.length) return perr('Tick at least one customer.');
+      var ds = days(pn.range), ex = ds.filter(function (d) { return S.plan[d]; });
+      var m = document.getElementById('md');
+      if (ex.length && m) {
+        m.innerHTML = '<div class="mdc" style="max-width:440px"><h2 id="mdt">Replace ' + ex.length + (ex.length === 1 ? ' plan?' : ' plans?') + '</h2><div class="mu">' + ex.map(fd).join(', ') + (ex.length === 1 ? ' already has a plan.' : ' already have plans.') + ' Orders that are not on the way yet will be replaced. Delivered orders stay as they are.</div>' +
+          '<div class="row"><button class="s" onclick="closeMd()">Cancel</button><button onclick="nzRangeRun(' + (draft ? 'true' : 'false') + ')">' + ic('check', 18) + (draft ? 'Save draft' : 'Apply') + ' for ' + ds.length + ' days</button></div></div>';
+        m.hidden = false; return;
+      }
+      run(draft);
+    };
+
+    function fix() {
+      var app = document.getElementById('app'); if (!app || typeof pn === 'undefined' || pn.v === 'list' || pn.v === 'week') return;
+      var pk = app.querySelector('button[onclick="pkD(\'pd-in\')"]');
+      if (pk) { pk.setAttribute('onclick', 'nzRangeOpen()'); if (pn.range) { var sp = pk.querySelector('span'); if (sp) sp.textContent = fs(pn.range.from) + ' to ' + fs(pn.range.to); pk.classList.add('on'); var seg = pk.parentNode; Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { if (b !== pk) b.classList.remove('on'); }); } }
+      if (pn.range) { var pm = app.querySelector('.pbar .mu'); if (pm && pm.textContent.indexOf('per day') < 0) pm.textContent += ' per day · ' + days(pn.range).length + ' days'; }
+      if (pn.range && !app.querySelector('.nzrg')) {
+        var host = pk && pk.closest('.pw'); if (!host) return;
+        var d = document.createElement('div'); d.className = 'nzrg';
+        d.innerHTML = '<b>Planning ' + lab(pn.range) + '</b><button class="s" onclick="nzRangeOpen()">Change</button><button class="s" onclick="nzRangeClear()">Use one day</button>';
+        host.parentNode.insertBefore(d, host.nextSibling);
+      }
+    }
+    var oR = render;
+    render = function () { var r = oR.apply(this, arguments); try { fix(); } catch (e) { } return r; };
+  })();
 })();
