@@ -104,6 +104,7 @@
     act(msg, function () {
       var x = S.o.find(function (y) { return y.id === id; });
       if (x.status === 'Delayed' || x.status === 'Rejected') x.dlr = '';
+      if (x.status === 'Rejected') { x.cc = false; x.inf = ''; }
       x.status = t; stamp(x);
     });
   };
@@ -672,7 +673,7 @@
     function nzRs(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
     function nzSD(c, per, fr, to) {
       var R = nzRange(per, fr, to);
-      var os = S.o.filter(function (o) { return o.cid === c.id && o.status !== 'Rejected'; }).sort(function (x, y) { return String(x.date).localeCompare(String(y.date)) || String(x.id).localeCompare(String(y.id)); });
+      var os = S.o.filter(function (o) { return o.cid === c.id && (o.status !== 'Rejected' || /^CX:charged/.test(o.dlr || '')); }).sort(function (x, y) { return String(x.date).localeCompare(String(y.date)) || String(x.id).localeCompare(String(y.id)); });
       var pool = S.t.filter(function (t) { return t.cid === c.id && t.type === 'Income'; }).reduce(function (a, t) { return a + (Number(t.amt) || 0); }, 0), pa = {}, totOut = 0;
       os.forEach(function (o) { if (o.status === 'Delivered') { var a = Math.min(pool, Number(o.amt) || 0); pa[o.id] = a; pool -= a; totOut += (Number(o.amt) || 0) - a; } });
       var inR = function (d) { return d && d >= R.a && d <= R.b; }, rows = [], od = {};
@@ -2063,7 +2064,7 @@
       return r;
     }
     function prCost(c, d) {
-      var os = S.o.filter(function (o) { return o.cid === c.id && o.date === d && o.status !== 'Rejected'; });
+      var os = S.o.filter(function (o) { return o.cid === c.id && o.date === d && (o.status !== 'Rejected' || /^CX:charged/.test(o.dlr || '')); });
       return os.length ? os.reduce(function (a, o) { return a + (Number(o.amt) || 0); }, 0) : c2Price(c);
     }
     window.nzPrN = function () {
@@ -2163,7 +2164,7 @@
       if (cache && cache.id === c.id && cache.k === window.nzPayTick) return cache.m;
       var T = today(), mine = S.t.filter(function (t) { return t.cid === c.id; });
       var paid = mine.reduce(function (a, t) { return a + (Number(t.amt) || 0); }, 0);
-      var os = S.o.filter(function (o) { return o.cid === c.id && o.status !== 'Rejected'; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); });
+      var os = S.o.filter(function (o) { return o.cid === c.id && (o.status !== 'Rejected' || /^CX:charged/.test(o.dlr || '')); }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); });
       var end = c.kind === 'Trial' ? '' : planEnd(c), H = new Set(c.hol || []), pr = c2Price(c);
       var d = {}, last = '', cred = {}, pcred = {}, cb = {}, cba = {}, pre = {}, tg = {}, tgi = {}, chunks = [], shares = {};
       /* money chosen for one day goes to that day first (only that day's cost, the rest is used as usual) */
@@ -3050,10 +3051,11 @@
     if (typeof rowMenu !== 'function' || typeof delO !== 'function' || typeof setS !== 'function') return;
     var _delO = delO, _setS = setS;
     var REASONS = ['Customer asked', 'On holiday', 'Wrong plan', 'Other'];
-    var F = { id: '', mode: 'cancel', reason: 'Customer asked', wa: true };
+    var F = { id: '', mode: 'cancel', reason: 'Customer asked', inf: '', wa: true };
+    var INF = [['told', 'Yes, the customer told us in time', 'No charge for this meal.'], ['not', 'No, the customer did not tell us', 'The meal was made, so it is still charged.'], ['ours', 'We forgot to update', 'Our mistake, so no charge. The customer is fine.']];
     var st = document.createElement('style');
     st.textContent =
-      '.nzrm .nzro{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border:1.5px solid var(--bd);border-radius:18px;background:var(--cd);color:var(--tx);font:inherit;cursor:pointer;min-height:64px}' +
+      '.nzrm{max-height:90vh;overflow:auto}.nzrm .nzin{min-height:56px;padding:10px 14px;margin-top:8px}.nzrm .nzin b{font-size:15px}.nzrm .err{color:#B3261E;font-size:14px;margin:6px 0 0}.nzrm .nzro{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border:1.5px solid var(--bd);border-radius:18px;background:var(--cd);color:var(--tx);font:inherit;cursor:pointer;min-height:64px}' +
       '.nzrm .nzro.on{border-color:#065F46;box-shadow:0 0 0 2px rgba(6,95,70,.18)}.nzrm .nzro.dn.on{border-color:var(--wn);box-shadow:0 0 0 2px rgba(179,38,30,.15)}' +
       '.nzrm .nzro[disabled]{opacity:.55;cursor:not-allowed}.nzrm .nzro b{display:flex;gap:8px;align-items:center;font-size:16px}.nzrm .nzro span.mu{display:block;font-size:13px;margin-top:3px;font-weight:400}' +
       '.nzrm .nzdot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);margin-top:1px;display:flex;align-items:center;justify-content:center}.nzrm .nzro.on .nzdot{border-color:#065F46;background:#065F46}.nzrm .nzro.dn.on .nzdot{border-color:#B3261E;background:#B3261E}' +
@@ -3073,7 +3075,7 @@
 
     window.nzRm = function (id) {
       var o = find(id); if (!o) return;
-      F = { id: id, mode: open(o) ? 'cancel' : 'delete', reason: 'Customer asked', wa: true };
+      F = { id: id, mode: open(o) ? 'cancel' : 'delete', reason: 'Customer asked', inf: '', wa: true };
       if (F.mode === 'delete' && packed(o)) return;
       step1();
     };
@@ -3089,11 +3091,13 @@
       var h = '<h2 id="mdt">Remove ' + esc(first(nm(o))) + '\'s order</h2><div class="mu">' + esc(o.items || '') + ' · ' + fd(o.date) + ' · ' + inr(o.amt) + '</div>' +
         '<div class="mu" style="margin-top:10px">Choose what should happen to this order.</div>' +
         '<button class="nzro ' + (F.mode === 'cancel' ? 'on' : '') + '" ' + (canCancel ? '' : 'disabled ') + 'onclick="nzRmMode(\'cancel\')"><i class="nzdot"></i><div><b>Cancel order' + (canCancel ? '<em class="nzrec" style="font-style:normal">Recommended</em>' : '') + '</b>' +
-        '<span class="mu">' + (canCancel ? 'Keeps the record. Rider is told, and ' + inr(o.amt) + ' comes off what ' + esc(first(nm(o))) + ' owes.' : 'This order is already ' + (o.status === 'Rejected' ? 'cancelled' : 'delivered') + '.') + '</span></div></button>' +
+        '<span class="mu">' + (canCancel ? 'Keeps the record. Rider is told. You choose next if the meal is charged.' : 'This order is already ' + (o.status === 'Rejected' ? 'cancelled' : 'delivered') + '.') + '</span></div></button>' +
         '<button class="nzro dn ' + (F.mode === 'delete' ? 'on' : '') + '" ' + (canDel ? '' : 'disabled ') + 'onclick="nzRmMode(\'delete\')"><i class="nzdot"></i><div><b>Delete order</b>' +
         '<span class="mu">' + (canDel ? 'Erases it from Orders, Delivery and Finance. Only possible before it is packed.' : 'Not possible. This meal is already packed or delivered. Cancel it instead.') + '</span></div></button>';
       if (F.mode === 'cancel') {
-        h += '<label style="margin-top:14px">Reason</label><div class="nzrc">' + REASONS.map(function (r) {
+        h += '<label style="margin-top:14px">Did the customer tell you in time?</label>' + INF.map(function (x) {
+          return '<button class="nzro nzin ' + (F.inf === x[0] ? 'on' : '') + '" onclick="nzRmInf(\'' + x[0] + '\')"><i class="nzdot"></i><div><b>' + x[1] + '</b><span class="mu">' + x[2] + '</span></div></button>';
+        }).join('') + '<p class="err" id="nzrmer" role="alert"></p><label style="margin-top:10px">Reason</label><div class="nzrc">' + REASONS.map(function (r) {
           return '<button class="' + (F.reason === r ? 'on' : '') + '" onclick="nzRmReason(this)">' + esc(r) + '</button>';
         }).join('') + '</div>';
       }
@@ -3101,20 +3105,22 @@
       shell(h);
     }
     window.nzRmMode = function (m) { F.mode = m; step1(); };
+    window.nzRmInf = function (k) { F.inf = k; step1(); };
     window.nzRmReason = function (b) {
       F.reason = b.textContent;
       [].forEach.call(b.parentElement.children, function (x) { x.classList.toggle('on', x === b); });
     };
     window.nzRmNext = function () {
       var o = find(F.id); if (!o) return closeMd();
+      if (F.mode === 'cancel' && !F.inf) { var er = document.getElementById('nzrmer'); if (er) er.textContent = 'Choose if the customer told you in time.'; return; }
       var c = cust(o.cid), n = first(nm(o)), day = S.o.filter(function (x) { return x.date === o.date && x.status !== 'Rejected'; });
       if (F.mode === 'cancel') {
         var meals = day.length, drinks = day.filter(function (x) { return /drink/i.test(x.items || ''); }).length, hasDr = /drink/i.test(o.items || '');
         var h = '<h2 id="mdt">Cancel ' + esc(n) + '\'s order?</h2><div class="mu">This is what changes across the app.</div><ul class="nzimp">' +
           '<li><b>Kitchen</b><span>Meals to make go from ' + meals + ' to ' + (meals - 1) + (hasDr ? ', drinks from ' + drinks + ' to ' + Math.max(0, drinks - 1) : '') + '</span></li>' +
           '<li><b>Delivery</b><span>Removed from the rider\'s list for ' + (o.date === today() ? 'today' : fd(o.date)) + '</span></li>' +
-          '<li><b>Finance</b><span>' + (Number(o.amt) > 0 ? inr(o.amt) + ' comes off what ' + esc(n) + ' owes' : 'No charge for this meal') + '</span></li></ul>' +
-          '<div class="mu">Reason: ' + esc(F.reason) + '</div>' +
+          '<li><b>Finance</b><span>' + (Number(o.amt) <= 0 ? 'No charge for this meal' : F.inf === 'not' ? inr(o.amt) + ' stays on ' + esc(n) + '\'s bill, because they did not tell us in time' : inr(o.amt) + ' comes off what ' + esc(n) + ' owes') + '</span></li></ul>' +
+          '<div class="mu">' + esc(INF.filter(function (x) { return x[0] === F.inf; })[0][1]) + ' · ' + esc(F.reason) + '</div>' +
           (c && c.phone ? '<label class="nzwa"><input type="checkbox" id="nzrmwa" ' + (F.wa ? 'checked' : '') + ' onchange="F_wa(this.checked)">Tell ' + esc(n) + ' on WhatsApp</label>' : '') +
           '<div class="row"><button class="s" onclick="closeMd()">Keep order</button><button class="nzbad" onclick="nzRmDo()">Cancel order</button></div>';
         shell(h);
@@ -3128,19 +3134,19 @@
     window.F_wa = function (v) { F.wa = !!v; };
     window.nzRmDo = function () {
       var o = find(F.id); if (!o) return closeMd();
-      var n = first(nm(o)), c = cust(o.cid), id = F.id, mode = F.mode, reason = F.reason, wa = F.wa, date = o.date, amt = o.amt;
+      var n = first(nm(o)), c = cust(o.cid), id = F.id, mode = F.mode, reason = F.reason, inf = F.inf, wa = F.wa, date = o.date, amt = o.amt, chg = inf === 'not' && Number(amt) > 0;
       closeMd();
       if (mode === 'delete') {
         if (packed(o)) return;
         act(n + '\'s order deleted', function () { S.o = S.o.filter(function (x) { return x.id !== id; }); });
         return;
       }
-      act(n + '\'s order cancelled · rider\'s list updated', function () {
-        var x = find(id); x.status = 'Rejected'; x.dlr = ''; x.cr = reason; x.cby = 'Admin'; x.cat = new Date().toISOString(); x.sat = timeNow(); x.satAt = x.cat;
+      act(n + '\'s order cancelled' + (chg ? ' · ' + inr(amt) + ' still charged' : ' · no charge'), function () {
+        var x = find(id); x.status = 'Rejected'; x.cr = reason; x.inf = inf; x.cc = chg; x.cby = 'Admin'; x.dlr = 'CX:' + (chg ? 'charged' : 'free') + '|' + inf + '|' + reason; x.cat = new Date().toISOString(); x.sat = timeNow(); x.satAt = x.cat;
       });
       if (wa && c && c.phone ) {
         try {
-          var msg = 'Hi ' + n + ', your Nutryzo order for ' + fd(date) + ' has been cancelled.' + (Number(amt) > 0 ? ' ' + inr(amt) + ' will not be charged.' : '') + ' Reply here if you have any questions. Team Nutryzo';
+          var msg = 'Hi ' + n + ', your Nutryzo order for ' + fd(date) + ' has been cancelled.' + (Number(amt) > 0 ? (chg ? ' As we were not told in time, ' + inr(amt) + ' will still be charged.' : ' ' + inr(amt) + ' will not be charged.') : '') + ' Reply here if you have any questions. Team Nutryzo';
           window.open('https://wa.me/' + (typeof wa === 'function' ? wa(c.phone) : String(c.phone).replace(/\D/g, '')) + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
         } catch (e) { }
       }
@@ -3149,6 +3155,20 @@
     delO = function (id) { return window.nzRm(id); };
     setS = function (id, v) { if (v === 'Rejected') return window.nzRm(id); return _setS.apply(this, arguments); };
 
+    if (typeof render === 'function') {
+      var _rd = render;
+      render = function () {
+        var r = _rd.apply(this, arguments);
+        try {
+          S.o.forEach(function (o) {
+            if (o.status !== 'Rejected' || !/^CX:charged/.test(o.dlr || '')) return;
+            var pop = document.getElementById('rm-' + o.id), card = pop && pop.closest('.card,.crow,.nzoc,[class*="ocard"]'); if (!card) return;
+            [].slice.call(card.querySelectorAll('span,i,em,b')).forEach(function (e) { if (!e.children.length && e.textContent.trim() === 'Cancelled') e.textContent = 'Cancelled · charged'; });
+          });
+        } catch (e) { }
+        return r;
+      };
+    }
     var _rm = rowMenu;
     rowMenu = function (o) {
       var h = _rm.apply(this, arguments);
