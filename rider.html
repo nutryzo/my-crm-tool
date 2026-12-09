@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317803f'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' text-anchor='middle' fill='white'%3EN%3C/text%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('nzTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F3F6F1;--surface:#fff;--ink:#13201A;--ink2:#44524A;--mute:#66736B;--line:#DCE3DD;--leaf:#177A3E;--leaf-ink:#0F5A2D;--leaf-soft:#E2F1E7;--forest:#0E3B28;--forest2:#185037;--on-forest:#F3FBF6;--on-forest2:#B8D8C5;--tur:#F2B33D;--tur-ink:#4A3200;--chili:#C2410C;--chili-soft:#FCEBE2;--sky:#1D5FBF;--sky-soft:#E5EEFB;--red:#B42318;
  --tx:var(--ink);--t2:var(--ink2);--mu:var(--mute);--bd:var(--line);--ln:var(--line);--cd:var(--surface);--p:var(--leaf);--pt:var(--leaf-ink);--pl:var(--leaf-soft);--or:var(--chili);--ot:#7A2A08;--ol:var(--chili-soft);--bl:var(--sky);--bll:var(--sky-soft);--yl:#FFF4D6;--yt:#5A4300;
@@ -245,6 +245,53 @@ details.dn>summary .chev{margin-left:auto;transition:transform .2s;color:var(--m
 .nzask .t,.nzmsg .t{flex:1;min-width:0}.nzask b,.nzmsg b{display:block;font-size:16px;font-weight:700}.nzask .t>span,.nzmsg .t>span{display:block;color:var(--ink2);font-size:15px;margin-top:2px;overflow-wrap:anywhere}
 .nza{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.nza button{min-height:44px}
 .nzmsg>button{min-height:40px;flex:none}
+/* ===== v4: Nutryzo light look (colours, font, cards only) ===== */
+:root{--pgbg:linear-gradient(180deg,#DCEEE5 0%,#F3F5EE 60%);--leaf:#0E5A43;--leaf-ink:#0E5A43;--leaf-soft:#E3F1EA;--ink:#14261C;--ink2:#3F5148;--mute:#5B6B62;--line:#E4EAE6;--paper:#EEF3EE;--forest:#0E5A43;--forest2:#146B52;--sky:#1F4E79;--sky-soft:#DDEBF7;--chili:#B45309;--chili-soft:#FDF0DC;--band:transparent;--tg:#DDF0E6;--tgl:#0E5A43;--tb:#DDEBF7;--tbl:#1F4E79;--ta:#F6E9C6;--tal:#7A5A00;--cardsh:0 8px 20px rgba(2,44,34,.06)}
+:root[data-theme="dark"]{--pgbg:#0D1411;--tg:#173323;--tgl:#7FD9A2;--tb:#17263C;--tbl:#8DB6F2;--ta:#3A2E12;--tal:#F6D58A;--cardsh:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pgbg:#0D1411;--tg:#173323;--tgl:#7FD9A2;--tb:#17263C;--tbl:#8DB6F2;--ta:#3A2E12;--tal:#F6D58A;--cardsh:none}}
+html,body{background:var(--pgbg);background-attachment:fixed;min-height:100%}
+body,button,input,a.btn{font-family:Poppins,"Fira Sans",system-ui,sans-serif}
+/* header: light, no dark band */
+.band{background:transparent;color:var(--ink);border-radius:0;padding-bottom:4px}
+.band .hi{font-size:20px;font-weight:700}
+.band .dt{color:var(--mute)}
+.avc{background:var(--leaf);color:#fff}
+:root[data-theme="dark"] .avc{background:#1C5A3D}
+.sw{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:600;padding:0 6px 0 14px}
+.sw .trk{background:#C9D3CD}.sw.on .trk{background:var(--leaf)}
+.bandfig span{color:var(--mute)}.bandfig b{color:var(--ink)}.bandfig b.y{color:var(--tal)}.bandfig small{color:var(--ink2)}
+.mehd2 span{color:var(--mute)}
+/* pastel tiles: label first, then the number */
+.tiles3{margin:16px 0 0;gap:10px}
+.after-tiles{height:2px}
+.tl{background:var(--tg);box-shadow:none;border-radius:20px;padding:14px 14px 12px;gap:0;color:var(--ink)}
+.tl:nth-child(2){background:var(--tb)}.tl:nth-child(3){background:var(--ta)}
+.tl .ti{display:none}
+.tl span:last-child{order:-1;font-size:12.5px;font-weight:500;color:var(--tgl)}
+.tl:nth-child(2) span:last-child{color:var(--tbl)}.tl:nth-child(3) span:last-child{color:var(--tal)}
+.tl b{font-size:26px;font-weight:700;letter-spacing:-.02em}
+/* cards and lists */
+.task,.grp,.st4,.card,.nzask{border-radius:24px;box-shadow:var(--cardsh)}
+.task{padding:18px}
+.task .tag{background:var(--leaf-soft);color:var(--leaf-ink);font-weight:600}
+.task .tag.o{background:var(--chili-soft);color:var(--chili)}
+.task h2{font-weight:700}
+.sh{font-weight:700}
+.rw{min-height:64px}
+.ri{border-radius:50%}
+.ri.num{width:34px;height:34px;font-size:14px}
+.pl,.cp{font-weight:600}
+.cp{border-radius:999px}
+/* buttons: pills */
+button.pri,a.pri,.task .acts2 .go,.task .go-wide,.bot button,.tk .big-go{border-radius:999px}
+.task .acts2 .sq{border-radius:20px}
+.task .go-wide:disabled{background:#DDE5E0;color:var(--mute)}
+.bot{background:var(--surface);border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 24px rgba(2,44,34,.08)}
+.nav{background:var(--surface);border-top:1px solid var(--line)}
+.nav button.on .ni{background:var(--leaf-soft)}
+:root[data-theme="dark"] .bot{box-shadow:none;border-top:1px solid var(--line)}
+/* v4b */.bot button{font-size:15px;padding:0 6px}.bot .pri{font-size:16.5px}.band .dt{font-size:13px}
+@media (max-width:380px){.tl b{font-size:22px}.tl{padding:12px 10px 10px}}
 </style>
 </head>
 <body>
