@@ -1,1 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E5A43">
+<title>Nutryzo Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0E5A43;--g2:#E3F1EA;--ink:#14261C;--mu:#5B6B62;--ln:#E4EAE6;--am:#F6E9C6;--red:#B3261E;--redbg:#FBE9E7;--bl:#DDEBF7;--blc:#1F4E79;--gt:#DDF0E6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font:400 14px/1.4 Poppins,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#DCEEE5 0%,#F3F5EE 60%) fixed}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
+.brand b{font-size:16px;display:block;line-height:1.2}
+.brand span{font-size:12px;color:var(--mu)}
+.pill{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:#fff;color:var(--ink);font-weight:600;font-size:13px}
+.tiles{display:flex;gap:10px}
+.tile{flex:1;border-radius:20px;padding:14px 14px 12px}
+.tile span{font-size:12.5px;font-weight:500;display:block}
+.tile b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.t1{background:var(--gt)}.t1 span{color:var(--g)}
+.t2{background:var(--bl)}.t2 span{color:var(--blc)}
+.t3{background:var(--am)}.t3 span{color:#7a5a00}
+.card{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:14px 16px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#F1F5F2;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+.prog{height:8px;border-radius:99px;background:#E9EFEB;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .3s}
+.small{font-size:12.5px;color:var(--mu);margin-top:6px;display:block}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;border:1px solid var(--ln);margin:14px 0}
+.seg button{flex:1;min-height:44px;border-radius:999px;border:none;background:transparent;font-weight:600;font-size:14px;color:var(--ink)}
+.seg button.on{background:var(--g);color:#fff}
+.list{padding:0 16px}
+.row{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 0;border-bottom:1px solid var(--ln);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:var(--ink)}
+.row:last-child{border-bottom:0}
+.row .who{flex:1;min-width:0}
+.row b{font-weight:600;font-size:15px;display:block}
+.row .meal{font-size:12.5px;color:var(--mu)}
+.note{display:inline-block;margin-top:4px;background:var(--am);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:600;color:#5a4a10}
+.chk{width:34px;height:34px;border-radius:50%;border:2px solid #B9C5BE;flex:none;display:grid;place-items:center;color:#fff}
+.chk.on{background:var(--g);border-color:var(--g)}
+.chk svg{width:18px;height:18px;opacity:0}.chk.on svg{opacity:1}
+.cx{background:var(--redbg);color:var(--red);border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600}
+.row.gone b{text-decoration:line-through;color:var(--mu)}
+.ban{margin-top:14px;border-radius:18px;background:var(--redbg);border:1px solid #F0C4BF;padding:14px 16px;display:flex;gap:12px}
+.ban b{color:var(--red);font-size:14.5px}.ban p{margin:3px 0 10px;font-size:13px;color:#5a2a26}
+.ban button{min-height:40px;padding:0 18px;border-radius:999px;background:var(--red);color:#fff;border:none;font-weight:600;font-size:13px}
+.done{margin-top:14px;border-radius:20px;background:var(--g2);padding:18px;display:flex;gap:14px}
+.done i{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;flex:none}
+.done p{margin:3px 0 0;font-size:13px;color:var(--mu)}
+.empty{padding:28px 8px;text-align:center;color:var(--mu)}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(243,245,238,0),#F3F5EE 40%)}
+.cta button{display:block;width:100%;max-width:608px;margin:0 auto;min-height:54px;border-radius:999px;border:none;background:var(--g);color:#fff;font-weight:600;font-size:15.5px}
+.cta button:disabled{opacity:.45}
+.err{margin-top:12px;border-radius:14px;background:#FFF4D6;padding:10px 14px;font-size:13px;color:#5a4a10}
+.gate{max-width:420px;margin:18vh auto 0;padding:0 24px;text-align:center}
+.gate .logo{margin:0 auto 14px;width:48px;height:48px;font-size:22px;border-radius:16px}
+.gate h1{font-size:22px;margin:0 0 8px}.gate p{color:var(--mu);margin:0}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:500;max-width:90%}
+@media(min-width:900px){
+  .wrap{max-width:1040px;padding:40px 40px 40px;display:grid;grid-template-columns:340px 1fr;column-gap:32px;align-items:start}
+  .side{grid-column:1}.main{grid-column:2;padding-top:56px}
+  .bar{grid-column:1/-1;margin-bottom:0}
+  .cta{position:static;padding:16px 0 0;background:none}
+  .cta button{max-width:none}
+  .toast{bottom:32px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB='https://rhzxfkxqgqzmczuqcskh.supabase.co/rest/v1/rpc/';
+const KEY='sb_publishable_Vy-ow2w0RPmSdutT-4mzKQ_Vt8b8YDT';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 
+// ---------- link code ----------
+function codeFromHash(){const m=/(?:^|[#&])t=([0-9a-f]{32,128})/i.exec(location.hash);return m?m[1]:''}
+let T=codeFromHash();
+try{if(T)localStorage.setItem('nzKitchen',T);else{T=localStorage.getItem('nzKitchen')||'';if(T)history.replaceState(null,'','#t='+T)}}catch(e){}
+
+// ---------- state ----------
+let D=null,tab='pack',bad=false,netErr=false,busy=false,toastMsg='',seen={};
+try{seen=JSON.parse(localStorage.getItem('nzKSeen')||'{}')}catch(e){seen={}}
+try{D=JSON.parse(localStorage.getItem('nzKD')||'null')}catch(e){D=null}
+function todayIST(){return new Date(Date.now()+330*60000).toISOString().slice(0,10)}
+if(D&&D.date!==todayIST())D=null;
+
+async function rpc(fn,body){
+  const r=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok){const e=new Error((j&&j.message)||('Server error '+r.status));e.server=true;throw e}
+  return j;
+}
+async function load(){
+  if(!T){render();return}
+  try{
+    D=await rpc('kitchen_today',{p_token:T});bad=false;netErr=false;
+    try{localStorage.setItem('nzKD',JSON.stringify(D))}catch(e){}
+  }catch(e){if(e.server)bad=true;else netErr=true}
+  render();
+}
+
+// ---------- helpers ----------
+const mealOf=o=>{const m=/Salad: (.+?)(?: \+ |$)/.exec(o.items||'');return m?m[1].trim():(o.items||'Meal')};
+const drinkOf=o=>{const m=/Drink: (.+)$/.exec(o.items||'');return m?m[1].trim():''};
+const isNonVeg=o=>/non/i.test(o.diet||'');
+const live=()=>(D&&D.orders||[]).filter(o=>!o.cancelled&&!o.returned);
+const gone=()=>(D&&D.orders||[]).filter(o=>o.cancelled||o.returned);
+function toast(m){toastMsg=m;render();setTimeout(()=>{if(toastMsg===m){toastMsg='';render()}},2400)}
+
+// ---------- actions ----------
+async function pack(id){
+  const o=D.orders.find(x=>x.id===id);if(!o||o.cancelled||o.returned)return;
+  const want=!o.packed_at;const old=o.packed_at;
+  o.packed_at=want?new Date().toISOString():null;render();
+  try{await rpc('kitchen_pack',{p_token:T,p_order:id,p_packed:want});netErr=false}
+  catch(e){o.packed_at=old;if(!e.server)netErr=true;toast(e.server?e.message:'No internet. Try again.')}
+  render();
+}
+async function packAll(){
+  if(busy)return;busy=true;
+  const before=live().map(o=>[o,o.packed_at]);
+  live().forEach(o=>{if(!o.packed_at)o.packed_at=new Date().toISOString()});render();
+  try{await rpc('kitchen_pack_all',{p_token:T});netErr=false;toast('All meals marked as packed')}
+  catch(e){before.forEach(([o,p])=>o.packed_at=p);toast(e.server?e.message:'No internet. Try again.')}
+  busy=false;render();
+}
+function ack(id){seen[id]=1;try{localStorage.setItem('nzKSeen',JSON.stringify(seen))}catch(e){}render()}
+function setTab(t){tab=t;render()}
+function out(){try{localStorage.removeItem('nzKitchen');localStorage.removeItem('nzKD')}catch(e){}T='';D=null;history.replaceState(null,'','#');render()}
+
+// ---------- views ----------
+function gate(title,msg){return `<div class="gate"><div class="logo">N</div><h1>${esc(title)}</h1><p>${esc(msg)}</p></div>`}
+function summary(L){
+  const total=L.length,packed=L.filter(o=>o.packed_at).length,left=total-packed;
+  const pct=total?Math.round(100*packed/total):0;
+  const meals={},drinks={};let veg=0,nv=0;
+  L.forEach(o=>{const m=mealOf(o);meals[m]=(meals[m]||0)+1;const d=drinkOf(o);if(d)drinks[d]=(drinks[d]||0)+1;if(isNonVeg(o))nv++;else veg++});
+  const chips=[...Object.entries(meals).map(([k,v])=>`${k} ${v}`),`Veg ${veg}`,`Non veg ${nv}`,...Object.entries(drinks).map(([k,v])=>`${k} ${v}`)].map(t=>`<span class="chip">${esc(t)}</span>`).join('');
+  return `<div class="tiles"><div class="tile t1"><span>To make</span><b>${total}</b></div><div class="tile t2"><span>Packed</span><b>${packed}</b></div><div class="tile t3"><span>Left</span><b>${left}</b></div></div>
+  <div class="card"><div class="chips">${chips}</div><div class="prog"><i style="width:${pct}%"></i></div><span class="small">${packed} of ${total} packed</span></div>`;
+}
+function banners(L){
+  return gone().filter(o=>!seen[o.id]).map(o=>`<div class="ban"><div><b>${esc(o.customer||'An order')}'s order was cancelled</b><p>The admin removed it. Do not pack it.${o.packed_at?' It was already packed, so keep it aside for the office.':''}</p><button onclick="ack('${o.id}')">Got it</button></div></div>`).join('');
+}
+function rows(L){
+  let list=tab==='pack'?L.filter(o=>!o.packed_at):tab==='packed'?L.filter(o=>o.packed_at):L;
+  const extra=tab==='all'?gone():[];
+  if(!list.length&&!extra.length)return `<div class="card list"><div class="empty">${tab==='pack'?(L.length?'Everything is packed.':'No meals planned for today yet.'):'Nothing here yet.'}</div></div>`;
+  const row=o=>{
+    const note=(o.food_note||'').trim();
+    const drink=drinkOf(o);const meal=mealOf(o)+(drink?' + '+drink:'');
+    return `<button class="row" onclick="pack('${o.id}')" aria-label="Mark ${esc(o.customer||'meal')} as ${o.packed_at?'not packed':'packed'}"><div class="who"><b>${esc(o.customer||'Customer')}</b><span class="meal">${esc(meal)}</span>${note?`<br><span class="note">${esc(note)}</span>`:''}</div><span class="chk ${o.packed_at?'on':''}">${TICK}</span></button>`};
+  const gRow=o=>`<div class="row gone"><div class="who"><b>${esc(o.customer||'Customer')}</b><span class="meal">${esc(mealOf(o))}</span></div><span class="cx">Cancelled</span></div>`;
+  return `<div class="card list">${list.map(row).join('')}${extra.map(gRow).join('')}</div>`;
+}
+function render(){
+  const app=$('#app');
+  if(!T){app.innerHTML=gate('Open your kitchen link','This page needs the private link the office sent you on WhatsApp.');return}
+  if(bad){app.innerHTML=gate('This link is not working','Ask the office for a new kitchen link.')+`<div class="gate" style="margin-top:16px"><button class="pill" onclick="out()">Clear this link</button></div>`;return}
+  if(!D){app.innerHTML=gate('Loading today\'s meals…',netErr?'No internet yet. We will try again.':'One moment.');return}
+  const L=live();const allDone=L.length>0&&L.every(o=>o.packed_at);
+  const dt=new Date(Date.now()+330*60000);
+  const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dstr=DY[dt.getUTCDay()]+' '+String(dt.getUTCDate()).padStart(2,'0')+'/'+MO[dt.getUTCMonth()]+'/'+dt.getUTCFullYear();
+  const left=L.filter(o=>!o.packed_at).length;
+  app.innerHTML=`<div class="wrap">
+    <div class="bar"><div class="brand"><div class="logo">N</div><div><b>Nutryzo ${esc(D.name||'Kitchen')}</b><span>${esc(dstr)}</span></div></div><button class="pill" onclick="out()">Sign out</button></div>
+    <div class="side">${summary(L)}${banners(L)}${allDone?`<div class="done"><i>${TICK.replace('<svg','<svg width="20" height="20"')}</i><div><b>All ${L.length} meals packed</b><p>The rider can collect the box now.</p></div></div>`:''}
+    ${netErr?'<div class="err">No internet. Showing the last list we saved.</div>':''}</div>
+    <div class="main"><div class="seg"><button class="${tab==='pack'?'on':''}" onclick="setTab('pack')">To pack</button><button class="${tab==='packed'?'on':''}" onclick="setTab('packed')">Packed</button><button class="${tab==='all'?'on':''}" onclick="setTab('all')">All</button></div>
+    ${rows(L)}
+    <div class="cta"><button onclick="packAll()" ${left&&!busy?'':'disabled'}>${left?(L.length-left?'Mark the rest as packed':'Mark all as packed'):'All packed'}</button></div></div>
+  </div>${toastMsg?`<div class="toast">${esc(toastMsg)}</div>`:''}`;
+}
+render();load();
+setInterval(()=>{if(!document.hidden)load()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+window.addEventListener('online',load);
+</script>
+</body>
+</html>
