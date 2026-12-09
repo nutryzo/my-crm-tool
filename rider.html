@@ -306,6 +306,11 @@ button.pri,a.pri,.task .acts2 .go,.task .go-wide,.bot button,.tk .big-go{border-
 .macts .pri{min-height:52px;font-size:16.5px;font-weight:600;border-radius:999px}
 .macts .sq{min-height:52px;padding:0;border-radius:999px;color:var(--leaf-ink);background:var(--surface);border:1.5px solid var(--line)}
 .startr{width:100%;margin-top:10px;min-height:54px;font-size:16.5px;border-radius:999px;background:var(--surface);color:var(--leaf-ink);border:1.5px solid var(--leaf)}
+/* v5b: font + spacing fixes */
+.d{font-family:Poppins,"Fira Sans",system-ui,sans-serif;letter-spacing:-.01em}
+.bot .in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.5fr)}
+.bot button{gap:4px;font-size:14.5px;padding:0 4px}
+.bot .pri{font-size:16px}
 </style>
 </head>
 <body>
@@ -409,7 +414,7 @@ function place(s){return s.lat!=null&&s.lng!=null?`${s.lat},${s.lng}`:[s.address
 function navUrl(s){return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+encodeURIComponent(place(s))}
 function routeUrl(list){const d=list[list.length-1],w=list.slice(0,-1);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(place(d))+(w.length?'&waypoints='+encodeURIComponent(w.map(place).join('|')):'')}
 function waUrl(s){const first=String(s.customer||'').split(' ')[0];const who=D&&D.rider?D.rider.name:'your rider';return 'https://wa.me/'+phone91(s.phone)+'?text='+encodeURIComponent(`Hi ${first}, this is ${who} from Team Nutryzo. I'm about 5 minutes away with your meal.`)}
-function dateLabel(d){try{return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}catch(e){return d}}
+function dateLabel(d){try{const x=new Date(d+'T00:00:00'),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return String(x.getDate()).padStart(2,'0')+'/'+M[x.getMonth()]+'/'+x.getFullYear()}catch(e){return d}}
 // ---------- screens ----------
 async function ensureSum(force){
   if(sumBusy||(!force&&SUM&&Date.now()-sumAt<300000))return;sumBusy=true;
@@ -445,7 +450,7 @@ function render(){
   if(tab==='map'){band=bar('Map',dateLabel(D.date));body=mapTab()}
   else if(tab==='cash'){const cash=Number(D.cash_with_you||0);band=bar('Cash',dateLabel(D.date))+`<div class="bandfig"><span>Cash with you</span><b class="d ${cash?'y':''}">${inr(cash)}</b><small>${cash?'Give this to the office when you finish.':'Nothing to give the office right now.'}</small></div>`;body=cashTab()}
   else if(tab==='me'){const X=SUM,since=X&&X.rider&&X.rider.since?'Rider since '+new Date(X.rider.since+'T00:00:00').toLocaleDateString('en-IN',X.rider.since.slice(0,4)===D.date.slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'}):'Nutryzo rider';band=bar(r.name||'Profile',since,true)+meBand();body=`<div class="after-tiles"></div>`+meTab()}
-  else{band=bar(r.name||first,greet()+' · '+new Date(D.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),true)+todayTiles();body=`<div class="after-tiles"></div>`+msgBox()+nzAsk()+todayTab()}
+  else{band=bar(r.name||first,dateLabel(D.date),true)+todayTiles();body=`<div class="after-tiles"></div>`+msgBox()+nzAsk()+todayTab()}
   app.innerHTML=offlHtml()+`<header class="band">${band}</header><main class="content">${body}</main>`+syncLine()+(tab==='today'&&c?bottomBar(c):'')+navHtml();
   document.body.classList.toggle('hasbar',tab==='today'&&!!c);
   if(tab==='map'&&all.length)drawMap();
