@@ -311,6 +311,18 @@ button.pri,a.pri,.task .acts2 .go,.task .go-wide,.bot button,.tk .big-go{border-
 .bot .in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.5fr)}
 .bot button{gap:4px;font-size:14.5px;padding:0 4px}
 .bot .pri{font-size:16px}
+/* ===== v6: office message, offline banner, profile ===== */
+.nzask,.nzmsg{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--cardsh);padding:16px;gap:14px}
+.nzmsg .ri.b{border-radius:14px}
+.nzmsg .t b,.nzask .t b{font-size:16px;font-weight:700}
+.nza{margin-top:12px}
+.nza .pri{min-height:44px;padding:0 22px;border-radius:999px}
+.nza .ghost{min-height:44px;border-radius:999px}
+.offl{background:var(--ta);color:var(--tal);border-radius:24px;padding:14px 16px;align-items:center;gap:12px;box-shadow:var(--cardsh)}
+.offl .i{color:#B45309;margin:0;width:24px;height:24px}
+:root[data-theme="dark"] .offl .i{color:#F6D58A}
+.offl b{font-weight:700}
+.rty{margin-left:auto;flex:none;min-height:40px;padding:0 16px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
@@ -423,7 +435,7 @@ async function ensureSum(force){
   if(tab==='me'&&!sheet)render();
 }
 function syncLine(){const n=Q.length;return `<div class="sync">${n?`${n} ${n===1?'update':'updates'} waiting to send`:netErr?'Offline':(lastLoad?`<button class="ref" onclick="load(true)">Updated ${tm(lastLoad)} · Refresh</button>`:'')}</div>`}
-function offlHtml(){const n=Q.length;return `<div id="offl">${netErr?`<div class="offl" role="status">${ic('alert')}<span><b>No internet.</b> ${n?(n===1?'Your tap is saved on your phone and will send by itself.':n+' taps are saved on your phone and will send by themselves.'):'You can keep working. Updates will send when you\'re back online.'}</span></div>`:''}</div>`}
+function offlHtml(){const n=Q.length;return `<div id="offl">${netErr?`<div class="offl" role="status">${ic('alert')}<span style="flex:1"><b>No internet.</b> ${n?(n===1?'Your tap is saved on your phone and will send by itself.':n+' taps are saved on your phone and will send by themselves.'):'You can keep working. Updates will send when you\'re back online.'}</span><button class="rty" onclick="load(true)">Retry</button></div>`:''}</div>`}
 function renderSync(){const el=document.querySelector('.sync'),o=document.getElementById('offl');if(el)el.outerHTML=syncLine();else{render();return}if(o)o.outerHTML=offlHtml()}
 
 function greet(){const h=new Date(Date.now()+330*60000).getUTCHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
@@ -649,7 +661,7 @@ function nzLater(){try{localStorage.setItem('nzAskNo',String(Date.now()))}catch(
 function nzAsk(){if(!NZS||nzSt!=='off')return '';let no=0;try{no=Number(localStorage.getItem('nzAskNo')||0)}catch(e){}if(no&&Date.now()-no<3*864e5)return '';
   return `<section class="nzask"><span class="ri g">${ic('bell')}</span><div class="t"><b>Turn on alerts</b><span>Know when stops are added, when meals are ready and when the office messages you.</span><div class="nza"><button class="pri" onclick="nzOn()" ${nzBusy?'disabled':''}>${nzBusy?'Turning on…':'Turn on'}</button><button class="ghost" onclick="nzLater()">Not now</button></div></div></section>`}
 function msgBox(){const M=(D&&D.messages)||[];if(!M.length)return '';let seen=0;try{seen=Number(localStorage.getItem('nzMsgSeen')||0)}catch(e){}const m=M[0];if(m.id<=seen)return '';
-  return `<section class="nzmsg" role="status"><span class="ri b">${ic('chat')}</span><div class="t"><b>Message from the office · ${esc(tm(m.at))}</b><span>${esc(m.text)}</span></div><button onclick="msgOk(${Number(m.id)})">OK</button></section>`}
+  return `<section class="nzmsg" role="status"><span class="ri b">${ic('chat')}</span><div class="t"><b>Message from the office · ${esc(tm(m.at))}</b><span>${esc(m.text)}</span><div class="nza"><button class="pri" onclick="msgOk(${Number(m.id)})">Got it</button></div></div></section>`}
 function msgOk(id){try{localStorage.setItem('nzMsgSeen',String(id))}catch(e){}render()}
 if(NZS){nzState().then(st=>{nzSt=st;if(D&&!sheet)render();let last='';try{last=localStorage.getItem('nzPushSync')||''}catch(e){}
   if(st==='on'&&T&&last!==todayIST())nzSub().then(s=>s&&rpc('rider_push_subscribe',{p_token:T,p_sub:s.toJSON(),p_ua:navigator.userAgent.slice(0,180)}).then(()=>{try{localStorage.setItem('nzPushSync',todayIST())}catch(e){}})).catch(()=>{})})}
