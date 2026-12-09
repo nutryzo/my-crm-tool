@@ -151,7 +151,7 @@ function summary(L){
   <div class="card"><div class="chips">${chips}</div><div class="prog"><i style="width:${pct}%"></i></div><span class="small">${packed} of ${total} packed</span></div>`;
 }
 function banners(L){
-  return gone().filter(o=>!seen[o.id]).map(o=>`<div class="ban"><div><b>${esc(o.customer||'An order')}'s order was cancelled</b><p>The admin removed it. Do not pack it.${o.packed_at?' It was already packed, so keep it aside for the office.':''}</p><button onclick="ack('${o.id}')">Got it</button></div></div>`).join('');
+  return gone().filter(o=>!seen[o.id]).map(o=>`<div class="ban"><div><b>${o.customer?esc(o.customer)+'’s order was cancelled':'An order was cancelled'}</b><p>The admin removed it. Do not pack it.${o.packed_at?' It was already packed, so keep it aside for the office.':''}</p><button onclick="ack('${o.id}')">Got it</button></div></div>`).join('');
 }
 function rows(L){
   let list=tab==='pack'?L.filter(o=>!o.packed_at):tab==='packed'?L.filter(o=>o.packed_at):L;
