@@ -3182,3 +3182,55 @@
     };
   })();
 })();
+
+/* ===== Send kitchen link (Plan meals > Kitchen prep) =====
+   Adds a "Send kitchen link" button to the Kitchen prep card. It asks Supabase for the kitchen's private link
+   (function kitchen_link, admin only), then offers WhatsApp or Copy. "Make a new link" stops the old link working. */
+(function () {
+  'use strict';
+  if (typeof kitchenC !== 'function' || typeof sbx !== 'function') return;
+  var KT = null;
+  function kUrl(t) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'kitchen.html#t=' + t; }
+  function kMsg(t) {
+    return 'Hi 👋\n\nThis is your ' + bizN() + ' kitchen page. It shows what to pack today. Tick each meal when it is packed.\n' + kUrl(t) +
+      '\n\nTip: in Chrome, tap ⋮ and then "Add to Home screen". After that, just tap the icon every day.\n\nThis link is only for the kitchen. Please don’t share it.';
+  }
+  function box(html) { var m = document.getElementById('md'); if (!m) return; m.innerHTML = html; m.hidden = false; }
+  function show(isNew) {
+    var wa = 'https://wa.me/?text=' + encodeURIComponent(kMsg(KT));
+    box('<div class="mdc" style="max-width:460px"><h2 id="mdt">Send the kitchen link</h2>' +
+      '<div class="mu">' + (isNew ? 'New link made. The old link does not work any more. ' : '') +
+      'Send this to whoever packs the meals. It shows what to pack today and lets them tick each meal. It has no prices, phone numbers or addresses.</div>' +
+      '<div class="row"><button class="s" onclick="closeMd()">Close</button>' +
+      '<button class="s" onclick="nzKitCopy()">' + ic('copy', 16) + 'Copy link</button>' +
+      '<a class="b2 ok wh" style="min-height:40px;padding:0 14px;border-radius:12px;text-decoration:none" href="' + esc(wa) + '" target="_blank" rel="noopener" onclick="closeMd()">' + ic('chat', 18) + 'WhatsApp</a></div>' +
+      '<div class="mu" style="padding:12px 0 0">Phone lost, or link shared by mistake? <button class="lnk" onclick="nzKitAsk()">Make a new link</button></div></div>');
+  }
+  window.sendKitchenLink = async function (reset) {
+    if (CM.mode !== 'cloud' || !sb) { toast('Sign in to the database first.'); return; }
+    box('<div class="mdc" style="max-width:460px"><h2 id="mdt">Kitchen link</h2><div class="mu">Making the link…</div></div>');
+    try {
+      var t = await sbx(sb.rpc('kitchen_link', { p_reset: !!reset }));
+      if (!t || typeof t !== 'string') throw new Error('No link came back');
+      KT = t; show(!!reset);
+    } catch (e) { closeMd(); toast('Could not make the link: ' + eMsg(e)); }
+  };
+  window.nzKitCopy = function () {
+    try { navigator.clipboard.writeText(kUrl(KT)).then(function () { toast('Kitchen link copied'); }, function () { toast('Could not copy'); }); }
+    catch (e) { toast('Could not copy'); }
+  };
+  window.nzKitAsk = function () {
+    box('<div class="mdc" style="max-width:460px"><h2 id="mdt">Make a new kitchen link?</h2>' +
+      '<div class="mu">The old link stops working straight away. Then you can send the new link to the kitchen.</div>' +
+      '<div class="row"><button class="s" onclick="sendKitchenLink()">Cancel</button><button onclick="sendKitchenLink(true)">' + ic('check', 18) + 'Make new link</button></div></div>');
+  };
+  var _k = kitchenC;
+  kitchenC = function () {
+    var h = _k.apply(this, arguments);
+    try {
+      if (typeof h === 'string' && h.indexOf('kitCopy()') > -1 && h.indexOf('sendKitchenLink') < 0)
+        h = h.replace('<button class="s" onclick="kitCopy()">', '<button class="s" onclick="sendKitchenLink()">' + ic('chat', 16) + 'Send kitchen link</button><button class="s" onclick="kitCopy()">');
+    } catch (e) { }
+    return h;
+  };
+})();
