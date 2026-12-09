@@ -72,6 +72,14 @@ button{font:inherit;cursor:pointer}
   .cta button{max-width:none}
   .toast{bottom:32px}
 }
+.rdr{display:block;margin-top:10px}
+.rdr .rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--ln)}
+.rdr .rt:first-of-type{border-top:0;padding-top:4px}
+.rdr .rt b{font-size:16px}.rdr .rt .small{margin-top:2px}
+.rdr .code{font-weight:700;font-size:26px;letter-spacing:.18em;background:var(--g2);color:var(--g);border-radius:14px;padding:6px 14px;white-space:nowrap}
+.rdr .st{font-size:13px;font-weight:600;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.rdr .st.ok{background:var(--gt);color:var(--g)}.rdr .st.wt{background:var(--am);color:#7a5a00}
+.rfor{color:var(--blc);font-weight:600}
 </style>
 </head>
 <body>
@@ -160,9 +168,22 @@ function rows(L){
   const row=o=>{
     const note=(o.food_note||'').trim();
     const drink=drinkOf(o);const meal=mealOf(o)+(drink?' + '+drink:'');
-    return `<button class="row" onclick="pack('${o.id}')" aria-label="Mark ${esc(o.customer||'meal')} as ${o.packed_at?'not packed':'packed'}"><div class="who"><b>${esc(o.customer||'Customer')}</b><span class="meal">${esc(meal)}</span>${note?`<br><span class="note">${esc(note)}</span>`:''}</div><span class="chk ${o.packed_at?'on':''}">${TICK}</span></button>`};
+    return `<button class="row" onclick="pack('${o.id}')" aria-label="Mark ${esc(o.customer||'meal')} as ${o.packed_at?'not packed':'packed'}"><div class="who"><b>${esc(o.customer||'Customer')}</b><span class="meal">${esc(meal)}${o.rider?` · <span class="rfor">for ${esc(o.rider)}</span>`:''}</span>${note?`<br><span class="note">${esc(note)}</span>`:''}</div><span class="chk ${o.packed_at?'on':''}">${TICK}</span></button>`};
   const gRow=o=>`<div class="row gone"><div class="who"><b>${esc(o.customer||'Customer')}</b><span class="meal">${esc(mealOf(o))}</span></div><span class="cx">Cancelled</span></div>`;
   return `<div class="card list">${list.map(row).join('')}${extra.map(gRow).join('')}</div>`;
+}
+function ridersCard(){
+  const R=(D&&D.riders)||[];if(!R.length)return '';
+  const tmx=t=>t?new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
+  const row=r=>{
+    const done=r.meals>0&&r.picked>=r.meals;
+    let right;
+    if(done)right=`<span class="st ok">Collected ${esc(tmx(r.picked_at))}</span>`;
+    else if(r.code)right=`<span class="code" aria-label="Pickup code">${esc(r.code)}</span>`;
+    else right=`<span class="st wt">${r.packed} of ${r.meals} packed</span>`;
+    const sub=done?'The rider took the box.':r.code?'All packed. Hand over the box only when the rider says this code.':'The code shows when all of these meals are packed.';
+    return `<div class="rt"><div><b>${esc(r.name||'Rider')}</b> · ${r.meals} ${r.meals===1?'meal':'meals'}<span class="small">${sub}</span></div>${right}</div>`};
+  return `<div class="card rdr"><b style="font-size:15px">Riders and pickup codes</b><div style="margin-top:6px">${R.map(row).join('')}</div></div>`;
 }
 function render(){
   const app=$('#app');
@@ -177,7 +198,7 @@ function render(){
   app.innerHTML=`<div class="wrap">
     <div class="bar"><div class="brand"><div class="logo">N</div><div><b>Nutryzo ${esc(D.name||'Kitchen')}</b><span>${esc(dstr)}</span></div></div><button class="pill" onclick="out()">Sign out</button></div>
     <div class="side">${summary(L)}${banners(L)}${allDone?`<div class="done"><i>${TICK.replace('<svg','<svg width="20" height="20"')}</i><div><b>All ${L.length} meals packed</b><p>The rider can collect the box now.</p></div></div>`:''}
-    ${netErr?'<div class="err">No internet. Showing the last list we saved.</div>':''}</div>
+    ${ridersCard()}${netErr?'<div class="err">No internet. Showing the last list we saved.</div>':''}</div>
     <div class="main"><div class="seg"><button class="${tab==='pack'?'on':''}" onclick="setTab('pack')">To pack</button><button class="${tab==='packed'?'on':''}" onclick="setTab('packed')">Packed</button><button class="${tab==='all'?'on':''}" onclick="setTab('all')">All</button></div>
     ${rows(L)}
     <div class="cta"><button onclick="packAll()" ${left&&!busy?'':'disabled'}>${left?(L.length-left?'Mark the rest as packed':'Mark all as packed'):'All packed'}</button></div></div>
