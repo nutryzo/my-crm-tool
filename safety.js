@@ -3234,3 +3234,24 @@
     return h;
   };
 })();
+
+/* ===== Settings: Kitchen link card (sits under "Menu and delivery team") ===== */
+(function () {
+  'use strict';
+  if (typeof settingsV !== 'function' || typeof teamC !== 'function') return;
+  function card() {
+    return '<div class="card"><div class="fsh">' + ic('store', 18) + '<b>Kitchen link</b></div>' +
+      '<div class="mu" style="margin-bottom:10px">One private link for whoever packs the meals. It shows what to pack today. It has no prices, phone numbers or addresses.</div>' +
+      '<div class="row"><button onclick="sendKitchenLink()">' + ic('chat', 16) + 'Send or copy link</button>' +
+      '<button class="s" onclick="nzKitAsk()">Make a new link</button></div></div>';
+  }
+  var _s = settingsV;
+  settingsV = function () {
+    var h = _s.apply(this, arguments);
+    try {
+      var t = teamC();
+      if (typeof h === 'string' && h.indexOf(t) > -1 && h.indexOf('Kitchen link') < 0) h = h.replace(t, t + card());
+    } catch (e) { }
+    return h;
+  };
+})();
