@@ -292,6 +292,20 @@ button.pri,a.pri,.task .acts2 .go,.task .go-wide,.bot button,.tk .big-go{border-
 :root[data-theme="dark"] .bot{box-shadow:none;border-top:1px solid var(--line)}
 /* v4b */.bot button{font-size:15px;padding:0 6px}.bot .pri{font-size:16.5px}.band .dt{font-size:13px}
 @media (max-width:380px){.tl b{font-size:22px}.tl{padding:12px 10px 10px}}
+/* ===== v5: map tab ===== */
+#map{height:calc(100vh - 400px - env(safe-area-inset-bottom));min-height:260px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--cardsh)}
+.leaflet-tile-pane{filter:saturate(.8) brightness(1.03)}
+.pin{border-color:var(--leaf);color:var(--leaf-ink)}
+.pin.cur{background:#0E5A43;color:#fff}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--cardsh);padding:16px;margin-top:12px}
+.mcard .th{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mcard .tag{background:var(--leaf-soft);color:var(--leaf-ink);font-weight:600}
+.mnm{display:block;font-size:22px;font-weight:700;margin-top:10px;line-height:1.15}
+.maddr{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
+.macts{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:8px;margin-top:14px}
+.macts .pri{min-height:52px;font-size:16.5px;font-weight:600;border-radius:999px}
+.macts .sq{min-height:52px;padding:0;border-radius:999px;color:var(--leaf-ink);background:var(--surface);border:1.5px solid var(--line)}
+.startr{width:100%;margin-top:10px;min-height:54px;font-size:16.5px;border-radius:999px;background:var(--surface);color:var(--leaf-ink);border:1.5px solid var(--leaf)}
 </style>
 </head>
 <body>
@@ -316,7 +330,7 @@ try{if(T)localStorage.setItem('nzRider',T);else{T=localStorage.getItem('nzRider'
 
 // ---------- state ----------
 let tab='today',SUM=null,sumAt=0,sumBusy=false,sumErr=false;try{tab=sessionStorage.getItem('nzTab')||'today';SUM=JSON.parse(localStorage.getItem('nzSum')||'null')}catch(e){}
-let D=null,bad=false,netErr=false,sel=null,view='list',picked={},sheet=null,lastLoad=0,busy=false,map=null,mapLayer=null,leafletP=null;
+let D=null,bad=false,netErr=false,sel=null,view='list',picked={},sheet=null,lastLoad=0,busy=false,map=null,mapLayer=null,leafletP=null,mapSel=null;
 let Q=[];try{Q=JSON.parse(localStorage.getItem('nzQ')||'[]');Q.forEach(a=>{delete a.hold})}catch(e){Q=[]}
 try{D=JSON.parse(localStorage.getItem('nzD')||'null');if(D&&D.date!==todayIST())D=null}catch(e){D=null}
 function todayIST(){return new Date(Date.now()+330*60000).toISOString().slice(0,10)}
@@ -487,10 +501,20 @@ function stopCard(s){
   <a class="btn sq" href="tel:${esc(ph)}" aria-label="Call ${esc(s.customer)}">${ic('call')}</a>
   <a class="btn sq" href="${esc(waUrl(s))}" target="_blank" rel="noopener" aria-label="Send I am 5 minutes away on WhatsApp">${ic('chat')}5 min</a></div></section>`;
 }
+function mapCard(s){
+  if(!s)return '<div id="mcard"></div>';
+  const all=stops(),n=all.indexOf(s)+1,ph=String(s.phone||'').replace(/[^\d+]/g,'');
+  return `<div id="mcard" class="mcard"><div class="th"><span class="tag">Stop ${n} of ${all.length}</span>${s.slot?`<span class="slot">${ic('clock')}${esc(slotShort(s.slot))}</span>`:''}</div>
+  <b class="mnm">${esc(s.customer)}</b><span class="maddr">${esc([s.address,s.area].filter(Boolean).join(', ')||'No address saved')}</span>
+  <div class="macts"><a class="btn pri" href="${esc(navUrl(s))}" target="_blank" rel="noopener">${ic('nav')}Navigate</a>
+  <a class="btn sq" href="tel:${esc(ph)}" aria-label="Call ${esc(s.customer)}">${ic('call')}</a>
+  <button class="sq" onclick="sel='${s.id}';setTab('today')" aria-label="Open this stop">${ic('list')}</button></div></div>`;
+}
 function mapTab(){
   const all=stops(),open=openStops();
   if(!all.length)return `<p class="tip">Your stops show on the map when the office gives them to you.</p>`;
-  return `<div id="map" role="region" aria-label="Map of your stops"></div>${open.length?`<a class="btn pri" style="width:100%;margin-top:12px;min-height:56px;font-size:18px" href="${esc(routeUrl(open.slice(0,4)))}" target="_blank" rel="noopener">${ic('route')}Route for the next ${Math.min(4,open.length)} ${open.length===1?'stop':'stops'}</a>`:''}<p class="tip" style="text-align:center">${open.length?'Tap a number on the map to open that stop.':'All stops are done for today.'}</p>`;
+  const ms=open.find(x=>x.id===mapSel)||cur();
+  return `<div id="map" role="region" aria-label="Map of your stops"></div>${open.length?mapCard(ms):''}${open.length?`<a class="btn pri startr" href="${esc(routeUrl(open.slice(0,4)))}" target="_blank" rel="noopener">${ic('route')}Start route · next ${Math.min(4,open.length)} ${open.length===1?'stop':'stops'}</a>`:''}<p class="tip" style="text-align:center">${open.length?'Tap a number on the map to see that stop.':'All stops are done for today.'}</p>`;
 }
 function cashTab(){
   const P=(D.payments||[]),H=(D.handovers||[]),T0=D.date;
@@ -641,7 +665,7 @@ async function drawMap(){
   const all=stops(),c=cur(),pts=[];
   all.forEach((s,i)=>{if(s.lat==null||s.lng==null)return;const k=!isOpen(s)?'done':(c&&s.id===c.id?'cur':'');
     const m=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${k}">${k==='done'?'✓':i+1}</div>`,iconSize:[38,38],iconAnchor:[19,19]}),title:s.customer,keyboard:true}).addTo(map);
-    m.on('click',()=>{if(isOpen(s)){sel=s.id;setTab('today')}});pts.push([s.lat,s.lng])});
+    m.on('click',()=>{if(isOpen(s)){mapSel=s.id;const e=$('#mcard');if(e)e.outerHTML=mapCard(s)}});pts.push([s.lat,s.lng])});
   const p=freshPos();if(p){L.marker([p.la,p.ln],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),title:'You'}).addTo(map);pts.push([p.la,p.ln])}
   if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:16});else map.setView([11.0168,76.9558],12);
   const missing=all.filter(s=>isOpen(s)&&(s.lat==null||s.lng==null)).length;
