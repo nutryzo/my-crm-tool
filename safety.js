@@ -1855,7 +1855,7 @@
     st.textContent = '#md .nzcd{max-width:520px;max-height:92vh;overflow:auto}#md .nzcd h2{margin:0}' +
       '.nzcd .nzcdh{display:flex;align-items:center;gap:8px;margin:6px 0 0;flex-wrap:wrap}.nzcd .nzcdc{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ac);color:var(--pr)}' +
       '.nzcd .nzcds{border-top:1px solid var(--bd);padding-top:14px;margin-top:14px}.nzcd .nzcds>b{display:block;font-size:15px;margin-bottom:6px}' +
-      '.nzcd .nzcdg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nzcd label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}' +
+      '.nzcd .nzcdg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.nzcdg>div{min-width:0}.nzcd label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}' +
       '.nzcd input,.nzcd select{width:100%;min-height:46px;border-radius:14px;box-sizing:border-box}' +
       '.nzcd .nzcdt{display:flex;justify-content:space-between;font-weight:800;margin-top:10px}' +
       '.nzcd .nzcdp{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}.nzcd .nzcdp>div{flex:1;min-width:0}' +
@@ -2970,7 +2970,7 @@
       'input[type=date][data-nzf]::before{content:attr(data-nzf);flex:1;text-align:left;-webkit-text-fill-color:var(--tx)}' +
       'input[type=date][data-nzf]::-webkit-date-and-time-value{opacity:0;width:0;min-width:0;flex:0 0 0}' +
       'input[type=date][data-nzf="dd/Mon/yyyy"]::before{opacity:.5}' +
-      'input[type=date][data-nzf]{cursor:pointer;display:flex;align-items:center;-webkit-text-fill-color:transparent}';
+      'input[type=date][data-nzf]{cursor:pointer;display:flex;align-items:center;-webkit-text-fill-color:transparent;min-width:0;max-width:100%;box-sizing:border-box}';
     document.head.appendChild(st);
 
     function fmt(v) {
