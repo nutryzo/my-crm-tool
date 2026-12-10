@@ -2967,9 +2967,10 @@
     var st = document.createElement('style');
     st.textContent =
       'input[type=date][data-nzf]::-webkit-datetime-edit{display:none}' +
-      'input[type=date][data-nzf]::before{content:attr(data-nzf);flex:1;text-align:left}' +
+      'input[type=date][data-nzf]::before{content:attr(data-nzf);flex:1;text-align:left;-webkit-text-fill-color:var(--tx)}' +
+      'input[type=date][data-nzf]::-webkit-date-and-time-value{opacity:0;width:0;min-width:0;flex:0 0 0}' +
       'input[type=date][data-nzf="dd/Mon/yyyy"]::before{opacity:.5}' +
-      'input[type=date][data-nzf]{cursor:pointer;display:flex;align-items:center}';
+      'input[type=date][data-nzf]{cursor:pointer;display:flex;align-items:center;-webkit-text-fill-color:transparent}';
     document.head.appendChild(st);
 
     function fmt(v) {
