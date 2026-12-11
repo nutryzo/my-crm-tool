@@ -1073,7 +1073,7 @@ function home(){
  <div class="mu" style="margin:14px 0">Data is saved only in this browser. <button class="lnk" onclick="go('settings')">Back up in Settings</button></div>`;
 }
 const eligible=d=>S.c.filter(c=>c.st!=='Archived'&&!onHol(c.id,d));
-const prefOk=(c,k,d)=>c[k]&&(!c.pfrom||c.pfrom<=d);
+const prefOk=(c,k,d)=>c[k]&&(!c.pfrom||c.pfrom<=d)&&(!c.pto||d<=c.pto);
 function pr(c,kind){
  const d=pn.date,m=kind==='m',std=m?pn.std:pn.dstd,P=m?pn.mp:pn.dp,O=m?pn.ov:pn.dov,k=m?'pm':'pd',pf=prefOk(c,k,d),base=pf?Number(c[k]):std;
  return O[c.id]&&P[c.id]!=null?{p:P[c.id],base,t:'Today’s override'}:{p:base,base,t:pf?'Preferred':'Standard'};
@@ -1148,9 +1148,11 @@ function priceV(c){return `<div class="card"><label class="ck" style="padding:0"
  <label for="ppm">Preferred meal price (₹)</label><input id="ppm" type="number" inputmode="decimal" min="0" value="${c.pm||''}" placeholder="Standard price applies">
  <label for="ppd">Preferred drink price (₹)</label><input id="ppd" type="number" inputmode="decimal" min="0" value="${c.pd||''}" placeholder="Standard price applies">
  <label for="ppf">Effective from</label><input id="ppf" type="date" value="${c.pfrom||''}">
+ <label for="ppt">Effective till (optional)</label><input id="ppt" type="date" value="${c.pto||''}">
+ <div class="mu" style="margin-top:6px">Leave this empty if the preferred price has no end. After this date the standard price applies.</div>
  <div class="mu" style="margin-top:8px">Price order: today’s override, then the preferred price (from the effective date), then the standard price.</div>
  <p class="err" id="err"></p><button onclick="savePr()">Save pricing</button></div>`}
-function savePr(){const c=cby(cv.id),m=Number(val('ppm'))||0,d=Number(val('ppd'))||0;c.vip=$('#pv').checked;c.pm=m;c.pd=d;c.pfrom=val('ppf');lg(c,'Pricing updated: '+(c.vip?'VIP, ':'')+'meal '+(m?inr(m):'standard')+', drink '+(d?inr(d):'standard'));save();render()}
+function savePr(){const c=cby(cv.id),m=Number(val('ppm'))||0,d=Number(val('ppd'))||0;if(val('ppt')&&val('ppf')&&val('ppt')<val('ppf')){$('#err').textContent='The end date must be on or after the start date.';return}c.vip=$('#pv').checked;c.pm=m;c.pd=d;c.pfrom=val('ppf');c.pto=val('ppt');lg(c,'Pricing updated: '+(c.vip?'VIP, ':'')+'meal '+(m?inr(m):'standard')+', drink '+(d?inr(d):'standard'));save();render()}
 function mealM(){
  const T=today(),p0=S.plan[T],p=p0&&p0.st!=='Draft'?p0:null,sd=p&&S.menu.s.find(x=>x.id===p.salad),dk=p&&S.menu.d.find(x=>x.id===p.drink),pl=!!(sd||dk);
  const sc=sd?p.sc.filter(id=>cby(id)&&!onHol(id,T)).length:0,dc=dk?p.dc.filter(id=>cby(id)&&!onHol(id,T)).length:0;
@@ -2381,7 +2383,7 @@ const custRow=c=>({id:c.id,customer_number:c.num||null,name:c.name||'',phone:c.p
 function custKids(c){
  const as=c.addrs&&c.addrs.length?c.addrs:(c.addr||c.lat!=null||c.dins?[{a:c.addr||'',p:1}]:[]),pi=Math.max(0,as.findIndex(a=>a.p));
  return{a:as.map((a,i)=>({customer_id:c.id,address:a.a||'',is_primary:i===pi,latitude:i===pi&&c.lat!=null?c.lat:null,longitude:i===pi&&c.lng!=null?c.lng:null,delivery_instructions:i===pi?(c.dins||null):null})),
-  p:c.pm||c.pd||c.pfrom?[{customer_id:c.id,meal_price:c.pm||null,drink_price:c.pd||null,effective_from:c.pfrom||null,is_active:true}]:[],
+  p:c.pm||c.pd||c.pfrom||c.pto?[{customer_id:c.id,meal_price:c.pm||null,drink_price:c.pd||null,effective_from:c.pfrom||null,effective_to:c.pto||null,is_active:true}]:[],
   h:[...new Set(c.hol||[])].filter(Boolean).map(d=>({customer_id:c.id,holiday_date:d})),
   l:[...(c.log||[]).map((l,i)=>({customer_id:c.id,action:'activity',description:l.t||'',details:{d:l.d,i}})),...(c.hist||[]).map((l,i)=>({customer_id:c.id,action:'schedule',description:l.t||'',details:{d:l.d,i}}))]};
 }
@@ -2415,7 +2417,7 @@ async function pull(ok){
    addrs:as.map(a=>({a:a.address||'',p:a.is_primary?1:0})),addr:pa?pa.address||'':'',log:L.filter(l=>l.a!=='schedule').map(l=>({d:l.d,t:l.t})),hist:L.filter(l=>l.a==='schedule').map(l=>({d:l.d,t:l.t})),
    hol:(H[r.id]||[]).map(h=>h.holiday_date).filter(Boolean).sort(),sdate:r.plan_start_date||'',plen:r.plan_length_days?String(r.plan_length_days):(r.plan_end_date?'c':''),pend:r.plan_length_days?'':(r.plan_end_date||''),slot:r.delivery_slot||'',area:r.area||'',diet:r.diet||'',fnote:r.food_note||'',ref:r.referred_by||'',refAt:r.referral_rewarded_at||'',free:Number(r.free_meals)||0};
   if(pa&&pa.latitude!=null){c.lat=Number(pa.latitude);c.lng=Number(pa.longitude)}if(pa&&pa.delivery_instructions)c.dins=pa.delivery_instructions;
-  if(p){if(p.meal_price!=null)c.pm=Number(p.meal_price);if(p.drink_price!=null)c.pd=Number(p.drink_price);if(p.effective_from)c.pfrom=p.effective_from}
+  if(p){if(p.meal_price!=null)c.pm=Number(p.meal_price);if(p.drink_price!=null)c.pd=Number(p.drink_price);if(p.effective_from)c.pfrom=p.effective_from;if(p.effective_to)c.pto=p.effective_to}
   return c});
  N.d=st.slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).map(r=>{const d={id:r.id,name:r.name||'',phone:r.phone||''};if(r.on_duty)d.duty=true;if(r.last_seen_at)d.seen=r.last_seen_at;if(r.last_lat!=null&&r.last_lng!=null){d.lat=Number(r.last_lat);d.lng=Number(r.last_lng)}if(r.legacy_id)d.lid=r.legacy_id;return d});
  mi.slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).forEach(r=>{const x={id:r.id,name:r.name||'',price:Number(r.price)||0};if(r.is_active===false)x.off=true;if(r.legacy_id)x.lid=r.legacy_id;N.menu[r.item_type==='drink'?'d':'s'].push(x)});
