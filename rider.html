@@ -121,6 +121,7 @@ details.done>summary .chev{margin-left:auto;transition:transform .2s}details.don
 .sheet{background:var(--surface);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .hdl{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 .sheet h2{margin:0;font-size:24px;font-weight:700}
+.pcode{text-align:center;font-size:34px!important;font-weight:700;letter-spacing:.35em;min-height:72px!important}.pcerr{margin-top:10px;padding:10px 14px;border-radius:12px;background:#fdeceb;color:#a3281d;font-weight:600;font-size:15px}
 .sheet .eb{font-size:15px;color:var(--mute);font-weight:500}
 .thb{min-height:44px;width:44px;padding:0;border-radius:22px;flex:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
@@ -574,7 +575,21 @@ function meTab(){
 
 // ---------- user actions ----------
 function tick(id,v){picked[id]=v;const btn=document.getElementById('pickbtn');if(btn)btn.disabled=!stops().filter(waiting).every(s=>picked[s.id])}
-function pickUp(){if(!D.rider.on_duty){startGeo();act('duty_on')}act('picked_up');picked={};render();toast('Picked up. Have a safe ride!')}
+function finishPick(){if(!D.rider.on_duty){startGeo();act('duty_on')}act('picked_up');picked={};render();toast('Picked up. Have a safe ride!')}
+function pickUp(){if(!navigator.onLine){toast('You need internet to check the pickup code',null,true);return}sheet={k:'pickcode',c:'',err:'',busy:false,locked:false};drawSheet();setTimeout(()=>{const i=$('#pcode');if(i)i.focus()},80)}
+async function verifyPick(){
+  const s=sheet;if(!s||s.k!=='pickcode'||s.busy)return;
+  if(!/^\d{4}$/.test(s.c||'')){s.err='Type the 4 digits from the kitchen.';drawSheet();return}
+  s.busy=true;s.err='';drawSheet();
+  try{
+    const r=await rpc('rider_verify_pickup',{p_token:T,p_code:s.c});
+    if(r&&r.ok){sheet=null;$('#ovl').hidden=true;$('#ovl').innerHTML='';finishPick();return}
+    s.busy=false;s.c='';s.locked=!!(r&&r.locked);
+    s.err=s.locked?'Too many wrong tries. Please call the office.':'That code is not right. '+(r&&r.left!=null?r.left+(r.left===1?' try left.':' tries left.'):'Check with the kitchen.');
+    drawSheet();
+  }catch(e){s.busy=false;s.err=e.server?e.message:'No internet. Try again.';drawSheet()}
+}
+function noCodePick(){sheet=null;$('#ovl').hidden=true;$('#ovl').innerHTML='';finishPick()}
 async function toggleDuty(sure){if(!D)return;const on=!(D.rider&&D.rider.on_duty);const left=openStops().length+stops().filter(waiting).length;if(!on&&left&&!sure){sheet={k:'offduty',n:left};drawSheet();return}if(sheet&&sheet.k==='offduty'){sheet=null;$('#ovl').hidden=true}if(on)startGeo();act(on?'duty_on':'duty_off');if(!on)stopGeo();toast(on?'You are on duty. Your location is shared with the office while on duty.':'You are off duty. Location sharing stopped.')}
 function pick(id){sel=id;window.scrollTo({top:0,behavior:'smooth'});render()}
 function setView(v){setTab(v==='map'?'map':'today')}
@@ -602,6 +617,9 @@ const REASONS=['Customer not answering','Customer not at home','Can\'t find the 
 function drawSheet(){
   const o=$('#ovl');if(!sheet){o.hidden=true;return}
   if(sheet.k==='offduty'){o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="hdl"></div><h2 id="sht">Go off duty?</h2><p class="mu" style="font-size:16px;margin:8px 0 16px">You still have ${sheet.n} ${sheet.n===1?'stop':'stops'} to finish. When you go off duty, the office stops seeing where you are.</p><button class="pri" style="width:100%;min-height:56px" onclick="closeSheet()">Stay on duty</button><button class="ghost" style="width:100%;margin-top:6px" onclick="toggleDuty(true)">Go off duty</button></div>`;o.hidden=false;o.onclick=e=>{if(e.target===o)closeSheet()};return}
+  if(sheet.k==='pickcode'){
+    o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="hdl"></div><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="eb">At the kitchen</div><h2 id="sht">Enter the pickup code</h2></div><button class="thb" onclick="closeSheet()" aria-label="Close">${ic('x')}</button></div><p class="mu" style="font-size:16px;margin:8px 0 14px">Ask the kitchen for your 4-digit code. It shows only when all your meals are packed.</p><input id="pcode" class="pcode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="4" placeholder="• • • •" value="${esc(sheet.c||'')}" ${sheet.locked?'disabled':''} oninput="sheet.c=this.value.replace(/\\D/g,'').slice(0,4);this.value=sheet.c" onkeydown="if(event.key==='Enter')verifyPick()">${sheet.err?`<div class="pcerr" role="alert">${esc(sheet.err)}</div>`:''}<button class="pri" style="width:100%;margin-top:14px;min-height:56px" ${sheet.busy||sheet.locked?'disabled':''} onclick="verifyPick()">${ic('check')}${sheet.busy?'Checking…':'Check code · Picked up'}</button><button class="ghost" style="width:100%;margin-top:6px" ${sheet.locked?'disabled':''} onclick="noCodePick()">The kitchen did not give a code</button></div>`;o.hidden=false;o.onclick=e=>{if(e.target===o)closeSheet()};
+    const pi=$('#pcode');if(pi&&sheet.err&&!sheet.locked)pi.focus();return}
   if(sheet.k==='far'){const s=stops().find(x=>x.id===sheet.id);if(!s){closeSheet();return}const km=sheet.m>=1000?(sheet.m/1000).toFixed(1)+' km':Math.round(sheet.m)+' m';
    o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="hdl"></div><div class="eb">${esc(s.customer)}</div><h2 id="sht">You're ${km} from their pin</h2><p class="mu" style="font-size:16px;margin:8px 0 16px">Tap Delivered only after the meal is in the customer's hands. If they met you somewhere else, that's fine.</p><a class="btn pri" style="width:100%;min-height:56px" href="${esc(navUrl(s))}" target="_blank" rel="noopener" onclick="closeSheet()">${ic('nav')}Navigate to ${esc(String(s.customer||'').split(' ')[0])}</a><button style="width:100%;margin-top:8px" onclick="delivered('${s.id}',true)">${ic('check')}I handed it over</button></div>`;o.hidden=false;o.onclick=e=>{if(e.target===o)closeSheet()};return}
   const s=stops().find(x=>x.id===sheet.id);if(!s){closeSheet();return}
