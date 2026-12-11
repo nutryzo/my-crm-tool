@@ -43,7 +43,7 @@
     }
     var p = (S.plan || {})[o.date] || {}, c = custOf(o);
     if (p.ov && p.ov[o.cid] && p.mp && p.mp[o.cid] != null) return Number(p.mp[o.cid]) || 0;
-    if (c && Number(c.pm) > 0 && (!c.pfrom || c.pfrom <= o.date)) return Number(c.pm);
+    if (c && Number(c.pm) > 0 && (!c.pfrom || c.pfrom <= o.date) && (!c.pto || o.date <= c.pto)) return Number(c.pm);
     if (Number(p.std) > 0) return Number(p.std);
     var s = ((S.menu && S.menu.s) || []).find(function (x) { return x.id === p.salad; });
     if (s && Number(s.price) > 0) return Number(s.price);
